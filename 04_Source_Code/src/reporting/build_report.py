@@ -80,59 +80,60 @@ def versus(a: float, b: float, tol: float) -> str:
 
 
 # =====================================================================================================================
-# References: numbered in the order they are first cited (IEEE rule). Every DOI was checked on Crossref (2026-12-01 and 2026-12-11).
+# References: numbered in the order they are first cited (IEEE rule). All are from 2024 or later. Titles, authors, pages and
+# DOIs were checked on Crossref, and the web pages were opened, on 2026-12-11.
 # =====================================================================================================================
 REFS = {
-    "instacart": 'Instacart, "The Instacart Online Grocery Shopping Dataset 2017." [Online]. Available: '
-                 "https://www.instacart.com/datasets/grocery-shopping-2017 (original release, no longer online).",
-    "kaggle": 'psparks, "Instacart Market Basket Analysis," Kaggle dataset (copy of the original files, CC0). '
-              "[Online]. Available: https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis",
-    "agrawal": 'R. Agrawal, T. Imieliński, and A. Swami, "Mining association rules between sets of items in large '
-               'databases," in *Proc. ACM SIGMOD Int. Conf. Management of Data*, 1993, pp. 207–216, '
-               "doi: 10.1145/170035.170072.",
-    "fpgrowth": 'J. Han, J. Pei, and Y. Yin, "Mining frequent patterns without candidate generation," in *Proc. ACM '
-                'SIGMOD Int. Conf. Management of Data*, 2000, pp. 1–12, doi: 10.1145/342009.335372.',
-    "pfp": 'H. Li, Y. Wang, D. Zhang, M. Zhang, and E. Y. Chang, "PFP: Parallel FP-Growth for query recommendation," '
-           "in *Proc. ACM Conf. Recommender Systems*, 2008, pp. 107–114, doi: 10.1145/1454008.1454027.",
-    "anitha": 'P. Anitha and M. M. Patil, "RFM model for customer purchase behavior using K-Means algorithm," '
-              "*J. King Saud Univ. – Comput. Inf. Sci.*, vol. 34, no. 5, pp. 1785–1792, 2022, "
-              "doi: 10.1016/j.jksuci.2019.12.011.",
-    "hilmy": 'F. M. Hilmy, R. A. Nurhaliza, M. Q. Huzyan Octava, and G. Alfian, "Web-based e-commerce customer '
-             'segmentation system using RFM and K-means model," in *Proc. 3ICT*, Sakheer, Bahrain, 2023, pp. 83–87, '
-             "doi: 10.1109/3ICT60104.2023.10391650.",
-    "aulia": 'S. Aulia, A. N. Muhammad, and A. Wibowo, "Optimization of customer segmentation with RFM, K-means, and '
-             'FP-growth for marketing strategy," *SINTECH J.*, vol. 8, no. 2, pp. 163–177, 2025, '
-             "doi: 10.31598/sintechjournal.v8i2.1942.",
+    "hashad": 'A. A. Hashad, K. W. Khaw, A. Alnoor, and X. Chew, "Exploratory analysis with association rule mining '
+              'algorithms in the retail industry," *Malaysian J. Comput.*, vol. 9, no. 1, pp. 1746–1758, 2024, '
+              "doi: 10.24191/mjoc.v9i1.21433.",
+    "sparkfpm": 'Apache Software Foundation, "Frequent pattern mining," Apache Spark 4.0.0 documentation, 2025. [Online]. '
+                "Available: https://spark.apache.org/docs/4.0.0/ml-frequent-pattern-mining.html. Accessed: Dec. 11, 2026.",
+    "sparksql": 'Apache Software Foundation, "Performance tuning," Apache Spark 4.0.0 documentation, 2025. [Online]. '
+                "Available: https://spark.apache.org/docs/4.0.0/sql-performance-tuning.html. Accessed: Dec. 11, 2026.",
+    "barkhan": 'M. Barkhan, N. Khaledian, and F. Ashkouti, "Distributed improved FP-Growth with level-wise and '
+               'memory-aware pruning for scalable frequent itemset mining on Apache Spark," *J. Supercomput.*, vol. 82, '
+               "no. 1, Art. no. 36, 2025, doi: 10.1007/s11227-025-08137-2.",
+    "baishya": 'B. Baishya, A. Borah, and B. Nath, "IPFP: An improved parallel FP-Growth method for fast association rule '
+               'mining," *Expert Syst. Appl.*, vol. 331, Art. no. 133321, 2026, doi: 10.1016/j.eswa.2026.133321.',
+    "syahra": 'Y. Syahra, A. Fadlil, and H. Yuliansyah, "Customer segmentation using RFM and K-Means clustering to support '
+              'CRM in retail industry," *Sinkron*, vol. 9, no. 3, pp. 1120–1131, 2025, doi: 10.33395/sinkron.v9i3.14907.',
+    "kumar": 'S. Kumar, R. Rani, S. K. Pippal, and R. Agrawal, "Customer segmentation in e-commerce: K-means vs '
+             'hierarchical clustering," *TELKOMNIKA*, vol. 23, no. 1, pp. 119–128, 2025, '
+             "doi: 10.12928/TELKOMNIKA.v23i1.26384.",
+    "chicco": 'D. Chicco, A. Campagner, A. Spagnolo, D. Ciucci, and G. Jurman, "The Silhouette coefficient and the '
+              "Davies-Bouldin index are more informative than Dunn index, Calinski-Harabasz index, Shannon entropy, and Gap "
+              'statistic for unsupervised clustering internal evaluation of two convex clusters," *PeerJ Comput. Sci.*, '
+              "vol. 11, Art. no. e3309, 2025, doi: 10.7717/peerj-cs.3309.",
     "moheimani": 'A. Moheimani, S. M. H. Hosseini, A. Ishizaka, and J. Khan, "From segmentation to targeting: a '
                  'responsiveness-based allocation framework for digital banking," *Management Decision*, 2026, '
                  "pp. 1–31, doi: 10.1108/MD-02-2026-0741.",
-    "li2023": 'M. Li, S. Jullien, M. Ariannezhad, and M. de Rijke, "A next basket recommendation reality check," '
-              "*ACM Trans. Inf. Syst.*, vol. 41, no. 4, Art. no. 116, 2023, doi: 10.1145/3587153.",
-    "recanet": 'M. Ariannezhad, S. Jullien, M. Li, M. Fang, S. Schelter, and M. de Rijke, "ReCANet: A repeat '
-               'consumption-aware neural network for next basket recommendation in grocery shopping," in *Proc. 45th '
-               'Int. ACM SIGIR Conf.*, 2022, pp. 1240–1250, doi: 10.1145/3477495.3531708.',
-    "tifu": 'H. Hu, X. He, J. Gao, and Z.-L. Zhang, "Modeling personalized item frequency information for '
-            'next-basket recommendation," in *Proc. 43rd Int. ACM SIGIR Conf.*, 2020, pp. 1071–1080, '
-            "doi: 10.1145/3397271.3401066.",
-    "silhouette": 'P. J. Rousseeuw, "Silhouettes: a graphical aid to the interpretation and validation of cluster '
-                  'analysis," *J. Comput. Appl. Math.*, vol. 20, pp. 53–65, 1987, doi: 10.1016/0377-0427(87)90125-7.',
-    "dbi": 'D. L. Davies and D. W. Bouldin, "A cluster separation measure," *IEEE Trans. Pattern Anal. Mach. '
-           'Intell.*, vol. PAMI-1, no. 2, pp. 224–227, 1979, doi: 10.1109/TPAMI.1979.4766909.',
-    "mapreduce": 'J. Dean and S. Ghemawat, "MapReduce: simplified data processing on large clusters," *Commun. ACM*, '
-                 "vol. 51, no. 1, pp. 107–113, 2008, doi: 10.1145/1327452.1327492.",
-    "spark": 'M. Zaharia *et al.*, "Apache Spark: a unified engine for big data processing," *Commun. ACM*, vol. 59, '
-             "no. 11, pp. 56–65, 2016, doi: 10.1145/2934664.",
-    "sparksql": 'M. Armbrust *et al.*, "Spark SQL: relational data processing in Spark," in *Proc. ACM SIGMOD Int. '
-                'Conf. Management of Data*, 2015, pp. 1383–1394, doi: 10.1145/2723372.2742797.',
-    "mllib": 'X. Meng *et al.*, "MLlib: machine learning in Apache Spark," *J. Mach. Learn. Res.*, vol. 17, no. 34, '
-             "pp. 1–7, 2016.",
-    "delta": 'M. Armbrust *et al.*, "Delta Lake: high-performance ACID table storage over cloud object stores," '
-             "*Proc. VLDB Endow.*, vol. 13, no. 12, pp. 3411–3424, 2020, doi: 10.14778/3415478.3415560.",
-    "lakehouse": 'M. Armbrust, A. Ghodsi, R. Xin, and M. Zaharia, "Lakehouse: a new generation of open platforms that '
-                 'unify data warehousing and advanced analytics," in *Proc. Conf. Innovative Data Systems Research '
-                 "(CIDR)*, 2021.",
-    "sparkdocs": 'Apache Software Foundation, "Apache Spark 4.0.0 documentation," 2025. [Online]. Available: '
-                 "https://spark.apache.org/docs/4.0.0/. Accessed: Dec. 1, 2026.",
+    "aulia": 'S. Aulia, A. N. Muhammad, and A. Wibowo, "Optimization of customer segmentation with RFM, K-means, and '
+             'FP-growth for marketing strategy," *SINTECH J.*, vol. 8, no. 2, pp. 163–177, 2025, '
+             "doi: 10.31598/sintechjournal.v8i2.1942.",
+    "kajorn": 'S. Kajornkasirat, P. Gunglin, K. Puangsuwan, and N. Kaewsuwan, "Customer segmentation using association '
+              'rule mining on retail transaction data," *IAES Int. J. Artif. Intell.*, vol. 14, no. 3, pp. 1919–1929, 2025, '
+              "doi: 10.11591/ijai.v14.i3.pp1919-1929.",
+    "li2024": 'M. Li, Y. Liu, S. Jullien, M. Ariannezhad, A. Yates, M. Aliannejadi, and M. de Rijke, "Are we really '
+              'achieving better beyond-accuracy performance in next basket recommendation?," in *Proc. 47th Int. ACM SIGIR '
+              "Conf.*, 2024, pp. 924–934, doi: 10.1145/3626772.3657835.",
+    "katz": 'O. Katz, O. Barkan, and N. Koenigstein, "Personalized cadence awareness for next basket recommendation," *ACM '
+            "Trans. Recomm. Syst.*, vol. 3, no. 1, pp. 1–23, 2024, doi: 10.1145/3652863.",
+    "mansouri": 'Z. Mansouri, S. Lahmiri, and R. Vahidov, "Repeat-explore-aware grocery next-basket recommendation with '
+                'time-decayed LightGCN," *Future Internet*, vol. 18, no. 7, Art. no. 348, 2026, doi: 10.3390/fi18070348.',
+    "sewal": 'P. Sewal and H. Singh, "Performance comparison of Apache Spark and Hadoop for machine learning based iterative '
+             'GBTR on HIGGS and Covid-19 datasets," *Scalable Comput. Pract. Exp.*, vol. 25, no. 3, pp. 1373–1386, 2024, '
+             "doi: 10.12694/scpe.v25i3.2687.",
+    "schneider": 'J. Schneider, C. Gröger, A. Lutsch, H. Schwarz, and B. Mitschang, "The lakehouse: state of the art on '
+                 'concepts and technologies," *SN Comput. Sci.*, vol. 5, no. 5, Art. no. 449, 2024, '
+                 "doi: 10.1007/s42979-024-02737-0.",
+    "salim": 'H. P. Salim, "A comparative study of Delta Lake as a preferred ETL and analytics database," *Int. J. Comput. '
+             "Trends Technol.*, vol. 73, no. 1, pp. 65–71, 2025, doi: 10.14445/22312803/ijctt-v73i1p108.",
+    "mozzillo": 'A. Mozzillo, L. Zecchini, L. Gagliardelli, A. Aslam, S. Bergamaschi, and G. Simonini, "Evaluation of '
+                'dataframe libraries for data preparation on a single machine," in *Proc. 28th Int. Conf. Extending '
+                "Database Technology (EDBT)*, 2025, pp. 337–349, doi: 10.48786/edbt.2025.27.",
+    "kaggle": 'psparks, "Instacart Market Basket Analysis," Kaggle dataset. [Online]. Available: '
+              "https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis. Accessed: Dec. 11, 2026.",
 }
 
 
@@ -266,9 +267,9 @@ def build() -> Path:
     replace("[Introduce the problem", P(
         "Online grocery shopping produces very large logs of baskets: which products were bought together, by whom "
         "and in which order. A store can use these logs to suggest the next product while the customer is still "
-        "filling the cart. Association rules (\"customers who added A and B also added C\") [@agrawal, @fpgrowth] are "
+        "filling the cart. Association rules (\"customers who added A and B also added C\") [@hashad] are "
         "the classic, explainable tool for this, and stores also group their customers into segments, most often with "
-        "RFM features and K-Means [@anitha, @hilmy]. A natural idea is to mine separate rules inside each segment, so "
+        "RFM features and K-Means [@syahra, @kumar]. A natural idea is to mine separate rules inside each segment, so "
         "that every group gets its own suggestions. Whether this helps on future orders is not obvious: a segment has "
         "fewer orders to learn from, and new customers have no segment at all.",
         f"This is a big data problem. In *volume*, the Instacart data has {mil(oi['rows'])} order items "
@@ -279,7 +280,7 @@ def build() -> Path:
         "values, duplicates and invalid codes before any model is trusted. Its *value* is a direct business use: "
         "better product suggestions. The raw tables still fit in the memory of "
         "one large machine, and Section VIII shows that pandas is faster there for simple steps. We use Apache Spark "
-        "[@spark] because frequent-itemset mining, which pandas and scikit-learn do not offer, is the dominant cost, and "
+        "because frequent-itemset mining, which Spark MLlib offers [@sparkfpm] and pandas and scikit-learn do not, is the dominant cost, and "
         "because the same code can run on a cluster when the data outgrows one machine."))
     bullets = [doc.find("A scalable big data pipeline")]
     for _ in range(3):
@@ -303,39 +304,42 @@ def build() -> Path:
 
     # ================================================================== II. Related Work
     replace("[Briefly review", P(
-        "**Customer segmentation.** Anitha and Patil [@anitha] segmented retail customers with RFM features and "
-        "K-Means and validated the clusters with the Silhouette score [@silhouette]; Hilmy *et al.* [@hilmy] built a web "
-        "system on RFM + K-Means validated with Silhouette and Davies–Bouldin [@dbi]. Both describe the customers of the "
-        "data they were built on, but do not test whether the segments improve a later decision. Moheimani *et al.* "
-        "[@moheimani] note that clustering describes current behaviour but does not say which segments to prioritise, "
-        "which motivates testing segments on future data.",
-        "**Association rules and segments.** Agrawal *et al.* [@agrawal] defined support and confidence; FP-Growth "
-        "[@fpgrowth] mines frequent itemsets without candidate generation, and its parallel version PFP [@pfp] is the "
-        "algorithm in Spark MLlib [@mllib]. Aulia *et al.* [@aulia] combined RFM, K-Means and FP-Growth and mined rules "
-        "per segment, and report support, confidence and lift per segment rather than accuracy on later orders.",
-        "**Next-basket studies.** On grocery data, Li *et al.* [@li2023] show that repeat items dominate baskets and that "
-        "no method wins everywhere; Ariannezhad *et al.* [@recanet] model repeat purchases explicitly, and Hu *et al.* "
-        "[@tifu] show that a simple personal item-frequency method can beat complex neural models. These are "
-        "personal models, not explainable rules per segment.",
-        "**Platforms.** MapReduce [@mapreduce] writes intermediate data to disk after every step; Spark [@spark] keeps "
-        "data in memory between steps and adds the Catalyst optimiser of Spark SQL [@sparksql] and MLlib [@mllib]. "
-        "Delta Lake [@delta] and the Lakehouse design [@lakehouse] add ACID tables, schema enforcement and time travel "
-        "on top of Parquet files.",
+        "**Customer segmentation.** Syahra *et al.* [@syahra] grouped the customers of a retail business with RFM features "
+        "and K-Means, and Kumar *et al.* [@kumar] compared K-Means with hierarchical clustering on e-commerce customers using "
+        "the Silhouette score. Both describe the customers they were built on, but do not test whether the segments improve a "
+        "later decision. Moheimani *et al.* [@moheimani] note that clustering describes current behaviour but does not say "
+        "which segments to prioritise, which motivates testing segments on future data. To compare clusterings, Chicco *et "
+        "al.* [@chicco] found the Silhouette coefficient and the Davies–Bouldin index more informative than four other "
+        "internal measures, so we use these two.",
+        "**Association rules and segments.** Hashad *et al.* [@hashad] compared Apriori and FP-Growth on 522,064 retail "
+        "rows and found FP-Growth faster. Running FP-Growth in parallel is still an active topic [@barkhan, @baishya]; Spark "
+        "MLlib contains a parallel version, PFP [@sparkfpm]. Aulia *et al.* [@aulia] and Kajornkasirat *et al.* [@kajorn] "
+        "combined RFM, K-Means and FP-Growth and mined rules per segment, but describe the rules themselves (number, support, "
+        "confidence, lift) rather than their accuracy on later orders.",
+        "**Next-basket studies.** Li *et al.* [@li2024] report that repeat items contribute most of the accuracy users see; "
+        "Katz *et al.* [@katz] model the repurchase rhythm of each user; and on grocery data Mansouri *et al.* [@mansouri] "
+        "show that a simple personal-frequency baseline stays strong for repeat items. These are personal models, not "
+        "explainable rules per segment.",
+        "**Platforms.** Sewal and Singh [@sewal] measured that Spark is faster than Hadoop on iterative tasks when memory is "
+        "large enough for the data. Spark SQL adds adaptive query execution and broadcast joins [@sparksql]. The lakehouse "
+        "design [@schneider] combines data lakes and warehouses, and Delta Lake [@salim] adds ACID transactions, schema "
+        "evolution and time travel. On one machine, Mozzillo *et al.* [@mozzillo] found pandas the best choice for small "
+        "data and PySpark for data that does not fit in memory.",
         "**Gap.** In the papers cited here, we found no test of segment-level rules against a global baseline on "
         "customers' next orders, no comparison of value-based and taste-based segments for this task, and no handling of new "
         "customers. This project fills that gap with a strict train/validation/test protocol."))
 
     # ================================================================== III. Dataset
     replace("[Name the dataset", P(
-        f"We use the Instacart Online Grocery Shopping Dataset 2017 [@instacart], read from a public Kaggle copy "
-        f"[@kaggle] because the original page is no longer online. Each row of the order-product files is one product "
+        f"We use the Instacart Online Grocery Shopping Dataset 2017, read from a public Kaggle copy [@kaggle] because "
+        f"the original page is no longer online. Each row of the order-product files is one product "
         f"in one real order, with its position in the cart and whether the customer had bought it before. Orders are "
         f"numbered per customer in time order (1 to {orders['order_number_range'][1]}), but have no calendar dates. "
         f"Table I summarises the data. With {mil(oi['rows'])} rows and up to {n(oi['orders_with_items'])} baskets "
         "to mine, itemset mining is by far the most expensive step."))
     files_mb = sum(f["size_mb"] for v in audit["files"].values() for f in v)
     replace_table("Dataset Characteristics", doc.table("Dataset Characteristics", ["Property", "Value"], [
-        ["Name and source", cite("Instacart Online Grocery 2017 [@instacart]; Kaggle copy [@kaggle], CC0")],
+        ["Name and source", cite("Instacart Online Grocery 2017; Kaggle copy [@kaggle], CC0")],
         ["Volume", f"{n(oi['rows'])} order items; {n(orders['rows'])} orders; {n(orders['customers'])} "
                    f"customers; {files_mb:.0f} MB CSV"],
         ["Variety (format)", "6 CSV files: orders, 2 order-product files, products, aisles, departments"],
@@ -378,7 +382,7 @@ def build() -> Path:
     replace("[Describe each stage shown", P(
         f"Fig. 3 shows the pipeline; one Kaggle notebook runs all of it in {minutes:.0f} minutes. *Ingestion*: Spark "
         "reads the six CSV files as text, so that no bad value is dropped silently while reading. *Storage*: the "
-        "Bronze layer is an exact Delta Lake [@delta] copy with the file name and load time. *Preprocessing*: the "
+        "Bronze layer is an exact Delta Lake [@salim] copy with the file name and load time. *Preprocessing*: the "
         "Silver layer types, checks and joins every order item with its order and product; failing rows go to a "
         "Quarantine table with the reason, and Silver is partitioned by day of week. *Analytics*: Spark SQL builds "
         "the Gold summary tables and the EDA statistics. *Models*: Spark MLlib K-Means and FP-Growth. *Evaluation*: "
@@ -428,7 +432,7 @@ def build() -> Path:
     replace("[Describe the baseline", P(
         f"**Quality baseline: global rules.** FP-Growth on all training orders, one rule set for every customer, "
         f"with its support and confidence tuned like every other method. A second reference with no rules at all "
-        f"suggests the products found in the most training orders (as in next-basket studies [@li2023, @recanet]); "
+        f"suggests the products found in the most training orders (a global-frequency baseline, as in [@mansouri]); "
         f"a rule method is only useful if it beats it.",
         "**Processing baseline: one machine.** For the scalability study the same cleaning, aggregation and K-Means "
         "steps are written in pandas and scikit-learn on one core (scikit-learn has no FP-Growth)."))
@@ -483,7 +487,7 @@ def build() -> Path:
         f"two or more products ({n(rep_p['test_population']['evaluated_returning_baskets'])} of returning and "
         f"{n(rep_p['test_population']['evaluated_new_customer_baskets'])} of new customers).",
         "**Metrics.** Quality: Hit@1/3/5, precision@5, recall@5, F1@5 and coverage on test orders; support, "
-        "confidence and lift on training orders; Silhouette [@silhouette] and Davies–Bouldin [@dbi] for the segments. "
+        "confidence and lift on training orders; Silhouette and Davies–Bouldin [@chicco] for the segments. "
         "Cost: FP-Growth mining time, memory of the rule index (tracemalloc) and time per test order. A gap smaller "
         f"than two standard errors of the difference (±{tol_p:.2f} points for product Hit@5) is called \"about equal\".",
         "**Experiment B – scalability.** Clean → aggregate → K-Means (K = 6) → FP-Growth on aisles, on 25/50/100% of "
@@ -565,7 +569,8 @@ def build() -> Path:
                      if sp.loc[(25, 2), "total_sec"] < sp.loc[(25, 4), "total_sec"] else ""),
         f"For the three stages that both engines run, pandas was faster ({pdx.loc[full, 'total_sec']:.0f} s against "
         f"{w4['spark_3_stage_sec']:.0f} s for Spark with four workers on all data): the data still fits in the memory "
-        f"of one machine, and Spark pays for planning, shuffles and moving data between Python and the JVM. Memory does "
+        f"of one machine, and Spark pays for planning, shuffles and moving data between Python and the "
+        f"JVM. Mozzillo *et al.* [@mozzillo] also found pandas the best choice for small data on one machine. Memory does "
         f"not favour Spark here either: peak memory was {mem} GB for pandas and {smem} GB for Spark with four workers "
         f"(25 → 50 → 100%; Spark may use up to {env['driver_memory'].rstrip('g')} GB for its JVM). The difference is that "
         "pandas must fit in one machine, while the Spark code can be given more machines, which we did not test. pandas "
@@ -639,7 +644,7 @@ def build() -> Path:
         f"customer buys, not what, so each segment only gets fewer orders without more focus, and RFM cannot serve "
         f"new customers. For new customers no method was clearly better than the global rules. The improvements are modest in absolute terms (+{hit_p['hybrid'] - hit_p['global']:.2f} "
         f"points at product level) but larger than the margin of error. {kpi['reorder_rate_pct']:.0f}% of items are "
-        f"reorders, so much of the next product is a personal routine item that no shared rule can know [@li2023, @tifu].",
+        f"reorders, so much of the next product is a personal routine item that no shared rule can know [@li2024, @mansouri].",
         f"The trade-off is cost: the hybrid needs two rule sets, so it takes "
         f"{cost['hybrid']['mining_sec'] / cost['global']['mining_sec']:.1f}× the mining time and "
         f"{cost['hybrid']['model_memory_mb'] / cost['global']['model_memory_mb']:.0f}× the memory of the global rules "
@@ -658,7 +663,7 @@ def build() -> Path:
         "including the validation orders, so the validation scores of the segment methods may be slightly optimistic; the "
         "test orders were not used. (6) Each scalability configuration ran once. (7) Streaming was not implemented.",
         "**Future work.** Add a personal repeat-purchase component, which next-basket studies show is strong "
-        "[@li2023, @recanet, @tifu]; use the order inside the cart (sequential rules); run the same code on a "
+        "[@li2024, @katz, @mansouri]; use the order inside the cart (sequential rules); run the same code on a "
         "multi-node cluster to measure real scale-out; and serve suggestions from a Structured Streaming job."))
 
     # ================================================================== X. Conclusion

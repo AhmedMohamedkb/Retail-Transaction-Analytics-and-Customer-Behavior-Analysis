@@ -1,4 +1,50 @@
-# References (checked online, last check 2026-11-24)
+# References of the report (all from 2024 or later)
+
+Numbers = order of first citation in the report. Titles, authors, volumes, pages and DOIs were checked on Crossref (EDBT: DataCite
+and the proceedings page) and the web pages were opened on 2026-12-11. The descriptions in the report are based on the abstracts:
+read the papers before the discussion.
+
+[1] A. A. Hashad, K. W. Khaw, A. Alnoor, and X. Chew, "Exploratory analysis with association rule mining algorithms in the retail industry," *Malaysian J. Comput.*, vol. 9, no. 1, pp. 1746–1758, 2024, doi: 10.24191/mjoc.v9i1.21433.
+
+[2] Y. Syahra, A. Fadlil, and H. Yuliansyah, "Customer segmentation using RFM and K-Means clustering to support CRM in retail industry," *Sinkron*, vol. 9, no. 3, pp. 1120–1131, 2025, doi: 10.33395/sinkron.v9i3.14907.
+
+[3] S. Kumar, R. Rani, S. K. Pippal, and R. Agrawal, "Customer segmentation in e-commerce: K-means vs hierarchical clustering," *TELKOMNIKA*, vol. 23, no. 1, pp. 119–128, 2025, doi: 10.12928/TELKOMNIKA.v23i1.26384.
+
+[4] Apache Software Foundation, "Frequent pattern mining," Apache Spark 4.0.0 documentation, 2025. [Online]. Available: https://spark.apache.org/docs/4.0.0/ml-frequent-pattern-mining.html. Accessed: Dec. 11, 2026.
+
+[5] A. Moheimani, S. M. H. Hosseini, A. Ishizaka, and J. Khan, "From segmentation to targeting: a responsiveness-based allocation framework for digital banking," *Management Decision*, 2026, pp. 1–31, doi: 10.1108/MD-02-2026-0741.
+
+[6] D. Chicco, A. Campagner, A. Spagnolo, D. Ciucci, and G. Jurman, "The Silhouette coefficient and the Davies-Bouldin index are more informative than Dunn index, Calinski-Harabasz index, Shannon entropy, and Gap statistic for unsupervised clustering internal evaluation of two convex clusters," *PeerJ Comput. Sci.*, vol. 11, Art. no. e3309, 2025, doi: 10.7717/peerj-cs.3309.
+
+[7] M. Barkhan, N. Khaledian, and F. Ashkouti, "Distributed improved FP-Growth with level-wise and memory-aware pruning for scalable frequent itemset mining on Apache Spark," *J. Supercomput.*, vol. 82, no. 1, Art. no. 36, 2025, doi: 10.1007/s11227-025-08137-2.
+
+[8] B. Baishya, A. Borah, and B. Nath, "IPFP: An improved parallel FP-Growth method for fast association rule mining," *Expert Syst. Appl.*, vol. 331, Art. no. 133321, 2026, doi: 10.1016/j.eswa.2026.133321.
+
+[9] S. Aulia, A. N. Muhammad, and A. Wibowo, "Optimization of customer segmentation with RFM, K-means, and FP-growth for marketing strategy," *SINTECH J.*, vol. 8, no. 2, pp. 163–177, 2025, doi: 10.31598/sintechjournal.v8i2.1942.
+
+[10] S. Kajornkasirat, P. Gunglin, K. Puangsuwan, and N. Kaewsuwan, "Customer segmentation using association rule mining on retail transaction data," *IAES Int. J. Artif. Intell.*, vol. 14, no. 3, pp. 1919–1929, 2025, doi: 10.11591/ijai.v14.i3.pp1919-1929.
+
+[11] M. Li, Y. Liu, S. Jullien, M. Ariannezhad, A. Yates, M. Aliannejadi, and M. de Rijke, "Are we really achieving better beyond-accuracy performance in next basket recommendation?," in *Proc. 47th Int. ACM SIGIR Conf.*, 2024, pp. 924–934, doi: 10.1145/3626772.3657835.
+
+[12] O. Katz, O. Barkan, and N. Koenigstein, "Personalized cadence awareness for next basket recommendation," *ACM Trans. Recomm. Syst.*, vol. 3, no. 1, pp. 1–23, 2024, doi: 10.1145/3652863.
+
+[13] Z. Mansouri, S. Lahmiri, and R. Vahidov, "Repeat-explore-aware grocery next-basket recommendation with time-decayed LightGCN," *Future Internet*, vol. 18, no. 7, Art. no. 348, 2026, doi: 10.3390/fi18070348.
+
+[14] P. Sewal and H. Singh, "Performance comparison of Apache Spark and Hadoop for machine learning based iterative GBTR on HIGGS and Covid-19 datasets," *Scalable Comput. Pract. Exp.*, vol. 25, no. 3, pp. 1373–1386, 2024, doi: 10.12694/scpe.v25i3.2687.
+
+[15] Apache Software Foundation, "Performance tuning," Apache Spark 4.0.0 documentation, 2025. [Online]. Available: https://spark.apache.org/docs/4.0.0/sql-performance-tuning.html. Accessed: Dec. 11, 2026.
+
+[16] J. Schneider, C. Gröger, A. Lutsch, H. Schwarz, and B. Mitschang, "The lakehouse: state of the art on concepts and technologies," *SN Comput. Sci.*, vol. 5, no. 5, Art. no. 449, 2024, doi: 10.1007/s42979-024-02737-0.
+
+[17] H. P. Salim, "A comparative study of Delta Lake as a preferred ETL and analytics database," *Int. J. Comput. Trends Technol.*, vol. 73, no. 1, pp. 65–71, 2025, doi: 10.14445/22312803/ijctt-v73i1p108.
+
+[18] A. Mozzillo, L. Zecchini, L. Gagliardelli, A. Aslam, S. Bergamaschi, and G. Simonini, "Evaluation of dataframe libraries for data preparation on a single machine," in *Proc. 28th Int. Conf. Extending Database Technology (EDBT)*, 2025, pp. 337–349, doi: 10.48786/edbt.2025.27.
+
+[19] psparks, "Instacart Market Basket Analysis," Kaggle dataset. [Online]. Available: https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis. Accessed: Dec. 11, 2026.
+
+---
+
+# Older reading list (no longer cited in the report)
 
 This is the full list of papers we read. The report cites a subset of them; `04_Source_Code/src/reporting/build_report.py`
 numbers the cited ones in the order they first appear (IEEE rule).
