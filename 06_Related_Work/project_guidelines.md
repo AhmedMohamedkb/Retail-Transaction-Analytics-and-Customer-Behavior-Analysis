@@ -17,7 +17,7 @@ Report must follow `BigData_Project_Report_Template.docx` (IEEE style, supervise
 | 5 | Evaluation metrics (accuracy, precision, recall, F1 or project-specific) | Done: Hit@1/3/5, precision/recall/F1@5, coverage, stability, Silhouette/DBI |
 | 6 | Results and comparison: tables, charts, interpretation against the objectives | Done: global and popularity baselines vs taste and hybrid, margin of error, cost per method |
 | 7 | Interactive dashboard (Streamlit, Tableau, Plotly ...) | Done: Streamlit + Plotly website incl. "Try the model" page |
-| 8 | Final technical report: problem, objectives, dataset, preprocessing, methodology, implementation, results, evaluation, conclusions | Done: `05_Documentation/Report/Final_Report.docx` (template filled) |
+| 8 | Final technical report: problem, objectives, dataset, preprocessing, methodology, implementation, results, evaluation, conclusions | Done: `05_Documentation/Report/Word_Version/Final_Report.docx` (template filled) |
 | 9 | Presentation and live demo: data processing, model execution, results, dashboard | Done: `05_Documentation/Presentation/Project_Presentation.pptx` (speaker notes include the live-demo steps) |
 
 Important reminders from the instructor's email:
@@ -68,7 +68,7 @@ What the template asks for, and where it comes from:
 
 ## 4. Final report (14 required parts)
 `python -m src.reporting.build_report` (in `04_Source_Code`) fills the course template and writes
-`05_Documentation/Report/Final_Report.docx` from the real results in `03_Results`. Where each part is:
+`05_Documentation/Report/Word_Version/Final_Report.docx` from the real results in `03_Results`. Where each part is:
 1 Title and team: title block + Table VII · 2 Problem, objectives, motivation: §I · 3 Related work and gap: §II ·
 4 Dataset: §III.A, Table I · 5 Preprocessing: §V · 6 Methodology: §VI · 7 Tools and implementation: §IV.B, Table II,
 §VI.C · 8 Experimental setup and baseline: §VI.A, §VII · 9 Metrics and results: §VII, §VIII.A–B · 10 Visualisations

@@ -67,33 +67,39 @@ NICE = {"orders": "Orders", "items": "Items bought", "avg_basket_items": "Avg ba
 
 
 def eda_correlations(corr: pd.DataFrame, out: Path) -> Path:
-    """Pearson correlations between the customer features (lower triangle, value in each cell)."""
+    """Pearson correlations between the customer features: each pair once, strong colour = strong relation."""
     c = corr[corr["level"] == "customer"]
     feats = list(dict.fromkeys(list(c["feature_a"]) + list(c["feature_b"])))
-    m = np.eye(len(feats))
+    k = len(feats)
+    m = np.full((k, k), np.nan)
     for r in c.itertuples(index=False):
         i, j = feats.index(r.feature_a), feats.index(r.feature_b)
-        m[i, j] = m[j, i] = r.pearson
-    mask = np.triu(np.ones_like(m, dtype=bool), k=1)         # show each pair once
-    shown = np.ma.array(m, mask=mask)
-    fig, ax = plt.subplots(figsize=(WIDTH, 2.9))
-    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("div", ["#d6604d", "#f7f7f5", "#2a78d6"])
-    im = ax.imshow(shown, cmap=cmap, vmin=-1, vmax=1)
-    labels = [NICE.get(f, f) for f in feats]
-    ax.set_xticks(range(len(feats)), labels, rotation=40, ha="right")
-    ax.set_yticks(range(len(feats)), labels)
+        m[max(i, j), min(i, j)] = r.pearson                  # lower triangle only, without the diagonal of ones
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.5))
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("div", ["#c8543f", "#f4f4f1", "#2a78d6"])
+    grid = np.ma.masked_invalid(m[1:, :-1])                  # rows 2..k against columns 1..k-1
+    im = ax.imshow(grid, cmap=cmap, vmin=-1, vmax=1, aspect="auto")
+    for i in range(k - 1):
+        for j in range(i + 1):
+            v = grid[i, j]
+            ax.text(j, i, f"{v:.2f}".replace("-", "\u2212"), ha="center", va="center", fontsize=7,
+                    fontweight="bold" if abs(v) >= 0.5 else "normal", color="white" if abs(v) >= 0.75 else INK)
+    ax.set_xticks(np.arange(-0.5, k - 1), minor=True)        # white lines between the cells
+    ax.set_yticks(np.arange(-0.5, k - 1), minor=True)
     ax.grid(False)
+    ax.grid(which="minor", color="white", linewidth=1.6)
+    names = [NICE.get(f, f) for f in feats]
+    ax.set_xticks(range(k - 1), [n.replace("Avg basket size", "Basket size").replace(" ", "\n", 1) for n in names[:-1]])
+    ax.set_yticks(range(k - 1), names[1:])
+    ax.tick_params(which="both", length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    for i in range(len(feats)):
-        for j in range(i + 1):
-            v = m[i, j]
-            ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=6,
-                    color="white" if abs(v) > 0.6 else INK)
-    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+    box = ax.inset_axes([0.56, 0.90, 0.42, 0.045])           # small colour key in the empty corner
+    cb = fig.colorbar(im, cax=box, orientation="horizontal", ticks=[-1, 0, 1])
     cb.outline.set_visible(False)
-    cb.ax.tick_params(labelsize=6)
-    ax.set_title("Pearson correlation of customer features (206,209 customers)")
+    cb.ax.tick_params(labelsize=6.5, length=0, pad=2)
+    cb.ax.set_xticklabels(["\u22121", "0", "+1"])
+    cb.ax.set_title("Pearson correlation (r)", fontsize=6.5, fontweight="normal", color=INK_2, pad=3)
     return _save(fig, out / "fig_eda_correlations.png")
 
 
@@ -114,7 +120,7 @@ def architecture(out: Path) -> Path:
     ]
     h, gap = 0.78, 0.32                                   # box height and space for the arrow between boxes
     step = h + gap
-    fig, ax = plt.subplots(figsize=(WIDTH, 3.9))
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.05))
     ax.set_xlim(0, 10)
     ax.set_ylim(-0.05, len(steps) * step - gap + 0.05)
     ax.axis("off")
@@ -142,9 +148,9 @@ def scalability(df: pd.DataFrame, out: Path) -> Path:
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(WIDTH, 3.9))
     for w, d in spark.groupby("workers"):
         d = d.sort_values("data_pct")
-        a1.plot(d["data_pct"], d["total_sec"] / 60, marker="o", ms=3, color=colors.get(w), label=f"Spark, {w} worker(s)")
+        a1.plot(d["data_pct"], d["total_sec"] / 60, marker="o", ms=3, color=colors.get(w), label=f"Spark, {w} worker{'s' if w > 1 else ''}")
         a2.plot(d["data_pct"], d["spark_3_stage_sec"], marker="o", ms=3, color=colors.get(w),
-                label=f"Spark, {w} worker(s)")
+                label=f"Spark, {w} worker{'s' if w > 1 else ''}")
     a2.plot(pand["data_pct"], pand["total_sec"], marker="s", ms=3, color="#7c7b75", ls="--",
             label="pandas + scikit-learn (1 core)")
     a1.set_title("(a) Whole workload: clean, aggregate, K-Means, FP-Growth")
@@ -152,10 +158,10 @@ def scalability(df: pd.DataFrame, out: Path) -> Path:
     a2.set_title("(b) First three stages only (like for like with pandas)")
     a2.set_ylabel("Time (seconds)")
     for ax in (a1, a2):
-        ax.set_xticks([25, 50, 100], ["25 %", "50 %", "100 %"])
-        ax.set_xlabel("Share of customers (100 % = 33.8 M order items)")
-        ax.set_ylim(bottom=0)
-        ax.legend(frameon=False, loc="upper left")
+        ax.set_xticks([25, 50, 100], ["25%", "50%", "100%"])
+        ax.set_xlabel("Share of customers (100% = 33.8 M order items)")
+        ax.set_ylim(0, ax.get_ylim()[1] * 1.28)               # room above the lines for the legend
+        ax.legend(frameon=False, loc="upper left", ncol=2)
     fig.tight_layout(h_pad=1.2)
     return _save(fig, out / "fig_scalability.png")
 
@@ -209,7 +215,7 @@ def taste_segments(taste: Dict, out: Path) -> Optional[Path]:
         return None
     top = groups[:5]
     col = lambda g: "share_" + re.sub(r"[^a-z0-9]+", "_", g.lower()).strip("_")
-    names = [f"{p['segment_name'].split(': ', 1)[-1]} ({100 * p['customer_count'] / sum(q['customer_count'] for q in profiles):.0f} %)"
+    names = [f"{p['segment_name'].split(': ', 1)[-1]} ({100 * p['customer_count'] / sum(q['customer_count'] for q in profiles):.0f}%)"
              for p in profiles]
     fig, ax = plt.subplots(figsize=(WIDTH, 2.5))
     left = np.zeros(len(profiles))

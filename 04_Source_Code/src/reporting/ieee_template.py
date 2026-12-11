@@ -256,7 +256,7 @@ class IEEETemplate:
                 trpr = OxmlElement("w:trPr")
                 tr.insert(0, trpr)
             trpr.insert(0, OxmlElement("w:cantSplit"))
-            if k < len(trs) - 1:
+            if k < len(trs) - 1 or note:                        # the last row stays with the note under the table
                 for p in tr.iter(qn("w:p")):
                     ppr = p.find(qn("w:pPr"))
                     ppr.insert(0, OxmlElement("w:keepNext"))
@@ -272,6 +272,22 @@ class IEEETemplate:
         proto_tc = cells[0] if header else cells[1]
         for tc in cells:
             tr.remove(tc)
+        if not header and len(values) > 1 and not any(str(v) for v in values[1:]):
+            tc = copy.deepcopy(proto_tc)                         # a sub-heading row: one cell across the table
+            pr = tc.find(qn("w:tcPr"))
+            pr.find(qn("w:tcW")).set(qn("w:w"), str(sum(widths)))
+            span = OxmlElement("w:gridSpan")
+            span.set(qn("w:val"), str(len(widths)))
+            pr.find(qn("w:tcW")).addnext(span)
+            p = tc.find(qn("w:p"))
+            p.find(qn("w:pPr")).find(qn("w:jc")).set(qn("w:val"), "left")
+            run_proto = copy.deepcopy(p)
+            for r in p.findall(qn("w:r")):
+                p.remove(r)
+            for r in self._runs(run_proto, str(values[0])):
+                p.append(r)
+            tr.append(tc)
+            return tr
         for j, (val, w) in enumerate(zip(values, widths)):
             tc = copy.deepcopy(proto_tc)
             tc.find(qn("w:tcPr")).find(qn("w:tcW")).set(qn("w:w"), str(w))
@@ -316,7 +332,66 @@ class IEEETemplate:
         cols = last.find(qn("w:cols"))
         cols.set(qn("w:num"), "1")
         typ = last.find(qn("w:type"))
-        typ.set(qn("w:val"), "nextPage")
+        typ.set(qn("w:val"), "continuous")                    # lets Word balance the two columns before it
+        ppr_a = anchor.find(qn("w:pPr"))
+        ppr_a.insert(1 if ppr_a.find(qn("w:keepNext")) is not None else 0, OxmlElement("w:pageBreakBefore"))
+
+    def tidy(self) -> None:
+        """Clean spacing: small gaps instead of the template's empty lines, and hyphenation so that justified
+        lines in the narrow columns are not stretched."""
+        for p in self.body.findall(qn("w:p")):
+            if _text(p).strip() or p.find(".//" + qn("w:drawing")) is not None or p.find(".//" + qn("w:sectPr")) is not None:
+                continue
+            for child in list(p):                               # an empty line becomes a 6-point gap
+                p.remove(child)
+            ppr = OxmlElement("w:pPr")
+            sp = OxmlElement("w:spacing")
+            for k, v in (("before", "0"), ("after", "0"), ("line", "120"), ("lineRule", "exact")):
+                sp.set(qn("w:" + k), v)
+            ppr.append(sp)
+            p.append(ppr)
+        # No automatic hyphens inside tables, or in paragraphs with links (a hyphen would change the link)
+        whole = [p for t in self.body.iter(qn("w:tbl")) for p in t.iter(qn("w:p"))]
+        whole += [p for p in self.body.findall(qn("w:p")) if "http" in _text(p) or re.match(r"\[\d+\]", _text(p))]
+        for p in whole:
+            ppr = p.find(qn("w:pPr"))
+            el = OxmlElement("w:suppressAutoHyphens")
+            before = next((c for c in ppr if c.tag in {qn(t) for t in ("w:spacing", "w:ind", "w:jc", "w:rPr")}), None)
+            before.addprevious(el) if before is not None else ppr.append(el)
+        for p in self.body.findall(qn("w:p")):                  # slightly tighter reference list
+            if re.match(r"\[\d+\]", _text(p)):
+                p.find(qn("w:pPr")).find(qn("w:spacing")).set(qn("w:after"), "20")
+        settings = self.doc.settings.element
+        for tag, val in (("w:autoHyphenation", "true"), ("w:consecutiveHyphenLimit", "2"), ("w:doNotHyphenateCaps", "true")):
+            for old in settings.findall(qn(tag)):
+                settings.remove(old)
+        tab = settings.find(qn("w:defaultTabStop"))
+        new = []
+        for tag, val in (("w:autoHyphenation", "true"), ("w:consecutiveHyphenLimit", "2"), ("w:doNotHyphenateCaps", "true")):
+            el = OxmlElement(tag)
+            el.set(qn("w:val"), val)
+            new.append(el)
+        if tab is not None:
+            for el in reversed(new):
+                tab.addnext(el)
+        else:                                                   # these settings come right before the compatibility block
+            anchor = settings.find(qn("w:compat"))
+            for el in new:
+                anchor.addprevious(el) if anchor is not None else settings.append(el)
+        # Hyphenation works only when the text language is known
+        for rpr in self.doc.styles.element.iter(qn("w:rPrDefault")):
+            r = rpr.find(qn("w:rPr"))
+            if r is not None and r.find(qn("w:lang")) is None:
+                lang = OxmlElement("w:lang")
+                lang.set(qn("w:val"), "en-GB")
+                r.append(lang)
+
+    @staticmethod
+    def align_left(elements) -> List:
+        """Left-align paragraphs that hold long links, so that Word does not stretch the line before the link."""
+        for p in elements:
+            p.find(qn("w:pPr")).find(qn("w:jc")).set(qn("w:val"), "left")
+        return elements
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

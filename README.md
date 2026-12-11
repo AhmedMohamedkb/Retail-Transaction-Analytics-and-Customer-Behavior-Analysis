@@ -40,7 +40,7 @@ rules mined on *all customers together* (global FP-Growth)? Two kinds of segment
   tests/               pytest tests on small synthetic data
   tools/               make_kaggle_zip.py, build_explorer_index.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
-05_Documentation/    final report (IEEE template, Word + PDF) and the presentation (PowerPoint)
+05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint)
 06_Related_Work/     literature review, project guidelines, verified_references.md (checked IEEE list)
 07_Exports/          retail_project_code.zip (upload to Kaggle) + the Kaggle outputs: instacart_results.zip,
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip

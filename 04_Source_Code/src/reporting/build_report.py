@@ -7,7 +7,8 @@ real Kaggle run. The template's blue guidance text is replaced section by sectio
 Run (from 04_Source_Code):  python -m src.reporting.build_report
 Reads:  03_Results (metrics, tables, figures/spark_ui, figures/website_try_the_model.png)
         ../BigData_Project_Report_Template.docx
-Writes: 05_Documentation/Report/Final_Report.docx and the figures in 05_Documentation/Report/figures
+Writes: 05_Documentation/Report/Word_Version/Final_Report.docx; the figures go to Overleaf_Version/figures (both versions
+        use the same ones)
 """
 
 import logging
@@ -22,6 +23,7 @@ if str(ROOT_DIR) not in sys.path:
 logging.getLogger("streamlit").setLevel(logging.ERROR)
 
 import pandas as pd
+from PIL import Image
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -36,7 +38,8 @@ for _name in list(logging.root.manager.loggerDict):        # no "missing ScriptR
         logging.getLogger(_name).setLevel(logging.ERROR)
 
 TEMPLATE = "BigData_Project_Report_Template.docx"
-REPORT_DIR = "05_Documentation/Report"
+WORD_DIR = "05_Documentation/Report/Word_Version"
+FIGURES_DIR = "05_Documentation/Report/Overleaf_Version/figures"
 METHODS = ("global", "rfm", "taste", "hybrid")
 
 
@@ -64,6 +67,11 @@ def n(x: Any, d: int = 0) -> str:
 def mil(x: Any) -> str:
     """Millions with one decimal, e.g. 33.8 million."""
     return f"{float(x) / 1e6:.1f} million"
+
+
+def minus(x: float) -> str:
+    """Two decimals with a real minus sign (a hyphen can be split from its number at a line end)."""
+    return f"{x:.2f}".replace("-", "\u2212")
 
 
 def versus(a: float, b: float, tol: float) -> str:
@@ -154,8 +162,8 @@ def build() -> Path:
     cfg = load_config()
     proj = cfg.get("project", {})
     team = proj.get("team") or []
-    out_dir = resolve_path(REPORT_DIR)
-    fig_dir = out_dir / "figures"
+    out_dir = resolve_path(WORD_DIR)
+    fig_dir = resolve_path(FIGURES_DIR)
     results = resolve_path("03_Results")
 
     # ------------------------------------------------------------------ the results of the Kaggle runs
@@ -283,7 +291,7 @@ def build() -> Path:
         f"{n(orders['rows'])} orders).",
         "A comparison on unseen orders of global rules (baseline) with RFM-segment, taste-segment and hybrid rules "
         "(proposed) in terms of Hit@K, precision, recall, F1, time and memory.",
-        "A scalability evaluation with 25/50/100 % of the data and 1/2/4 Spark workers against a single-machine "
+        "A scalability evaluation with 25/50/100% of the data and 1/2/4 Spark workers against a single-machine "
         "pandas + scikit-learn baseline, plus a Spark SQL optimisation study.",
     ]
     for p, text in zip(bullets, texts):
@@ -307,8 +315,8 @@ def build() -> Path:
         "per segment, and report support, confidence and lift per segment rather than accuracy on later orders.",
         "**Next-basket studies.** On grocery data, Li *et al.* [@li2023] show that repeat items dominate baskets and that "
         "no method wins everywhere; Ariannezhad *et al.* [@recanet] model repeat purchases explicitly, and Hu *et al.* "
-        "[@tifu] show that a simple personal item-frequency method can beat complex neural models. These works use "
-        "personal models evaluated on later baskets, not explainable rules per segment.",
+        "[@tifu] show that a simple personal item-frequency method can beat complex neural models. These are "
+        "personal models, not explainable rules per segment.",
         "**Platforms.** MapReduce [@mapreduce] writes intermediate data to disk after every step; Spark [@spark] keeps "
         "data in memory between steps and adds the Catalyst optimiser of Spark SQL [@sparksql] and MLlib [@mllib]. "
         "Delta Lake [@delta] and the Lakehouse design [@lakehouse] add ACID tables, schema enforcement and time travel "
@@ -356,15 +364,15 @@ def build() -> Path:
         f"{behav['median_orders_per_customer']}), every {kpi['avg_days_between_orders']:.1f} days.",
         f"Fig. 2 shows the Pearson correlations of seven customer features computed with Spark on all "
         f"{n(orders['customers'])} customers. Customers who order more often buy more items "
-        f"(r = {cr.get(('orders', 'items'), 0):.2f}), reorder more (r = {cr.get(('orders', 'reorder_rate_pct'), 0):.2f}) "
-        f"and wait fewer days between orders (r = {cr.get(('orders', 'avg_days_between_orders'), 0):.2f}). Basket size "
+        f"(r\u00a0=\u00a0{cr.get(('orders', 'items'), 0):.2f}), reorder more (r\u00a0=\u00a0{cr.get(('orders', 'reorder_rate_pct'), 0):.2f}) "
+        f"and wait fewer days between orders (r\u00a0=\u00a0{minus(cr.get(('orders', 'avg_days_between_orders'), 0))}). Basket size "
         "is almost independent of the number of orders, and the organic share is nearly independent of everything else, "
         "which is why taste (what a customer buys) is a different view from value (how much and how often).")
     replace("[Report descriptive statistics", eda_parts
             + doc.figure(figs["eda"], "Exploratory analysis of all orders: (a) number of products per order; "
                                       "(b) share of reordered items by position in the cart.")
             + doc.figure(figs["corr"], "Pearson correlation between customer features (one row per customer). "
-                                       "Blue: the features rise together; red: one rises while the other falls."))
+                                       "Blue: both rise together; red: one rises while the other falls; bold: |r| ≥ 0.5."))
 
     # ================================================================== IV. System Architecture
     replace("[Describe each stage shown", P(
@@ -378,7 +386,7 @@ def build() -> Path:
         "result files, never Spark."))
     replace_figure_box("Fig. 1. [", doc.figure(figs["arch"], "Architecture of the pipeline: stages, what each stage "
                                                            "does and the tool used (Medallion / Lakehouse design)."))
-    replace_table("Tools and Execution Environment", doc.table("Tools and Execution Environment", ["Component", "Tool / Version",
+    replace_table("Tools and Execution Environment", P("Table II lists the tools and the machine.") + doc.table("Tools and Execution Environment", ["Component", "Tool / Version",
                                                                            "Role in Pipeline"], [
         ["Storage", "Delta Lake 4.0 (Parquet)", "Bronze, Silver, Quarantine, Gold tables; ACID, schema checks"],
         ["Processing", "Apache Spark 4.0.0, PySpark", "cleaning, joins, features, all heavy work"],
@@ -398,13 +406,13 @@ def build() -> Path:
         f"table with a source column. Rows: {n(quality['original_bronze_row_count'])}.",
         f"**Audit.** Missing values, invalid codes and duplicates are counted before cleaning. Only "
         f"'days since prior order' is missing ({n(orders['missing_days_since_prior'])} orders), exactly for each "
-        "customer's first order, so it is kept and not filled with a fake value. Some product names contain "
+        "customer's first order, so it stays empty. Some product names contain "
         "escaped quotes (e.g., sizes in inches); the CSV reader is configured for them so that no row is split wrongly.",
         f"**Silver.** IDs, cart positions and reorder flags are cast and checked; every item is joined with its order "
         f"(customer, order number, day, hour) and product (name, aisle, department, organic flag). Rows with an invalid "
         f"value, an unknown order or product, or a product repeated in the same order go to Quarantine. Result: "
         f"{n(quality['clean_silver_row_count'])} clean rows and {n(rej)} rejected; the row check Bronze = Silver + "
-        f"Quarantine passed. The data is already very clean, but the checks run on every execution.",
+        f"Quarantine passed.",
         f"**Delta Lake checks.** Schema enforcement rejected a write with an unexpected column, mergeSchema accepted "
         f"it on purpose, and after a mistaken delete time travel and RESTORE recovered all rows.",
         f"**Split.** Training = each customer's earlier orders ({n(split['train_orders'])} orders, "
@@ -445,19 +453,20 @@ def build() -> Path:
         "hidden and must be suggested from the rest of the cart. With one hidden item, recall@5 equals Hit@5 and "
         "precision@5 = Hit@5 / number of suggestions shown:"))
     doc.put_before(eq, doc.equation("Hit@K = (1/|O|) Σ_{o∈O} 1[hidden(o) ∈ top-K(o)]"))
-    doc.put_before(eq, P("The speedup of a run with n workers or of an optimised query is"))
+    doc.put_before(eq, P("The speedup with n workers, or of an optimised query, is:"))
     doc.put_before(eq, doc.equation("S_{n} = T_{baseline} / T_{n}"))
     doc.remove(eq)
     replace("[Programming language", P(
         f"Python {env['python']}, PySpark {env['spark_version']}, Delta Lake {env['delta_lake_version']}, pandas, "
-        f"scikit-learn, Streamlit and Plotly. The code (04_Source_Code/src) has one module per stage: "
+        f"scikit-learn, Streamlit and Plotly. The code has one module per stage: "
         "data_engineering (sources, bronze, audit, silver, quality, gold), analytics (Spark SQL, EDA), segmentation "
         "(RFM, taste), association_rules (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark "
-        f"optimisation, scalability) and pipeline.py. Spark settings: master {env['spark_master']}, driver memory "
+        f"optimisation, scalability) and one script that runs all steps. Spark settings: master {env['spark_master']}, driver memory "
         f"{env['driver_memory']}, {env['shuffle_partitions']} shuffle partitions, adaptive query execution on, event "
         f"logging on, random seed {env['random_seed']}. 32 automated tests check the steps on small synthetic data. "
-        + (f"Repository: {proj['repository_url']}." if proj.get("repository_url") else
-           "The code is submitted as retail_project_code.zip with a README that explains how to run it.")))
+        + ("" if proj.get("repository_url") else
+           "The code is submitted as retail_project_code.zip with a README that explains how to run it."))
+        + (doc.align_left(P(f"**Repository:** {proj['repository_url']}")) if proj.get("repository_url") else []))
 
     # ================================================================== VII. Experimental Setup
     tune = rep_p["tuning"]
@@ -500,7 +509,7 @@ def build() -> Path:
                  f"+{100 * (hit_c['hybrid'] - hit_c['global']) / hit_c['global']:.1f}%",
                  f"+{100 * (f1_p['hybrid'] - f1_p['global']) / f1_p['global']:.1f}%",
                  f"+{100 * (cost['hybrid']['mining_sec'] - cost['global']['mining_sec']) / cost['global']['mining_sec']:.0f}%",
-                 f"+{cost['hybrid']['model_memory_mb'] - cost['global']['model_memory_mb']:.1f} MB"])
+                 f"+{cost['hybrid']['model_memory_mb'] - cost['global']['model_memory_mb']:.1f}"])
     best_single = max(hit_p["global"], hit_p["rfm"], hit_p["taste"])
     replace("[Present the results of the analysis", P(
         f"Table III compares the methods on the test orders of returning customers. At product level the hidden "
@@ -520,7 +529,7 @@ def build() -> Path:
         f"margin ±{tol_new:.2f}) and hybrid {new_p['hybrid']:.2f}% (Fig. 4). The price of the improvement is time and "
         f"memory: the hybrid needs both rule sets, so mining takes {cost['hybrid']['mining_sec'] / 60:.0f} instead of "
         f"{cost['global']['mining_sec'] / 60:.0f} minutes and answering a cart {cost['hybrid']['ms_per_order']:.2f} "
-        f"instead of {cost['global']['ms_per_order']:.2f} ms, both fast enough to answer a live cart."))
+        f"instead of {cost['global']['ms_per_order']:.2f} ms, fast enough for a live cart."))
     replace_table("Baseline vs. Proposed Approach", doc.table(
         "Baseline vs. Proposed Approach (Test Orders, Returning Customers)",
         ["Approach", "Hit@5 product (%)", "Hit@5 aisle (%)", "F1@5 product (%)", "Mining time (s)", "Memory (MB)"],
@@ -533,7 +542,7 @@ def build() -> Path:
     # ================================================================== VIII.B Scalability
     sc_rows = []
     for pct in sorted(scal["data_pct"].unique()):
-        sc_rows.append([f"{pct} % ({sp.loc[(pct, 1), 'rows'] / 1e6:.1f} M rows)",
+        sc_rows.append([f"{pct}% ({sp.loc[(pct, 1), 'rows'] / 1e6:.1f} M rows)",
                         *[f"{sp.loc[(pct, w), 'total_sec']:,.0f}" for w in (1, 2, 4)],
                         f"{sp.loc[(pct, 4), 'speedup_vs_1_worker']:.2f}×",
                         f"{pdx.loc[pct, 'total_sec']:.0f} / {sp.loc[(pct, 4), 'spark_3_stage_sec']:.0f}"])
@@ -547,7 +556,7 @@ def build() -> Path:
     smem = " → ".join(f"{sp.loc[(p, 4), 'peak_memory_gb']:.1f}" for p in sorted(pdx.index))
     replace("[Show how execution time changes", P(
         f"Table IV and Fig. 5 show the scalability runs. {growth} "
-        f" On all customers, four workers were {w4['speedup_vs_1_worker']:.2f}× faster than one "
+        f"On all customers, four workers were {w4['speedup_vs_1_worker']:.2f}× faster than one "
         f"({w1['total_sec']:,.0f} s → {w4['total_sec']:,.0f} s); cleaning gained the most "
         f"({stage['clean']:.1f}×), FP-Growth less ({stage['rules']:.1f}×). The gain stays well below 4×. A likely reason is that the "
         f"machine has only {env['cpu_cores']} cores, shared by the four workers, the Python driver and the operating "
@@ -618,7 +627,7 @@ def build() -> Path:
                     + [["*Highest lift (≥ 2,000 orders)*", "", "", "", ""]] + rules["lift"],
                     [1560, 1560, 700, 560, 660])
         + doc.figure(website_png, "The \"Try the model\" page of the dashboard: a cart, its taste segment and "
-                                  "the five suggestions of the hybrid rules."))
+                                  "the five suggestions of the hybrid rules.", width_in=3.0))
 
     # ================================================================== VIII.D Discussion
     replace("[Interpret the results", P(
@@ -673,7 +682,7 @@ def build() -> Path:
     for _ in range(3):
         doc.remove(first_ref.getnext())
     for i, key in enumerate(cite.order, 1):
-        doc.put_before(first_ref, [doc.par("reference", f"[{i}]\t{REFS[key]}")])
+        doc.put_before(first_ref, doc.align_left([doc.par("reference", f"[{i}]\t{REFS[key]}")]))
     doc.remove(first_ref)
 
     # ================================================================== Appendix: reproducibility checklist
@@ -705,12 +714,13 @@ def build() -> Path:
           ("spark_ui_executors.png", "Spark UI, Executors page: 4 cores, 428,211 tasks, 192 GiB input and 50.6 GiB "
                                      "shuffle read, no failed tasks.")]
     blocks = []
-    for name, caption in ui:
+    for (name, caption), rows in zip(ui, (540, 497, 505)):        # keep the top of each page: all three fit on one sheet
         if (ui_dir / name).exists():
-            blocks += doc.figure(ui_dir / name, caption, width_in=6.6)
+            blocks += doc.figure(_crop(ui_dir / name, fig_dir / name, rows), caption, width_in=5.9)
     for el in reversed(blocks):                                    # put the screenshots right after the checklist
         last.addnext(el)
 
+    doc.tidy()
     out = out_dir / "Final_Report.docx"
     doc.save(out)
     return out
@@ -719,6 +729,14 @@ def build() -> Path:
 # =====================================================================================================================
 # Pieces used above
 # =====================================================================================================================
+def _crop(src: Path, out: Path, height: int) -> Path:
+    """The top part of a screenshot (the long lists of jobs and stages continue below)."""
+    im = Image.open(src)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.crop((0, 0, im.width, min(height, im.height))).save(out)
+    return out
+
+
 def _authors(doc: IEEETemplate, tbl, team: List[Dict[str, str]]) -> None:
     """Fill the author block: one column per team member (the template has four), centred on the page."""
     cells = tbl.findall(qn("w:tr"))[0].findall(qn("w:tc"))
@@ -753,7 +771,7 @@ def _authors(doc: IEEETemplate, tbl, team: List[Dict[str, str]]) -> None:
             cell.remove(paras[5])                                  # no email given: leave the line out
 
 
-def _top_rules(rules: pd.DataFrame, lookup: pd.DataFrame, k: int = 3) -> Dict[str, List[List[str]]]:
+def _top_rules(rules: pd.DataFrame, lookup: pd.DataFrame, k: int = 2) -> Dict[str, List[List[str]]]:
     """Two kinds of global product rules with readable names: the most frequent pairs (everyday products) and the
     highest-lift pairs among rules seen in at least 2,000 orders (products that go together far more than chance)."""
     names = {str(int(r.product_id)): str(r.product_name) for r in lookup.itertuples(index=False)}

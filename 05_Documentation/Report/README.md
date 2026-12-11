@@ -1,13 +1,14 @@
-Final technical report, in the course template (BigData_Project_Report_Template.docx, IEEE style, sections I-X).
+Final technical report, in two versions with the same text, tables and figures.
 
-- Final_Report.docx: the report to submit.
-- figures/: the charts inside the report, drawn from 03_Results.
+- Word_Version/: the course template (BigData_Project_Report_Template.docx) filled in. Final_Report.docx and its PDF.
+- Overleaf_Version/: the same report in LaTeX with the IEEE conference template (IEEEtran): main.tex and figures/.
 
-Every number in the report is read from 03_Results (the Kaggle runs), so it always matches the website.
-To write it again after new results, from 04_Source_Code run:
+To open the LaTeX version: in Overleaf choose New Project -> Upload Project and upload 07_Exports/overleaf_report.zip.
 
-    python -m src.reporting.build_report
+The results are read from 03_Results (the Kaggle runs). To write both versions again, from 04_Source_Code run:
 
-It also uses the Spark UI screenshots in 03_Results/figures/spark_ui and the website screenshot
-03_Results/figures/website_try_the_model.png. Team names, IDs, emails and responsibilities are in
+    python -m src.reporting.build_report      (Word, then save it as PDF from Word)
+    python -m src.reporting.build_overleaf    (LaTeX, made from the Word version)
+
+Building again overwrites changes made by hand. Team names, IDs, emails and responsibilities are in
 04_Source_Code/config/settings.yaml (project.team).
