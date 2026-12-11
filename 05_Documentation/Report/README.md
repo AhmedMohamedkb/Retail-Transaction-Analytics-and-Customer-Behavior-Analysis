@@ -3,7 +3,7 @@ Final technical report, in two versions with the same text, tables and figures.
 - Word_Version/: the course template (BigData_Project_Report_Template.docx) filled in. Final_Report.docx and its PDF.
 - Overleaf_Version/: the same report in LaTeX with the IEEE conference template (IEEEtran): main.tex and figures/.
 
-To open the LaTeX version: in Overleaf choose New Project -> Upload Project and upload 07_Exports/overleaf_report.zip.
+To open the LaTeX version: in Overleaf choose New Project -> Upload Project and upload Overleaf_Version/overleaf_report.zip.
 
 The results are read from 03_Results (the Kaggle runs). To write both versions again, from 04_Source_Code run:
 

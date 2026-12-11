@@ -4,7 +4,7 @@ The text, tables and references are read from Final_Report.docx, so both version
 Figures, tables, sections and references use LaTeX labels, so Overleaf numbers them by itself.
 
 Run (from 04_Source_Code, after build_report):  python -m src.reporting.build_overleaf
-Writes: 05_Documentation/Report/Overleaf_Version (main.tex + figures) and 07_Exports/overleaf_report.zip (to upload)
+Writes: 05_Documentation/Report/Overleaf_Version (main.tex, figures and overleaf_report.zip to upload)
 """
 
 import re
@@ -291,7 +291,7 @@ def build() -> Path:
     main.write_text("\n".join(doc) + "\n", encoding="utf-8", newline="\n")
 
     # One zip to upload to Overleaf: New Project -> Upload Project
-    zpath = resolve_path("07_Exports") / "overleaf_report.zip"
+    zpath = out_dir / "overleaf_report.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(main, "main.tex")
         for name in IMAGES:
