@@ -15,7 +15,7 @@ project:
     - name: "Yousseif Tamer"
       id: "221313"
       email: "yousseif.tamer@msa.edu.eg"
-      role: "EDA, K-Means segmentation, FP-Growth rules and evaluation, website, report and presentation"
+      role: "Responsible for explaining and presenting the Spark pipeline, K-Means segmentation, FP-Growth rules, evaluation and Spark performance"
   repository_url: "https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis"
 
 # Six CSV files (Kaggle may serve them zipped as .csv.zip; they are unzipped automatically).
