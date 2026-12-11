@@ -11,7 +11,7 @@ project:
     - name: "Ahmed Mohamed Mostafa"
       id: "234465"
       email: "ahmed.mohamed408@msa.edu.eg"
-      role: "Spark + Delta Lake pipeline (ingestion, cleaning, Gold), Spark SQL optimisation, scalability experiment, Kaggle runs"
+      role: "Dataset selection, running the experiments on Kaggle and collecting the results, dashboard requirements and testing, GitHub repository, live demo"
     - name: "Yousseif Tamer"
       id: "221313"
       email: "yousseif.tamer@msa.edu.eg"

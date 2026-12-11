@@ -34,13 +34,13 @@ rules mined on *all customers together* (global FP-Growth)? Two kinds of segment
     segmentation/        RFM-style segments and taste segments (K-Means)
     association_rules/   baskets and FP-Growth (global and per segment, cached, mined once)
     evaluation/          train/test split, rule experiment + recommender, Spark optimization, scalability
-    reporting/           the final report in the course template, with its figures, from 03_Results
+    reporting/           the final report (course template) and the presentation, built from 03_Results
     utils/               config, Spark session, Delta/Parquet table helpers, run environment
   website/             Streamlit website: app.py + views/ (8 pages, incl. "Try the model") + components/
   tests/               pytest tests on small synthetic data
   tools/               make_kaggle_zip.py, build_explorer_index.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
-05_Documentation/    final report (IEEE template) and slides: written last, from the final results
+05_Documentation/    final report (IEEE template, Word + PDF) and the presentation (PowerPoint)
 06_Related_Work/     literature review, project guidelines, verified_references.md (checked IEEE list)
 07_Exports/          retail_project_code.zip (upload to Kaggle) + the Kaggle outputs: instacart_results.zip,
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip

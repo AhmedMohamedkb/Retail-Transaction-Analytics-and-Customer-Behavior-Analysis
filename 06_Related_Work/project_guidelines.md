@@ -18,7 +18,7 @@ Report must follow `BigData_Project_Report_Template.docx` (IEEE style, supervise
 | 6 | Results and comparison: tables, charts, interpretation against the objectives | Done: global and popularity baselines vs taste and hybrid, margin of error, cost per method |
 | 7 | Interactive dashboard (Streamlit, Tableau, Plotly ...) | Done: Streamlit + Plotly website incl. "Try the model" page |
 | 8 | Final technical report: problem, objectives, dataset, preprocessing, methodology, implementation, results, evaluation, conclusions | Done: `05_Documentation/Report/Final_Report.docx` (template filled) |
-| 9 | Presentation and live demo: data processing, model execution, results, dashboard | **To do**: PowerPoint + demo plan |
+| 9 | Presentation and live demo: data processing, model execution, results, dashboard | Done: `05_Documentation/Presentation/Project_Presentation.pptx` (speaker notes include the live-demo steps) |
 
 Important reminders from the instructor's email:
 - Work on the approved topic only.
