@@ -1,19 +1,36 @@
+% Project report, IEEE conference format. Open in Overleaf and press Recompile (pdfLaTeX).
+% Figures are in the folder figures/. Numbers of figures, tables, sections and references are automatic.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{microtype}          % more even spaces between words
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{array}
-\usepackage{url}
+\usepackage[hyphens]{url}
 \urlstyle{same}
+\DeclareUrlCommand\path{\urlstyle{same}}
 \graphicspath{{figures/}}
-% Table columns: L = left, C = centred, both with a fixed width (a fraction of the column)
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
+% Do not stretch the space between paragraphs to fill a column
+\raggedbottom
+% Less empty space around figures and tables
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 3pt}
+% At most two figures or tables at the top of a column, and always some text under them
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{0.75}
+\renewcommand{\textfraction}{0.2}
+% A ticked box for the checklist
+\newcommand{\tickedbox}{\makebox[1em][l]{\rlap{$\checkmark$}$\square$}}
+% Table columns: L = left, C = centred, both with a fixed width (a fraction of the column); words are never split
+\newcommand{\nosplit}{\hyphenpenalty=10000\exhyphenpenalty=10000}
+\newcolumntype{L}[1]{>{\raggedright\nosplit\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
+\newcolumntype{C}[1]{>{\centering\nosplit\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 \begin{document}
@@ -48,6 +65,10 @@ Online grocery stores want to suggest the next product while a customer fills th
 Apache Spark, association rules, customer segmentation, Delta Lake, FP-Growth, K-Means, market basket analysis.
 \end{IEEEkeywords}
 
+
+% ======================================================================
+% I. Introduction
+% ======================================================================
 \section{Introduction}
 \label{sec:I}
 Online grocery shopping produces very large logs of baskets: which products were bought together, by whom and in which order. A store can use these logs to suggest the next product while the customer is still filling the cart. Association rules (``customers who added A and B also added C'') \cite{hashad} are the classic, explainable tool for this, and stores also group their customers into segments, most often with RFM features and K-Means \cite{syahra,kumar}. A natural idea is to mine separate rules inside each segment, so that every group gets its own suggestions. Whether this helps on future orders is not obvious: a segment has fewer orders to learn from, and new customers have no segment at all.
@@ -65,6 +86,10 @@ The main contributions of this project are:
 
 Section~\ref{sec:II} reviews related work, Section~\ref{sec:III} describes the data, Section~\ref{sec:IV} the system, Section~\ref{sec:V} the preprocessing, Section~\ref{sec:VI} the methods, Section~\ref{sec:VII} the experimental setup, Section~\ref{sec:VIII} the results, and Sections~\ref{sec:IX} and~\ref{sec:X} the limitations and conclusions.
 
+
+% ======================================================================
+% II. Related Work
+% ======================================================================
 \section{Related Work}
 \label{sec:II}
 \textbf{Customer segmentation.} Syahra \textit{et al.} \cite{syahra} grouped the customers of a retail business with RFM features and K-Means, and Kumar \textit{et al.} \cite{kumar} compared K-Means with hierarchical clustering on e-commerce customers using the Silhouette score. Both describe the customers they were built on, but do not test whether the segments improve a later decision. Moheimani \textit{et al.} \cite{moheimani} note that clustering describes current behaviour but does not say which segments to prioritise, which motivates testing segments on future data. To compare clusterings, Chicco \textit{et al.} \cite{chicco} found the Silhouette coefficient and the Davies--Bouldin index more informative than four other internal measures, so we use these two.
@@ -77,12 +102,16 @@ Section~\ref{sec:II} reviews related work, Section~\ref{sec:III} describes the d
 
 \textbf{Gap.} In the papers cited here, we found no test of segment-level rules against a global baseline on customers' next orders, no comparison of value-based and taste-based segments for this task, and no handling of new customers. This project fills that gap with a strict train/validation/test protocol.
 
+
+% ======================================================================
+% III. Dataset Description
+% ======================================================================
 \section{Dataset Description}
 \label{sec:III}
 \subsection{Data Source and Characteristics}
 We use the Instacart Online Grocery Shopping Dataset 2017, read from a public Kaggle copy \cite{kaggle} because the original page is no longer online. Each row of the order-product files is one product in one real order, with its position in the cart and whether the customer had bought it before. Orders are numbered per customer in time order (1 to 100), but have no calendar dates. Table~\ref{tab:I} summarises the data. With 33.8 million rows and up to 3,346,083 baskets to mine, itemset mining is by far the most expensive step.
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Dataset Characteristics}
 \label{tab:I}
 \centering
@@ -113,26 +142,30 @@ An order has 10.1 products on average (median 8, maximum 145); the distribution 
 
 Fig.~\ref{fig:2} shows the Pearson correlations of seven customer features computed with Spark on all 206,209 customers. Customers who order more often buy more items (r~=~0.80), reorder more (r~=~0.63) and wait fewer days between orders (r~=~$-$0.57). Basket size is almost independent of the number of orders, and the organic share is nearly independent of everything else, which is why taste (what a customer buys) is a different view from value (how much and how often).
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_eda_baskets.png}
+\includegraphics[width=0.92\columnwidth]{fig_eda_baskets.png}
 \caption{Exploratory analysis of all orders: (a) number of products per order; (b) share of reordered items by position in the cart.}
 \label{fig:1}
 \end{figure}
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_eda_correlations.png}
 \caption{Pearson correlation between customer features (one row per customer). Blue: both rise together; red: one rises while the other falls; bold: |r| $\geq$ 0.5.}
 \label{fig:2}
 \end{figure}
 
+
+% ======================================================================
+% IV. System Architecture
+% ======================================================================
 \section{System Architecture}
 \label{sec:IV}
 \subsection{Big Data Pipeline}
 Fig.~\ref{fig:3} shows the pipeline; one Kaggle notebook runs all of it in 503 minutes. \textit{Ingestion}: Spark reads the six CSV files as text, so that no bad value is dropped silently while reading. \textit{Storage}: the Bronze layer is an exact Delta Lake \cite{salim} copy with the file name and load time. \textit{Preprocessing}: the Silver layer types, checks and joins every order item with its order and product; failing rows go to a Quarantine table with the reason, and Silver is partitioned by day of week. \textit{Analytics}: Spark SQL builds the Gold summary tables and the EDA statistics. \textit{Models}: Spark MLlib K-Means and FP-Growth. \textit{Evaluation}: tuning on validation orders and one final test. \textit{Visualisation}: a Streamlit website reads only the small result files, never Spark.
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_architecture.png}
 \caption{Architecture of the pipeline: stages, what each stage does and the tool used (Medallion / Lakehouse design).}
@@ -142,7 +175,7 @@ Fig.~\ref{fig:3} shows the pipeline; one Kaggle notebook runs all of it in 503 m
 \subsection{Tools and Environment}
 Table~\ref{tab:II} lists the tools and the machine.
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Tools and Execution Environment}
 \label{tab:II}
 \centering
@@ -166,6 +199,10 @@ Cluster & Kaggle notebook, Spark local[*] & 1 node, 4 cores, 34 GB RAM, driver 2
 \end{tabular}
 \end{table}
 
+
+% ======================================================================
+% V. Data Preprocessing
+% ======================================================================
 \section{Data Preprocessing}
 \label{sec:V}
 All steps are Spark DataFrame operations on the whole data, in this order:
@@ -179,6 +216,10 @@ All steps are Spark DataFrame operations on the whole data, in this order:
 \item \textbf{Features and baskets.} RFM features (log-scaled, standardised) and taste features (department shares, organic share) per training customer; one basket = one order, and FP-Growth uses the 2,749,889 training orders with at least two products.
 \end{itemize}
 
+
+% ======================================================================
+% VI. Methodology
+% ======================================================================
 \section{Methodology}
 \label{sec:VI}
 \subsection{Baseline Approach}
@@ -209,8 +250,12 @@ S_{n} = \frac{T_{\mathrm{baseline}}}{T_{n}}
 \subsection{Implementation Details}
 Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit and Plotly. The code has one module per stage: \path{data_engineering} (sources, bronze, audit, silver, quality, gold), analytics (Spark SQL, EDA), segmentation (RFM, taste), \path{association_rules} (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, scalability) and one script that runs all steps. Spark settings: master local[*], driver memory 20g, 200 shuffle partitions, adaptive query execution on, event logging on, random seed 42. 32 automated tests check the steps on small synthetic data.
 
-\textbf{Repository:} \url{https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis}
+{\raggedright \textbf{Repository:} \url{https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis}\par}
 
+
+% ======================================================================
+% VII. Experimental Setup
+% ======================================================================
 \section{Experimental Setup}
 \label{sec:VII}
 \textbf{Hardware.} One Kaggle CPU notebook: 4 cores, 33.7 GB RAM, Spark local[*] (one machine; workers are Spark threads).
@@ -223,6 +268,10 @@ Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit
 
 \textbf{Experiment C -- Spark SQL.} One analysis query (items and reorders per department for days 0 and 1) run four ways, median of three runs: raw Bronze text with sort-merge joins and AQE off; Silver without tuning; optimised (partition and column pruning, broadcast join, AQE); optimised with cache.
 
+
+% ======================================================================
+% VIII. Results and Discussion
+% ======================================================================
 \section{Results and Discussion}
 \label{sec:VIII}
 \subsection{Analytical Results}
@@ -230,7 +279,7 @@ Table~\ref{tab:III} compares the methods on the test orders of returning custome
 
 At aisle level (134 aisles) the taste-based methods also lead: hybrid 34.86\% and taste 34.82\% against global 33.31\% (margin $\pm$0.40), while RFM rules (33.49\%) are about equal to the global rules. But popularity alone already reaches 32.82\% because a few aisles are in most orders. For new customers RFM rules cannot be used (no history); taste segments placed them from their cart: Hit@5 4.38\% vs global 4.63\% (about equal, margin $\pm$0.53) and hybrid 4.66\% (Fig.~\ref{fig:4}). The price of the improvement is time and memory: the hybrid needs both rule sets, so mining takes 104 instead of 59 minutes and answering a cart 1.43 instead of 0.49 ms, fast enough for a live cart.
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Baseline vs. Proposed Approach (Test Orders, Returning Customers)}
 \label{tab:III}
 \centering
@@ -256,9 +305,9 @@ Hybrid (proposed) & 4.80 & 34.86 & 1.64 & 6,210 & 25.6 \\
 \parbox{\columnwidth}{\scriptsize Product-level time and memory: FP-Growth on all training orders and the in-memory rule index. Margin of error for Hit@5: $\pm$0.17 (product), $\pm$0.40 (aisle) points.}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_hit_at_5.png}
+\includegraphics[width=0.92\columnwidth]{fig_hit_at_5.png}
 \caption{Hit@5 on the test orders for returning customers (solid) and new customers (hatched): (a) product level, (b) aisle level. RFM rules cannot serve new customers.}
 \label{fig:4}
 \end{figure}
@@ -268,14 +317,14 @@ Table~\ref{tab:IV} and Fig.~\ref{fig:5} show the scalability runs. From 25\% to 
 
 For the three stages that both engines run, pandas was faster (76 s against 223 s for Spark with four workers on all data): the data still fits in the memory of one machine, and Spark pays for planning, shuffles and moving data between Python and the JVM. Mozzillo \textit{et al.} \cite{mozzillo} also found pandas the best choice for small data on one machine. Memory does not favour Spark here either: peak memory was 3.5 $\rightarrow$ 7.5 $\rightarrow$ 15.2 GB for pandas and 13.3 $\rightarrow$ 17.7 $\rightarrow$ 23.0 GB for Spark with four workers (25 $\rightarrow$ 50 $\rightarrow$ 100\%; Spark may use up to 20 GB for its JVM). The difference is that pandas must fit in one machine, while the Spark code can be given more machines, which we did not test. pandas and scikit-learn also have no FP-Growth, the most expensive stage. Each configuration was run once, so small differences between runs should not be over-read.
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Scalability Results (Whole Workload, Seconds)}
 \label{tab:IV}
 \centering
 \footnotesize
-\begin{tabular}{|L{0.246}|C{0.127}|C{0.139}|C{0.139}|C{0.135}|C{0.214}|}
+\begin{tabular}{|L{0.210}|C{0.143}|C{0.151}|C{0.151}|C{0.151}|C{0.194}|}
 \hline
-\multicolumn{1}{|C{0.246}|}{\textbf{Data Size}} & \multicolumn{1}{C{0.127}|}{\textbf{1 Worker (s)}} & \multicolumn{1}{C{0.139}|}{\textbf{2 Workers (s)}} & \multicolumn{1}{C{0.139}|}{\textbf{4 Workers (s)}} & \multicolumn{1}{C{0.135}|}{\textbf{Speedup}} & \multicolumn{1}{C{0.214}|}{\textbf{pandas / Spark-4w, 3 stages (s)}} \\
+\multicolumn{1}{|C{0.210}|}{\textbf{Data Size}} & \multicolumn{1}{C{0.143}|}{\textbf{1 Worker (s)}} & \multicolumn{1}{C{0.151}|}{\textbf{2 Workers (s)}} & \multicolumn{1}{C{0.151}|}{\textbf{4 Workers (s)}} & \multicolumn{1}{C{0.151}|}{\textbf{Speedup}} & \multicolumn{1}{C{0.194}|}{\textbf{pandas / Spark-4w, 3 stages (s)}} \\
 \hline
 25\% (8.4 M rows) & 361 & 255 & 369 & 0.98$\times$ & 15 / 83 \\
 \hline
@@ -286,16 +335,16 @@ For the three stages that both engines run, pandas was faster (76 s against 223 
 \end{tabular}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{fig_scalability.png}
+\includegraphics[width=0.92\columnwidth]{fig_scalability.png}
 \caption{Run time vs. share of customers: (a) whole Spark workload with 1, 2 and 4 workers; (b) the three stages both engines run, Spark vs. the single-core pandas baseline.}
 \label{fig:5}
 \end{figure}
 
 Table~\ref{tab:V} shows the Spark SQL study. Reading the clean, typed Silver tables instead of the raw text gave 2.8$\times$; broadcast join, partition pruning (only 2 of the 7 day folders are read) and AQE gave a further 14.3$\times$, 41$\times$ in total (93.5 s $\rightarrow$ 2.30 s), and 48$\times$ with the cache. All four versions returned exactly the same result, checked row by row.
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Spark SQL Optimisation (Same Query, Median of 3 Runs)}
 \label{tab:V}
 \centering
@@ -322,14 +371,14 @@ Table~\ref{tab:V} shows the Spark SQL study. Reading the clean, typed Silver tab
 
 \textbf{Dashboard.} The Streamlit website shows every result with filters and lets the user try the model (Fig.~\ref{fig:7}): a cart is placed in a taste segment and the trained rules suggest the next product with its probability and lift.
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_taste_segments.png}
 \caption{Share of items from the five largest departments in each taste segment (share of customers in brackets).}
 \label{fig:6}
 \end{figure}
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Examples of Global Rules (Product Level)}
 \label{tab:VI}
 \centering
@@ -353,9 +402,9 @@ Almond Milk Blueberry Yogurt & Almond Milk Strawberry Yogurt & 2,402 & 0.56 & 30
 \end{tabular}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.88\columnwidth]{website_try_the_model.png}
+\includegraphics[width=0.76\columnwidth]{website_try_the_model.png}
 \caption{The ``Try the model'' page of the dashboard: a cart, its taste segment and the five suggestions of the hybrid rules.}
 \label{fig:7}
 \end{figure}
@@ -365,20 +414,28 @@ The results answer the research question with a qualified yes. Rules mined insid
 
 The trade-off is cost: the hybrid needs two rule sets, so it takes 1.7$\times$ the mining time and 8$\times$ the memory of the global rules (26 MB), which is still small for a production system. On the processing side, the honest finding is that Spark on one 4-core machine is slower than pandas for the steps both can run; its value here is the FP-Growth stage, the Delta Lake reliability features, the optimiser (41$\times$ on one query) and code that scales out without changes.
 
+
+% ======================================================================
+% IX. Limitations and Future Work
+% ======================================================================
 \section{Limitations and Future Work}
 \label{sec:IX}
 \textbf{Limitations.} (1) Spark ran on one Kaggle machine, so the worker study shows threads sharing 4 cores, not a real cluster. (2) Instacart has no prices and no calendar dates: ``monetary'' is the number of items, and the test is each customer's last order, not a fixed future period. (3) Only the last product added is hidden. (4) New customers are simulated by holding out 10\% of customers. (5) The customer segments were built on all training orders, including the validation orders, so the validation scores of the segment methods may be slightly optimistic; the test orders were not used. (6) Each scalability configuration ran once. (7) Streaming was not implemented.
 
 \textbf{Future work.} Add a personal repeat-purchase component, which next-basket studies show is strong \cite{li2024,katz,mansouri}; use the order inside the cart (sequential rules); run the same code on a multi-node cluster to measure real scale-out; and serve suggestions from a Structured Streaming job.
 
+
+% ======================================================================
+% X. Conclusion
+% ======================================================================
 \section{Conclusion}
 \label{sec:X}
 We built a Spark 4.0 and Delta Lake pipeline that cleans and analyses 33.8 million Instacart order items, segments 185,331 customers with K-Means and mines association rules with FP-Growth, all in 8.4 hours on one Kaggle machine. On 131,209 unseen last orders, rules mined inside taste segments combined with global rules raised Hit@5 from 4.29\% to 4.80\% at product level and from 33.31\% to 34.86\% at aisle level, while RFM segments did not help. Spark SQL optimisations sped up a query 41$\times$, and four workers sped up the workload 1.41$\times$; a pandas baseline was faster at this size but has no built-in FP-Growth.
 
 \section*{Team Contributions}
-Table~\ref{tab:VII} lists the main responsibilities of each team member.
+The main responsibilities are in Table~\ref{tab:VII}.
 
-\begin{table}[!t]
+\begin{table}[t]
 \caption{Contribution of Each Team Member}
 \label{tab:VII}
 \centering
@@ -394,7 +451,11 @@ Yousseif Tamer & 221313 & Responsible for explaining and presenting the Spark pi
 \end{tabular}
 \end{table}
 
+% ======================================================================
+% References
+% ======================================================================
 \begin{thebibliography}{00}
+\raggedright
 \bibitem{hashad} A. A. Hashad, K. W. Khaw, A. Alnoor, and X. Chew, ``Exploratory analysis with association rule mining algorithms in the retail industry,'' \textit{Malaysian J. Comput.}, vol. 9, no. 1, pp. 1746--1758, 2024, doi: \path{10.24191/mjoc.v9i1.21433}.
 \bibitem{syahra} Y. Syahra, A. Fadlil, and H. Yuliansyah, ``Customer segmentation using RFM and K-Means clustering to support CRM in retail industry,'' \textit{Sinkron}, vol. 9, no. 3, pp. 1120--1131, 2025, doi: \path{10.33395/sinkron.v9i3.14907}.
 \bibitem{kumar} S. Kumar, R. Rani, S. K. Pippal, and R. Agrawal, ``Customer segmentation in e-commerce: K-means vs hierarchical clustering,'' \textit{TELKOMNIKA}, vol. 23, no. 1, pp. 119--128, 2025, doi: \path{10.12928/TELKOMNIKA.v23i1.26384}.
@@ -416,36 +477,34 @@ Yousseif Tamer & 221313 & Responsible for explaining and presenting the Spark pi
 \bibitem{kaggle} psparks, ``Instacart Market Basket Analysis,'' Kaggle dataset. [Online]. Available: \url{https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis}. Accessed: Dec. 11, 2026.
 \end{thebibliography}
 
+% ======================================================================
+% Appendix
+% ======================================================================
 \clearpage
 \onecolumn
 \section*{Appendix: Reproducibility Checklist}
+\small
 Each item is ticked with its evidence:
 
-\begin{itemize}
-\item[$\boxtimes$] Code: \url{https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis}; README.md explains every step: upload the zip to Kaggle, import \path{02_Notebooks/1_Instacart_Full_Pipeline_Kaggle.ipynb} and \path{2_Instacart_Scalability_Kaggle.ipynb}, Run All.
-\item[$\boxtimes$] Dataset: \url{https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis} (Kaggle input \path{/kaggle/input/...}); Delta tables written to \path{01_Dataset/lakehouse} on the Kaggle machine.
-\item[$\boxtimes$] Spark UI of the full run (Spark History Server on the event logs saved by the notebook): Figs.~\ref{fig:8}--\ref{fig:10}.
-\item[$\boxtimes$] \path{03_Results/logs/pipeline_log.txt} and \path{scalability_log.txt}; the run manifest (\path{pipeline_execution_manifest.json}) gives every stage time (total 503 min).
-\item[$\boxtimes$] Spark 4.0.0, Delta Lake 4.0.0, Python 3.13.18; 1 node, 4 cores, 33.7 GB RAM; driver memory 20g; 200 shuffle partitions; AQE on; seed 42 (\path{config/settings.yaml}).
+\begin{itemize}\raggedright
+\item[\tickedbox] Code: \url{https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis}; README.md explains every step: upload the zip to Kaggle, import \path{02_Notebooks/1_Instacart_Full_Pipeline_Kaggle.ipynb} and \path{2_Instacart_Scalability_Kaggle.ipynb}, Run All.
+\item[\tickedbox] Dataset: \url{https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis} (Kaggle input \path{/kaggle/input/...}); Delta tables written to \path{01_Dataset/lakehouse} on the Kaggle machine.
+\item[\tickedbox] Spark UI of the full run (Spark History Server on the event logs saved by the notebook): Figs.~\ref{fig:8}--\ref{fig:10}.
+\item[\tickedbox] \path{03_Results/logs/pipeline_log.txt} and \path{scalability_log.txt}; the run manifest (\path{pipeline_execution_manifest.json}) gives every stage time (total 503 min).
+\item[\tickedbox] Spark 4.0.0, Delta Lake 4.0.0, Python 3.13.18; 1 node, 4 cores, 33.7 GB RAM; driver memory 20g; 200 shuffle partitions; AQE on; seed 42 (\path{config/settings.yaml}).
 \end{itemize}
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=0.82\textwidth]{spark_ui_jobs.png}
+\includegraphics[width=0.70\textwidth]{spark_ui_jobs.png}
 \caption{Spark UI, Jobs page of the full run: 2,069 completed jobs in 8.4 hours.}
 \label{fig:8}
-\end{figure}
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.82\textwidth]{spark_ui_stages.png}
+\vspace{6pt}
+\includegraphics[width=0.70\textwidth]{spark_ui_stages.png}
 \caption{Spark UI, Stages page: 2,784 completed stages (4,835 skipped).}
 \label{fig:9}
-\end{figure}
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.82\textwidth]{spark_ui_executors.png}
+\vspace{6pt}
+\includegraphics[width=0.70\textwidth]{spark_ui_executors.png}
 \caption{Spark UI, Executors page: 4 cores, 428,211 tasks, 192 GiB input and 50.6 GiB shuffle read, no failed tasks.}
 \label{fig:10}
 \end{figure}

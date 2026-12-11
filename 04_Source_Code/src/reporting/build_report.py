@@ -579,7 +579,7 @@ def build() -> Path:
     replace_table("Scalability Results", doc.table(
         "Scalability Results (Whole Workload, Seconds)",
         ["Data Size", "1 Worker (s)", "2 Workers (s)", "4 Workers (s)", "Speedup", "pandas / Spark-4w, 3 stages (s)"],
-        sc_rows, [1240, 640, 700, 700, 680, 1080]))
+        sc_rows, [1060, 720, 760, 760, 760, 980]))
     replace_figure_box("Fig. 2. [", doc.figure(
         figs["scal"], "Run time vs. share of customers: (a) whole Spark workload with 1, 2 and 4 workers; "
                       "(b) the three stages both engines run, Spark vs. the single-core pandas baseline."))

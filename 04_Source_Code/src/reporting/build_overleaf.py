@@ -37,22 +37,39 @@ EQUATIONS = [
     r"S_{n} = \frac{T_{\mathrm{baseline}}}{T_{n}}",
 ]
 
-PREAMBLE = r"""\documentclass[conference]{IEEEtran}
+PREAMBLE = r"""% Project report, IEEE conference format. Open in Overleaf and press Recompile (pdfLaTeX).
+% Figures are in the folder figures/. Numbers of figures, tables, sections and references are automatic.
+\documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{microtype}          % more even spaces between words
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{array}
-\usepackage{url}
+\usepackage[hyphens]{url}
 \urlstyle{same}
+\DeclareUrlCommand\path{\urlstyle{same}}
 \graphicspath{{figures/}}
-% Table columns: L = left, C = centred, both with a fixed width (a fraction of the column)
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
+% Do not stretch the space between paragraphs to fill a column
+\raggedbottom
+% Less empty space around figures and tables
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 3pt}
+% At most two figures or tables at the top of a column, and always some text under them
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{0.75}
+\renewcommand{\textfraction}{0.2}
+% A ticked box for the checklist
+\newcommand{\tickedbox}{\makebox[1em][l]{\rlap{$\checkmark$}$\square$}}
+% Table columns: L = left, C = centred, both with a fixed width (a fraction of the column); words are never split
+\newcommand{\nosplit}{\hyphenpenalty=10000\exhyphenpenalty=10000}
+\newcolumntype{L}[1]{>{\raggedright\nosplit\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
+\newcolumntype{C}[1]{>{\centering\nosplit\arraybackslash}m{\dimexpr #1\columnwidth-2\tabcolsep-1.5\arrayrulewidth\relax}}
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.15}
 """
@@ -161,7 +178,7 @@ def table(tex: Tex, tbl, number: str, title: str, note: str) -> List[str]:
     total = sum(grid)
     first = "L"
     spec = "|" + "|".join(f"{first if i == 0 else 'C'}{{{w / total:.3f}}}" for i, w in enumerate(grid)) + "|"
-    out = [r"\begin{table}[!t]", rf"\caption{{{tex.text(title)}}}", rf"\label{{tab:{number}}}", r"\centering",
+    out = [r"\begin{table}[t]", rf"\caption{{{tex.text(title)}}}", rf"\label{{tab:{number}}}", r"\centering",
            r"\footnotesize", rf"\begin{{tabular}}{{{spec}}}", r"\hline"]
     for i, tr in enumerate(tbl.findall(qn("w:tr"))):
         cells = [tex.par(tc.find(qn("w:p")), header=i == 0) for tc in tr.findall(qn("w:tc"))]
@@ -205,6 +222,7 @@ def build() -> Path:
             r"\maketitle", ""]
 
     i, fig, eq, started, in_list, appendix = 0, 0, 0, False, False, False
+    wide: List[str] = []                                   # Figs. 8-10, placed together after the checklist
 
     def close_list():
         nonlocal in_list
@@ -237,14 +255,14 @@ def build() -> Path:
 
         if style == "Heading1":
             number, title = s.split(". ", 1)
-            doc += [rf"\section{{{tex.text(title)}}}", rf"\label{{sec:{number}}}"]
+            doc += ["", "% " + "=" * 70, f"% {number}. {title}", "% " + "=" * 70, rf"\section{{{tex.text(title)}}}", rf"\label{{sec:{number}}}"]
         elif style == "Heading2":
             doc.append(rf"\subsection{{{tex.text(s.split('. ', 1)[1])}}}")
         elif bullet or check:
             if not in_list:
-                doc.append(r"\begin{itemize}")
+                doc.append(r"\begin{itemize}" + (r"\raggedright" if check else ""))      # no stretched lines before links
                 in_list = True
-            doc.append((r"\item[$\boxtimes$] " + tex.par(el, skip=s.index("☑") + 2)) if check else r"\item " + tex.par(el))
+            doc.append((r"\item[\tickedbox] " + tex.par(el, skip=s.index("☑") + 2)) if check else r"\item " + tex.par(el))
         elif re.fullmatch(r"TABLE [IVX]+", s):             # number line, title line, table, optional note
             title, tbl = words(body[i]).strip(), body[i + 1]
             i += 2
@@ -258,10 +276,15 @@ def build() -> Path:
             fig += 1
             caption = tex.par(body[i], skip=len(f"Fig. {fig}. "))
             i += 1
-            width = r"0.82\textwidth" if appendix else r"0.88\columnwidth" if IMAGES[fig - 1].startswith("website") else r"\columnwidth"
-            doc += [r"\begin{figure}[" + ("!ht" if appendix else "!t") + "]", r"\centering",
-                    rf"\includegraphics[width={width}]{{{IMAGES[fig - 1]}.png}}", rf"\caption{{{caption}}}",
-                    rf"\label{{fig:{fig}}}", r"\end{figure}", ""]
+            if appendix:                                   # the Spark UI screenshots: collected, placed at the end
+                wide += [rf"\includegraphics[width=0.70\textwidth]{{{IMAGES[fig - 1]}.png}}", rf"\caption{{{caption}}}",
+                         rf"\label{{fig:{fig}}}", r"\vspace{6pt}"]
+                continue
+            # the tall pictures are a little narrower, so that the references end before the appendix page
+            width = {"website_try_the_model": r"0.76\columnwidth", "fig_eda_baskets": r"0.92\columnwidth",
+                     "fig_hit_at_5": r"0.92\columnwidth", "fig_scalability": r"0.92\columnwidth"}.get(IMAGES[fig - 1], r"\columnwidth")
+            doc += [r"\begin{figure}[t]", r"\centering", rf"\includegraphics[width={width}]{{{IMAGES[fig - 1]}.png}}",
+                    rf"\caption{{{caption}}}", rf"\label{{fig:{fig}}}", r"\end{figure}", ""]
         elif re.search(r"\(\d\)$", s) and el.find(qn("w:pPr") + "/" + qn("w:tabs")) is not None:
             if doc and doc[-1] == "":                      # no empty line (new paragraph) before an equation
                 doc.pop()
@@ -269,9 +292,9 @@ def build() -> Path:
             eq += 1
         elif s == "Team Contributions":
             doc += [r"\section*{Team Contributions}",
-                    r"Table~\ref{tab:VII} lists the main responsibilities of each team member.", ""]
+                    r"The main responsibilities are in Table~\ref{tab:VII}.", ""]
         elif s == "References":
-            doc += [r"\begin{thebibliography}{00}"]
+            doc += ["% " + "=" * 70, "% References", "% " + "=" * 70, r"\begin{thebibliography}{00}", r"\raggedright"]
         elif re.match(r"\[\d+\]", s):
             n = int(re.match(r"\[(\d+)\]", s).group(1))
             doc.append(rf"\bibitem{{{keys[n - 1]}}} " + re.sub(r"^(\[\d+\]|\\cite\{\w+\})\s*", "", tex.par(el)))
@@ -279,12 +302,16 @@ def build() -> Path:
                 doc += [r"\end{thebibliography}", ""]
         elif s.startswith("Appendix:"):
             appendix = True
-            doc += [r"\clearpage", r"\onecolumn", rf"\section*{{{tex.text(s)}}}"]
+            doc += ["% " + "=" * 70, "% Appendix", "% " + "=" * 70, r"\clearpage", r"\onecolumn",
+                    rf"\section*{{{tex.text(s)}}}", r"\small"]      # 9 pt, as in the course template
         elif s:
             t = tex.par(el)
+            if "https://github.com" in s:                  # a long link: do not stretch the line before it
+                t = r"{\raggedright " + t + r"\par}"
             doc += [(r"\noindent " if s.startswith("where ") else "") + t, ""]
     close_list()
-    doc.append(r"\end{document}")
+    # The appendix has its own page in one column: checklist first, then the three screenshots, kept together
+    doc += [r"\begin{figure}[!ht]", r"\centering", *wide[:-1], r"\end{figure}", "", r"\end{document}"]
 
     out_dir.mkdir(parents=True, exist_ok=True)
     main = out_dir / "main.tex"
