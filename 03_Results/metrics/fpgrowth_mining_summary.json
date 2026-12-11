@@ -1,0 +1,126 @@
+{
+  "global_baseline": {
+    "segment_id": -1,
+    "segment_name": "Global Baseline",
+    "total_baskets": 2749889,
+    "min_confidence": 0.02,
+    "min_cooccurrence_count": 150,
+    "effective_min_support": 0.00025,
+    "frequent_itemsets_count": 30646,
+    "rules_count": 44212
+  },
+  "rfm_segments": [
+    {
+      "segment_id": 0,
+      "segment_name": "Segment 0: Loyal Big Buyers",
+      "total_baskets": 1472304,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00025,
+      "frequent_itemsets_count": 38198,
+      "rules_count": 60166,
+      "status": "mined"
+    },
+    {
+      "segment_id": 1,
+      "segment_name": "Segment 1: Occasional Shoppers",
+      "total_baskets": 294265,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00050974,
+      "frequent_itemsets_count": 5948,
+      "rules_count": 5129,
+      "status": "mined"
+    },
+    {
+      "segment_id": 2,
+      "segment_name": "Segment 2: Quick Returners",
+      "total_baskets": 153400,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00097784,
+      "frequent_itemsets_count": 2531,
+      "rules_count": 1830,
+      "status": "mined"
+    },
+    {
+      "segment_id": 3,
+      "segment_name": "Segment 3: Monthly Shoppers",
+      "total_baskets": 829920,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00025,
+      "frequent_itemsets_count": 29068,
+      "rules_count": 39740,
+      "status": "mined"
+    }
+  ],
+  "taste_segments": [
+    {
+      "segment_id": 0,
+      "segment_name": "Taste 0: Mostly Produce",
+      "total_baskets": 890040,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00025,
+      "frequent_itemsets_count": 41267,
+      "rules_count": 58970,
+      "status": "mined"
+    },
+    {
+      "segment_id": 1,
+      "segment_name": "Taste 1: Mixed baskets",
+      "total_baskets": 691839,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00025,
+      "frequent_itemsets_count": 14524,
+      "rules_count": 11145,
+      "status": "mined"
+    },
+    {
+      "segment_id": 2,
+      "segment_name": "Taste 2: Beverages lovers",
+      "total_baskets": 100370,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00149447,
+      "frequent_itemsets_count": 1507,
+      "rules_count": 2373,
+      "status": "mined"
+    },
+    {
+      "segment_id": 3,
+      "segment_name": "Taste 3: Produce lovers, organic",
+      "total_baskets": 572951,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.0002618,
+      "frequent_itemsets_count": 79454,
+      "rules_count": 172497,
+      "status": "mined"
+    },
+    {
+      "segment_id": 4,
+      "segment_name": "Taste 4: Mostly Snacks",
+      "total_baskets": 112843,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00132928,
+      "frequent_itemsets_count": 2167,
+      "rules_count": 2068,
+      "status": "mined"
+    },
+    {
+      "segment_id": 5,
+      "segment_name": "Taste 5: Produce lovers",
+      "total_baskets": 381846,
+      "min_confidence": 0.02,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00039283,
+      "frequent_itemsets_count": 19458,
+      "rules_count": 32527,
+      "status": "mined"
+    }
+  ]
+}

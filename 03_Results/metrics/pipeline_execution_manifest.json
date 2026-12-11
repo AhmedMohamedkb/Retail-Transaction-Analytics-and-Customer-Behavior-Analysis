@@ -1,0 +1,65 @@
+{
+  "dataset": "Instacart Market Basket Analysis (orders, order products, products, aisles, departments)",
+  "execution_mode": "full",
+  "mode_description": "MAIN RESULTS: all customers. Segments and rules learned on earlier orders, tested on each customer's last order.",
+  "customer_sample_pct": null,
+  "chronological_split": {
+    "split_rule": "training = earlier orders of each customer; test = each customer's last order",
+    "new_customer_pct": 10,
+    "train_items": 29184716,
+    "train_orders": 2890734,
+    "train_customers": 185331,
+    "test_items": 1384617,
+    "test_orders": 131209,
+    "test_returning_customers": 118126,
+    "test_new_customers": 13083,
+    "train_share_pct": 95.47,
+    "test_share_pct": 4.53
+  },
+  "total_pipeline_runtime_sec": 30169.17,
+  "stage_minutes": {
+    "Bronze + audit done": 6.4,
+    "Silver + quality + Delta checks done": 17.6,
+    "Gold analytics done": 43.6,
+    "RFM segments done (K=4)": 56.6,
+    "Taste segments done (K=6)": 65.1,
+    "Spark optimization experiment done": 72.0,
+    "Rule experiment, category level, done in 128.7 min": 200.7,
+    "Rule experiment, product level, done in 300.7 min": 502.8
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_cores": 4,
+    "ram_gb": 33.7,
+    "spark_version": "4.0.0",
+    "delta_lake_version": "4.0.0",
+    "spark_master": "local[*]",
+    "default_parallelism": 4,
+    "driver_memory": "20g",
+    "shuffle_partitions": "200",
+    "adaptive_query_execution": "true",
+    "event_log_dir": "file:///tmp/spark-events",
+    "random_seed": 42,
+    "workers_note": "Spark local mode: one machine, the number of worker threads = CPU cores used"
+  },
+  "bronze_rows": 33819106,
+  "silver_rows": 33819106,
+  "quarantine_rows": 0,
+  "storage_format": "delta",
+  "selected_k": 4,
+  "selected_k_taste": 6,
+  "product_rules": {
+    "global": 32737,
+    "rfm": 106865,
+    "taste": 279580,
+    "hybrid": 312317
+  },
+  "category_rules": {
+    "global": 9686,
+    "rfm": 29021,
+    "taste": 50200,
+    "hybrid": 59886
+  },
+  "skipped_levels": []
+}

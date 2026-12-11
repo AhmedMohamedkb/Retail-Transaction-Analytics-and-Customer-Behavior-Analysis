@@ -1,0 +1,5 @@
+segment_id,segment_name,customer_count,customer_share_pct,avg_recency,median_recency,avg_frequency,median_frequency,avg_raw_purchase_events,avg_monetary,median_monetary,total_segment_recorded_value
+0,Segment 0: Loyal Big Buyers,36068,19.46,7.53,7.511,42.32,37.0,450.47,450.46631,376.0,16247419.0
+1,Segment 1: Occasional Shoppers,63844,34.45,22.1,22.0,5.15,5.0,39.99,39.98971,36.0,2553103.0
+2,Segment 2: Quick Returners,25124,13.56,8.14,8.118,6.63,6.0,53.45,53.44742,46.0,1342813.0
+3,Segment 3: Monthly Shoppers,60295,32.53,15.44,15.0,14.42,13.0,149.95,149.95242,130.0,9041381.0

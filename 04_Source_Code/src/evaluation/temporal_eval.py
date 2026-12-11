@@ -1,0 +1,48 @@
+"""Train / test split that follows time inside each customer's history.
+
+Instacart has no calendar dates, but every customer's orders are numbered 1, 2, 3, ... in the order they were
+placed. So:
+    training = every customer's earlier orders (Instacart's "prior" set)
+    test     = every customer's LAST order (Instacart's "train" set), which is always later than their training orders
+A fixed share of customers (by hash of the customer id) is held out completely: none of their orders is used for
+training, so in the test they behave like NEW customers (cold start). An order is never split in two.
+"""
+
+from typing import Any, Dict, Tuple
+
+from pyspark.sql import DataFrame
+from pyspark.sql import functions as F
+
+
+def is_new_customer(pct: float) -> F.Column:
+    """True for the pct % of customers that are held out as new customers (a hash gives the same answer every run)."""
+    return F.pmod(F.xxhash64(F.col("customer_id")), F.lit(100)) < F.lit(int(pct or 0))
+
+
+def split_by_customer_history(items: DataFrame, new_customer_pct: float = 10) -> Tuple[DataFrame, DataFrame, Dict[str, Any]]:
+    """Return (training order items, test order items, numbers that describe the split)."""
+    held_out = is_new_customer(new_customer_pct)
+    train = items.filter((F.col("eval_set") == "prior") & ~held_out)        # earlier orders of known customers
+    test = items.filter(F.col("eval_set") == "train").withColumn("is_new_customer", held_out)   # last orders
+
+    # size of both parts (one pass each)
+    t = train.agg(F.count("*").alias("items"), F.countDistinct("order_id").alias("orders"),
+                  F.countDistinct("customer_id").alias("customers")).first()
+    s = test.agg(F.count("*").alias("items"), F.countDistinct("order_id").alias("orders"),
+                 F.countDistinct(F.when(F.col("is_new_customer"), F.col("customer_id"))).alias("new"),
+                 F.countDistinct(F.when(~F.col("is_new_customer"), F.col("customer_id"))).alias("returning")).first()
+    total = max(int(t["items"] or 0) + int(s["items"] or 0), 1)
+    info = {
+        "split_rule": "training = earlier orders of each customer; test = each customer's last order",
+        "new_customer_pct": new_customer_pct,
+        "train_items": int(t["items"] or 0),
+        "train_orders": int(t["orders"] or 0),
+        "train_customers": int(t["customers"] or 0),
+        "test_items": int(s["items"] or 0),
+        "test_orders": int(s["orders"] or 0),
+        "test_returning_customers": int(s["returning"] or 0),
+        "test_new_customers": int(s["new"] or 0),
+        "train_share_pct": round(int(t["items"] or 0) * 100.0 / total, 2),
+        "test_share_pct": round(int(s["items"] or 0) * 100.0 / total, 2),
+    }
+    return train, test.drop("is_new_customer"), info

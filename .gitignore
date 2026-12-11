@@ -1,0 +1,28 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data is not stored in the repository (it is downloaded from Kaggle)
+01_Dataset/raw/
+01_Dataset/lakehouse/
+01_Dataset/*.zip
+
+# Large generated files
+03_Results/explorer/
+07_Exports/
+
+# Spark / Java temporary files
+artifacts/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Editors / operating system
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

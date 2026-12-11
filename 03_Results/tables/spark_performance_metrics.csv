@@ -1,0 +1,5 @@
+query_variant,input_rows_scanned,median_runtime_sec,min_runtime_sec,max_runtime_sec,speedup_vs_baseline,join_strategy,partition_pruning,column_pruning,aqe_enabled,cache_state,output_rows,result_equivalence_verified
+"1. Baseline (raw Bronze text, 3 SortMergeJoins, AQE off)",33819106,93.523,93.0919,97.2695,1.0,SortMergeJoin,No,No (all text columns parsed),false,none,42,True
+"1b. Silver tables, SortMergeJoin, AQE off",33819106,32.91,29.4549,37.2074,2.84,SortMergeJoin,No (day taken from a join),Automatic only,false,none,42,True
+"2. Optimized (partition + column pruning, broadcast join, AQE)",12405526,2.2983,2.212,2.6509,40.69,BroadcastHashJoin,Yes (2 of 7 day partitions),Yes (3 columns),true,none,42,True
+3. Optimized + cache,12405526,1.9603,1.8937,2.2116,47.71,BroadcastHashJoin,Yes,Yes (3 columns cached),true,warm (fill 5.6685s),42,True

@@ -1,0 +1,135 @@
+aisle,department,items,orders,products,customers,reorder_rate_pct
+fresh fruits,produce,3792661,1862949,382,179301,71.88
+fresh vegetables,produce,3568630,1486803,569,161382,59.51
+packaged vegetables fruits,produce,1843806,1229500,615,162563,63.93
+yogurt,dairy eggs,1507583,880330,1026,127168,68.65
+packaged cheese,dairy eggs,1021462,769098,891,136231,58.57
+milk,dairy eggs,923659,815345,243,111861,78.18
+water seltzer sparkling water,beverages,878150,641024,344,102711,72.99
+chips pretzels,snacks,753739,561234,989,115200,58.91
+soy lactosefree,dairy eggs,664493,568087,293,99031,69.24
+bread,bakery,608469,548617,557,106520,67.06
+refrigerated,beverages,599109,447010,674,87982,66.3
+frozen produce,frozen,545107,412577,361,102792,54.23
+ice cream ice,frozen,521101,368635,1091,92406,49.16
+crackers,snacks,478430,384247,747,92840,56.99
+energy granola bars,snacks,473835,289208,832,65678,59.8
+eggs,dairy eggs,472009,459758,125,95083,70.64
+lunch meat,deli,412087,348399,373,80585,60.66
+frozen meals,frozen,408520,248483,880,60563,55.87
+baby food formula,babies,395654,153532,718,26603,58.9
+fresh herbs,produce,393793,313074,86,79203,51.75
+cereal,breakfast,393787,310156,454,79556,57.22
+soft drinks,beverages,373816,290821,463,65580,63.93
+fresh dips tapenades,deli,370827,328344,327,84086,60.83
+soup broth bouillon,canned goods,361573,279278,737,88085,42.24
+juice nectars,beverages,348283,300253,792,78226,59.25
+baking ingredients,pantry,339780,256695,623,89044,30.54
+cream,dairy eggs,330358,306461,161,67562,68.52
+other creams cheeses,dairy eggs,320827,289739,191,80054,56.59
+nuts seeds dried fruit,snacks,319019,269827,582,78931,51.94
+hot dogs bacon sausage,meat seafood,318468,281607,387,76130,55.7
+candy chocolate,snacks,312020,232185,1246,59444,57.3
+canned jarred vegetables,canned goods,309716,246655,487,79025,42.25
+spreads,pantry,301502,260651,492,85007,48.79
+packaged produce,produce,289488,209184,32,47249,69.2
+canned meals beans,canned goods,282088,233552,342,71713,50.6
+dry pasta,dry goods pasta,277935,236639,457,75470,45.44
+butter,dairy eggs,264892,250185,150,80642,57.71
+breakfast bakery,bakery,260621,229766,226,57322,65.13
+tea,beverages,258717,188972,894,55044,52.76
+oils vinegars,pantry,256086,227018,375,88756,35.17
+paper goods,household,255690,211942,322,62526,52.9
+cookies cakes,snacks,244045,197843,874,56154,54.93
+frozen breakfast,frozen,242492,206070,296,51049,62.72
+condiments,pantry,231792,200257,466,83029,30.99
+pasta sauce,dry goods pasta,228123,208100,399,70963,48.03
+spices seasonings,pantry,221371,174771,797,79264,15.29
+coffee,beverages,215467,186688,680,48279,61.95
+instant foods,dry goods pasta,210604,173421,543,55883,49.02
+frozen appetizers sides,frozen,203452,173791,386,52177,52.65
+tortillas flat bread,bakery,201650,188619,241,59385,55.16
+fruit vegetable snacks,snacks,182498,154149,356,43377,59.28
+asian foods,international,173614,144268,605,57690,35.13
+popcorn jerky,snacks,170441,152309,316,46523,59.21
+frozen pizza,frozen,169879,144871,335,41355,58.2
+hot cereal pancake mixes,breakfast,164516,151094,303,56038,49.97
+grains rice dried goods,dry goods pasta,150323,136565,336,55807,39.9
+poultry counter,meat seafood,134722,129261,82,39320,61.38
+tofu meat alternatives,deli,134597,110217,159,27866,60.95
+cleaning products,household,124371,92705,655,41728,28.99
+packaged poultry,meat seafood,124045,120071,99,39606,60.08
+buns rolls,bakery,118069,109124,195,37918,53.14
+pickled goods olives,pantry,117521,106785,402,42657,44.87
+preserved dips spreads,pantry,113879,106945,264,44278,47.0
+doughs gelatins bake mixes,pantry,110847,93460,463,38074,39.38
+energy sports drinks,beverages,108357,81141,294,20578,64.95
+granola,breakfast,105762,93634,184,29068,59.87
+frozen vegan vegetarian,frozen,104096,81996,189,24299,54.45
+salad dressing toppings,pantry,104050,91002,560,42398,34.21
+prepared meals,deli,103165,91399,317,26563,62.03
+laundry,household,98990,83874,506,36086,40.75
+dish detergents,household,98797,91611,204,42138,39.38
+canned fruit applesauce,canned goods,91193,81327,243,27188,56.3
+specialty cheeses,dairy eggs,86364,80763,271,32589,48.98
+latino foods,international,78495,71147,257,32303,39.86
+missing,missing,77396,66410,1258,30950,39.43
+frozen meat seafood,frozen,75083,71479,229,27192,53.06
+breakfast bars pastries,breakfast,75004,61820,173,19506,58.67
+prepared soups salads,deli,74864,65726,146,21519,59.66
+meat counter,meat seafood,74046,72109,105,26346,53.39
+canned meat seafood,canned goods,70287,64203,283,26463,47.89
+honeys syrups nectars,pantry,69790,67442,229,35428,35.96
+food storage,household,68852,58435,206,33370,25.54
+soap,personal care,66832,57206,525,27563,32.02
+oral hygiene,personal care,66819,58371,565,29130,32.33
+cat food care,pets,66306,36303,499,8134,62.23
+marinades meat preparation,pantry,65415,61101,409,33692,28.13
+beers coolers,alcohol,50496,30877,385,8278,56.69
+vitamins supplements,personal care,47028,41769,1038,21216,31.22
+plates bowls cups flatware,household,45307,37380,199,16231,44.07
+body lotions soap,personal care,42905,37393,504,17960,33.04
+frozen breads doughs,frozen,41740,40676,81,16443,54.01
+refrigerated pudding desserts,dairy eggs,39420,33389,98,12057,55.36
+fresh pasta,dry goods pasta,38355,35648,123,14746,50.57
+protein meal replacements,personal care,38211,34093,325,13610,50.59
+other,other,38086,36781,548,18750,40.71
+trail mix snack mix,snacks,37053,35593,69,12184,62.09
+red wines,alcohol,36424,26212,232,7258,55.0
+bakery desserts,bakery,36372,34313,297,14222,49.94
+dog food care,pets,35915,27142,473,8278,56.62
+packaged meat,meat seafood,35391,34897,100,14695,54.28
+trash bags liners,household,33702,32189,112,18565,33.7
+hair care,personal care,33482,26557,816,15408,24.68
+white wines,alcohol,31646,26174,147,6514,63.19
+seafood counter,meat seafood,30726,30422,54,13012,51.73
+spirits,alcohol,29069,23705,195,5837,57.28
+digestion,personal care,28078,26332,338,12095,44.59
+cold flu allergy,personal care,27407,22121,427,13317,23.53
+diapers wipes,babies,25714,23054,187,8402,51.01
+baking supplies decor,pantry,24786,21661,290,15499,16.76
+mint gum,snacks,23626,19178,168,6949,56.14
+cocoa drink mixes,beverages,22276,19119,223,9887,40.7
+packaged seafood,meat seafood,21840,21461,80,9410,50.89
+air fresheners candles,household,20918,17314,355,9539,31.07
+feminine care,personal care,20801,17523,285,9642,32.15
+frozen dessert,frozen,20241,19660,112,10173,42.26
+muscles joints pain relief,personal care,19580,18635,172,10844,34.34
+more household,household,18405,17149,308,11130,25.01
+bulk dried fruits vegetables,bulk,18093,17963,12,6536,61.98
+bulk grains rice dried goods,bulk,17839,17437,26,7212,53.38
+indian foods,international,16620,13825,108,6897,40.4
+deodorants,personal care,15673,14706,317,9836,23.88
+facial care,personal care,12915,11792,277,6632,31.85
+kosher foods,international,12426,11147,169,5651,39.84
+ice cream toppings,snacks,11706,10599,85,6977,26.82
+specialty wines champagnes,alcohol,11659,10291,95,3898,48.73
+first aid,personal care,11411,10065,240,7045,19.59
+shave needs,personal care,10876,10023,198,6358,26.33
+skin care,personal care,10698,9663,245,6001,24.28
+kitchen supplies,household,9620,9199,218,6794,19.48
+eye ear care,personal care,9522,9136,113,6487,22.05
+baby bath body care,babies,8909,8257,132,5057,29.48
+baby accessories,babies,8466,8380,44,3560,55.15
+beauty,personal care,6455,6111,178,4419,21.29
+frozen juice,frozen,5147,4488,47,2251,45.21

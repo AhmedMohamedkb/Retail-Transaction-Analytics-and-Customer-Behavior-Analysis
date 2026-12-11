@@ -1,0 +1,30 @@
+{
+  "original_bronze_row_count": 33819106,
+  "clean_silver_row_count": 33819106,
+  "rejected_quarantine_row_count": 0,
+  "reconciliation_passed": true,
+  "retention_rate_pct": 100.0,
+  "rejection_reasons_breakdown": {},
+  "orders_rejected_count": 0,
+  "orders_rejection_reasons": {},
+  "silver_tables": {
+    "order_items": 33819106,
+    "orders": 3421083,
+    "products": 49688,
+    "baskets": 3346083,
+    "customers": 206209
+  },
+  "filled_values": {
+    "products_without_name": 0,
+    "products_in_department_missing": 1258,
+    "items_in_department_missing": 77396,
+    "organic_products": 5036
+  },
+  "transformation_decisions": [
+    "Bronze keeps the raw files as text, plus source file name and load time; the two order-product files become one table with a source_set column (prior / train).",
+    "Order items with invalid IDs, cart position or reordered flag, an unknown order or product, or a product repeated in the same order are moved to Quarantine with the reason.",
+    "Orders are checked too (day 0-6, hour 0-23, days since prior order 0-30); an empty value there only means the customer's first order and is kept.",
+    "Each order item gets the order (customer, order number, day, hour) and the product (name, aisle, department, organic flag), so analytics never need to join again.",
+    "Instacart's own 'missing' department/aisle is kept as a real category; nothing is dropped for it."
+  ]
+}

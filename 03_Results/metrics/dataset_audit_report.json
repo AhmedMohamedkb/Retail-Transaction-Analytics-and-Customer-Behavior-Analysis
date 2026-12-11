@@ -1,0 +1,126 @@
+{
+  "execution_mode": "full",
+  "customer_sample_pct": null,
+  "files": {
+    "orders": [
+      {
+        "filename": "orders.csv",
+        "path": "/kaggle/input/datasets/psparks/instacart-market-basket-analysis/orders.csv",
+        "size_mb": 103.92
+      }
+    ],
+    "order_products": [
+      {
+        "filename": "order_products__prior.csv",
+        "path": "/kaggle/input/datasets/psparks/instacart-market-basket-analysis/order_products__prior.csv",
+        "size_mb": 550.8
+      },
+      {
+        "filename": "order_products__train.csv",
+        "path": "/kaggle/input/datasets/psparks/instacart-market-basket-analysis/order_products__train.csv",
+        "size_mb": 23.54
+      }
+    ],
+    "products": [
+      {
+        "filename": "products.csv",
+        "path": "/kaggle/input/datasets/psparks/instacart-market-basket-analysis/products.csv",
+        "size_mb": 2.07
+      }
+    ],
+    "aisles": [
+      {
+        "filename": "aisles.csv",
+        "path": "/kaggle/input/datasets/psparks/instacart-market-basket-analysis/aisles.csv",
+        "size_mb": 0.0
+      }
+    ],
+    "departments": [
+      {
+        "filename": "departments.csv",
+        "path": "/kaggle/input/datasets/psparks/instacart-market-basket-analysis/departments.csv",
+        "size_mb": 0.0
+      }
+    ]
+  },
+  "raw_size_mb": 680.3,
+  "order_items": {
+    "rows": 33819106,
+    "orders_with_items": 3346083,
+    "distinct_products": 49685,
+    "invalid_ids": 0,
+    "invalid_reordered_flag": 0,
+    "duplicate_product_in_same_order": 0,
+    "products_not_in_catalog": 0,
+    "reorder_rate_pct": 59.01
+  },
+  "orders": {
+    "rows": 3421083,
+    "customers": 206209,
+    "order_number_range": [
+      1,
+      100
+    ],
+    "invalid_day_of_week": 0,
+    "invalid_hour": 0,
+    "first_orders": 206209,
+    "missing_days_since_prior": 206209,
+    "days_since_prior_note": "Empty only for a customer's first order (there is no previous order). Values are capped at 30 days by Instacart.",
+    "eval_sets": {
+      "prior": 3214874,
+      "test": 75000,
+      "train": 131209
+    }
+  },
+  "catalog": {
+    "products": 49688
+  },
+  "missing_values": {
+    "orders": {
+      "order_id": 0,
+      "user_id": 0,
+      "eval_set": 0,
+      "order_number": 0,
+      "order_dow": 0,
+      "order_hour_of_day": 0,
+      "days_since_prior_order": 206209
+    },
+    "order_products": {
+      "order_id": 0,
+      "product_id": 0,
+      "add_to_cart_order": 0,
+      "reordered": 0
+    },
+    "products": {
+      "product_name": 0,
+      "aisle_id": 0,
+      "department_id": 0
+    }
+  },
+  "missing_value_percentages": {
+    "orders.order_id": 0.0,
+    "orders.user_id": 0.0,
+    "orders.eval_set": 0.0,
+    "orders.order_number": 0.0,
+    "orders.order_dow": 0.0,
+    "orders.order_hour_of_day": 0.0,
+    "orders.days_since_prior_order": 6.03,
+    "order_products.order_id": 0.0,
+    "order_products.product_id": 0.0,
+    "order_products.add_to_cart_order": 0.0,
+    "order_products.reordered": 0.0,
+    "products.product_name": 0.0,
+    "products.aisle_id": 0.0,
+    "products.department_id": 0.0
+  },
+  "basket_suitability": {
+    "definition": "basket = one order (a real Instacart order)",
+    "baskets": 3346083,
+    "single_item_baskets": 163593,
+    "multi_item_baskets": 3182490,
+    "multi_item_share_pct": 95.11,
+    "avg_items": 10.107,
+    "median_items": 8,
+    "max_items": 145
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "total_items": 33819106,
+  "total_orders": 3346083,
+  "orders_in_catalog": 3421083,
+  "active_customers": 206209,
+  "products_sold": 49685,
+  "catalog_products": 49688,
+  "aisles": 134,
+  "departments": 21,
+  "avg_basket_items": 10.107,
+  "median_basket_items": 8,
+  "max_basket_items": 145,
+  "multi_item_order_pct": 95.11,
+  "reorder_rate_pct": 59.01,
+  "organic_items_share_pct": 31.51,
+  "avg_days_between_orders": 11.11,
+  "top_product": "Banana",
+  "top_department": "produce",
+  "value_note": "Instacart has no prices: volumes are counted in items (one product in one order)."
+}

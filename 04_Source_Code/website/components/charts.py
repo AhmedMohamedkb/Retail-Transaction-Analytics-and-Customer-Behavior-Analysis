@@ -1,0 +1,350 @@
+"""Plotly chart builders with one consistent, quiet style.
+
+Rules: one color per series in a fixed order (never cycled), thin marks, hairline grid,
+no dual axes (two measures -> two charts), a legend only when there are 2+ series.
+The four rule methods always keep the same colors: global = blue, RFM = orange, taste = purple, hybrid = green.
+"""
+
+import math
+import re
+from typing import Dict, List, Optional, Sequence
+
+import pandas as pd
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+METHOD_ORDER = ("global", "rfm", "taste", "hybrid")
+METHOD_COLORS = {"global": SERIES[0], "rfm": SERIES[1], "taste": SERIES[6], "hybrid": SERIES[2]}
+METHOD_NAMES = {"global": "Global (baseline)", "rfm": "RFM segments", "taste": "Taste segments (proposed)",
+                "hybrid": "Hybrid: taste + global"}
+# Departments on the taste segments page: the top departments in a fixed order of colors, the rest = "other"
+GROUP_PALETTE = ["#e87ba4", "#eda100", "#3d5a80", "#5bb0a0", "#8c6d46", "#e34948"]
+OTHER_COLOR = "#c9c8bf"
+SEQ_BLUES = [[0, "#eef4fb"], [0.5, "#7fb0e6"], [1, "#0d3c7a"]]
+INK, INK_2, MUTED, GRID, AXIS = "#0b0b0b", "#4a4a46", "#7c7b75", "#ebebe6", "#c9c8bf"
+FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
+CONFIG = {"displayModeBar": False}
+
+
+def _style(fig: go.Figure, height: int = 340, title: Optional[str] = None, legend: bool = False) -> go.Figure:
+    """Common look of every chart: fonts, margins, transparent background, light grid."""
+    fig.update_layout(
+        height=height,
+        title=dict(text=title, font=dict(size=14, color=INK, family=FONT), x=0, xanchor="left", y=0.97) if title else None,
+        font=dict(family=FONT, size=12, color=INK_2),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=4, r=12, t=52 if title else 12, b=4),
+        showlegend=legend,
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title=None, font=dict(size=12)),
+        hoverlabel=dict(bgcolor="white", bordercolor=AXIS, font=dict(family=FONT, color=INK)),
+        bargap=0.32,
+        bargroupgap=0.1,
+    )
+    fig.update_xaxes(showgrid=False, linecolor=AXIS, ticks="", zeroline=False)
+    fig.update_yaxes(gridcolor=GRID, gridwidth=1, showline=False, zeroline=False)
+    return fig
+
+
+def color_for_segments(names: Sequence[str]) -> Dict[str, str]:
+    """Stable color per RFM segment (sorted by name), skipping the four method colors."""
+    palette = [SERIES[3], SERIES[4], SERIES[7], SERIES[5], "#3d5a80", "#8c6d46", "#5bb0a0", "#9a9a93"]
+    return {name: palette[i % len(palette)] for i, name in enumerate(sorted(set(map(str, names))))}
+
+
+# ---------------------------------------------------------------------------
+# Generic
+# ---------------------------------------------------------------------------
+def ranked_bars(df: pd.DataFrame, label_col: str, value_col: str, title: str,
+                value_format: str = ",.0f", top_n: int = 10, color: str = SERIES[0],
+                keep_order: bool = False) -> go.Figure:
+    """Horizontal bars, biggest at the top (or in the given order if keep_order)."""
+    d = df if df.empty else (df.head(top_n) if keep_order else df.nlargest(top_n, value_col)).iloc[::-1]
+    fig = go.Figure(go.Bar(
+        x=d[value_col], y=d[label_col].astype(str), orientation="h", marker=dict(color=color, cornerradius=4),
+        hovertemplate="%{y}<br>%{x:" + value_format + "}<extra></extra>",
+    ))
+    _style(fig, height=max(250, 32 * len(d) + 70), title=title)
+    fig.update_xaxes(showgrid=True, gridcolor=GRID, tickformat=value_format)
+    fig.update_yaxes(showgrid=False, automargin=True)
+    return fig
+
+
+def line_over_time(df: pd.DataFrame, x: str, y: str, title: str, y_format: str = ",.0f",
+                   color: str = SERIES[0]) -> go.Figure:
+    """Line chart of y over x."""
+    fig = go.Figure(go.Scatter(
+        x=df[x], y=df[y], mode="lines", line=dict(color=color, width=2),
+        fill="tozeroy", fillcolor="rgba(42,120,214,0.08)" if color == SERIES[0] else "rgba(27,175,122,0.08)",
+        hovertemplate="%{x}<br>%{y:" + y_format + "}<extra></extra>",
+    ))
+    _style(fig, height=280, title=title)
+    fig.update_yaxes(tickformat=y_format, rangemode="tozero")
+    fig.update_layout(hovermode="x")
+    return fig
+
+
+def funnel(stages: List[str], values: List[float], title: str) -> go.Figure:
+    """Funnel chart: how many rows are left after each step."""
+    fig = go.Figure(go.Bar(
+        x=values, y=stages, orientation="h", marker=dict(color=SERIES[0], cornerradius=4),
+        text=[f"{v / 1e6:.2f}M" if v >= 1e6 else f"{v:,.0f}" for v in values], textposition="outside",
+        cliponaxis=False, hovertemplate="%{y}: %{x:,.0f}<extra></extra>",
+    ))
+    _style(fig, height=220, title=title)
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    fig.update_xaxes(showgrid=True, gridcolor=GRID, tickformat=".2s", range=[0, max(values + [1]) * 1.25])
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Segmentation
+# ---------------------------------------------------------------------------
+def plot_kmeans_k_sweep(metrics_df: Optional[pd.DataFrame], selected_k: Optional[int] = None) -> go.Figure:
+    """Silhouette (higher = better) and Davies-Bouldin (lower = better) side by side; orange dot = chosen K."""
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12,
+                        subplot_titles=("Silhouette (higher is better)", "Davies–Bouldin (lower is better)"))
+    if metrics_df is None or metrics_df.empty:
+        return _style(fig)
+    d = metrics_df.sort_values("k")
+    for col, name, c in (("silhouette_score", "Silhouette", 1), ("davies_bouldin_index", "Davies–Bouldin", 2)):
+        fig.add_trace(go.Scatter(
+            x=d["k"], y=d[col], mode="lines+markers", line=dict(color=SERIES[0], width=2),
+            marker=dict(size=8, color=SERIES[0]), showlegend=False,
+            hovertemplate="K = %{x}<br>" + name + " = %{y:.3f}<extra></extra>",
+        ), row=1, col=c)
+        if selected_k is not None and selected_k in set(d["k"]):
+            sel = d[d["k"] == selected_k]
+            fig.add_trace(go.Scatter(
+                x=sel["k"], y=sel[col], mode="markers", showlegend=False,
+                marker=dict(size=15, color=SERIES[1], line=dict(color="white", width=2)),
+                hovertemplate="Chosen K = %{x}<extra></extra>",
+            ), row=1, col=c)
+    _style(fig, height=300)
+    fig.update_xaxes(dtick=1, title_text="Number of segments (K)", title_font=dict(size=12))
+    for ann in fig.layout.annotations:
+        ann.font = dict(size=13, color=INK, family=FONT)
+    return fig
+
+
+def plot_segment_rfm(profiles: pd.DataFrame, colors: Dict[str, str]) -> go.Figure:
+    """Small multiples: average Recency, Frequency, Monetary per segment."""
+    p = profiles.sort_values("segment_id")
+    fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.07, subplot_titles=(
+        "R: days between orders", "F: orders", "M: items"))
+    for c, (col, fmt) in enumerate((("avg_recency", ".1f"), ("avg_frequency", ".2f"), ("avg_monetary", ",.0f")), start=1):
+        fig.add_trace(go.Bar(
+            x=p["short_name"], y=p[col], marker=dict(color=[colors[s] for s in p["segment_name"]], cornerradius=4),
+            text=[f"{v:{fmt}}" for v in p[col]], textposition="outside", cliponaxis=False, showlegend=False,
+            hovertemplate="%{x}<br>%{y:" + fmt + "}<extra></extra>",
+        ), row=1, col=c)
+    _style(fig, height=270)
+    fig.update_layout(margin=dict(t=40, b=8))
+    fig.update_xaxes(showticklabels=False)  # colors match the segment cards and the legend above
+    fig.update_yaxes(showticklabels=False, showgrid=False)
+    for ann in fig.layout.annotations:
+        ann.font = dict(size=12.5, color=INK, family=FONT)
+    return fig
+
+
+def plot_segment_share(profiles: pd.DataFrame, colors: Dict[str, str]) -> go.Figure:
+    """Share of buyers vs share of spending per segment (one stacked bar each)."""
+    p = profiles.sort_values("segment_id")
+    total_value = p["total_segment_recorded_value"].sum() or 1
+    fig = go.Figure()
+    for r in p.itertuples(index=False):
+        fig.add_trace(go.Bar(
+            y=["Customers", "Items"], x=[r.customer_share_pct, 100 * r.total_segment_recorded_value / total_value],
+            orientation="h", name=r.short_name, marker=dict(color=colors[r.segment_name], line=dict(color="white", width=2)),
+            text=[f"{r.customer_share_pct:.0f}%", f"{100 * r.total_segment_recorded_value / total_value:.0f}%"],
+            textposition="inside", insidetextfont=dict(color="white"),
+            hovertemplate=r.segment_name + "<br>%{y}: %{x:.1f}%<extra></extra>",
+        ))
+    _style(fig, height=200, legend=True)
+    fig.update_layout(barmode="stack", legend=dict(orientation="h", traceorder="normal", y=1.05))
+    fig.update_xaxes(ticksuffix="%", range=[0, 100], showgrid=False)
+    fig.update_yaxes(autorange="reversed", showgrid=False)
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Association rules
+# ---------------------------------------------------------------------------
+def plot_rules_scatter(rules: pd.DataFrame) -> go.Figure:
+    """Each dot = one rule. Right = more common, up = more reliable, bigger = stronger lift."""
+    fig = go.Figure()
+    if rules is None or rules.empty:
+        return _style(fig)
+    size = (rules["lift"].clip(lower=1).pow(0.5) * 6).clip(8, 28)
+    label = rules["rule_text"] if "rule_text" in rules.columns else rules["rule_key"]
+    fig.add_trace(go.Scatter(
+        x=rules["support"] * 100, y=rules["confidence"] * 100, mode="markers",
+        marker=dict(size=size, color=SERIES[0], opacity=0.7, line=dict(color="white", width=1.5)),
+        text=label, customdata=rules["lift"],
+        hovertemplate="%{text}<br>Support %{x:.3f}% · Confidence %{y:.1f}% · Lift %{customdata:.1f}×<extra></extra>",
+    ))
+    _style(fig, height=360, title="Rules map: each dot is a rule (bigger = higher lift)")
+    fig.update_xaxes(title_text="Support (% of baskets)", showgrid=True, gridcolor=GRID, type="log")
+    fig.update_yaxes(title_text="Confidence (%)")
+    return fig
+
+
+def plot_rule_network_graph(rules: pd.DataFrame, top_n: int = 15) -> go.Figure:
+    """Items as dots on a circle, one line per rule (top rules)."""
+    fig = go.Figure()
+    if rules is None or rules.empty:
+        return _style(fig)
+    top = rules.head(top_n)
+    a_col = "antecedent_text" if "antecedent_text" in top.columns else "antecedent_str"
+    c_col = "consequent_text" if "consequent_text" in top.columns else "consequent_str"
+    nodes = list(dict.fromkeys(list(top[a_col].astype(str)) + list(top[c_col].astype(str))))
+    pos = {nd: (math.cos(2 * math.pi * i / len(nodes)), math.sin(2 * math.pi * i / len(nodes))) for i, nd in enumerate(nodes)}
+    ex, ey = [], []
+    for r in top.itertuples(index=False):
+        a, c = str(getattr(r, a_col)), str(getattr(r, c_col))
+        ex += [pos[a][0], pos[c][0], None]
+        ey += [pos[a][1], pos[c][1], None]
+    fig.add_trace(go.Scatter(x=ex, y=ey, mode="lines", line=dict(color=AXIS, width=1.5), hoverinfo="skip"))
+    fig.add_trace(go.Scatter(
+        x=[pos[nd][0] for nd in nodes], y=[pos[nd][1] for nd in nodes], mode="markers",
+        marker=dict(size=14, color=SERIES[0], line=dict(color="white", width=2)),
+        text=nodes, hovertemplate="%{text}<extra></extra>",
+    ))
+    _style(fig, height=360, title=f"Which items are linked (top {len(top)} rules, hover a dot)")
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False, scaleanchor="x")
+    return fig
+
+
+# ---------------------------------------------------------------------------
+# Experiment
+# ---------------------------------------------------------------------------
+def plot_methods(labels: List[str], values: Dict[str, List[float]], title: str, suffix: str = "%",
+                 height: int = 360) -> go.Figure:
+    """Grouped bars, one color per method, same unit for every group."""
+    fig = go.Figure()
+    for m in METHOD_ORDER:
+        if m not in values:
+            continue
+        vals = values[m]
+        fig.add_trace(go.Bar(
+            x=labels, y=vals, name=METHOD_NAMES[m], marker=dict(color=METHOD_COLORS[m], cornerradius=4),
+            text=[f"{v:.0f}" for v in vals], textposition="outside", cliponaxis=False,
+            textfont=dict(size=11, color=INK_2),
+            hovertemplate=METHOD_NAMES[m] + "<br>%{x}: %{y:.2f}" + suffix + "<extra></extra>",
+        ))
+    _style(fig, height=height, title=title, legend=False)
+    fig.update_layout(barmode="group", uniformtext=dict(minsize=10, mode="show"))
+    top = max([max(v) for v in values.values() if v] + [1])
+    fig.update_yaxes(ticksuffix=suffix, range=[0, top * 1.18])
+    return fig
+
+
+def plot_tuning(grid: pd.DataFrame, chosen: Dict[str, float], level_label: str) -> go.Figure:
+    """Validation Hit@5 (each customer's last training order) for each min_support; best confidence/shrinkage per point.
+    Big dot = chosen."""
+    fig = go.Figure()
+    order = sorted(grid["min_support"].unique(), reverse=True)
+    label = {s: f"{s:g}" for s in order}
+    for m in ("global", "rfm", "taste"):
+        d = grid[grid["method"] == m]
+        if d.empty:
+            continue
+        best = d.sort_values("hit_rate_at_5_pct", ascending=False).groupby("min_support", as_index=False).first()
+        best = best.sort_values("min_support", ascending=False)
+        best["x"] = best["min_support"].map(label)
+        extra = best["shrinkage_m"] if "shrinkage_m" in best.columns else 0
+        fig.add_trace(go.Scatter(
+            x=best["x"], y=best["hit_rate_at_5_pct"], mode="lines+markers", name=METHOD_NAMES[m],
+            line=dict(color=METHOD_COLORS[m], width=2), marker=dict(size=8, color=METHOD_COLORS[m]),
+            customdata=best[["rules_count", "min_confidence"]].assign(m=extra),
+            hovertemplate=METHOD_NAMES[m] + "<br>min support %{x}<br>Hit@5 %{y:.2f}%<br>%{customdata[0]:,} rules, "
+                          "min confidence %{customdata[1]}, shrinkage m = %{customdata[2]}<extra></extra>",
+        ))
+        if m in chosen:
+            ch = best[best["min_support"] == chosen[m]]
+            fig.add_trace(go.Scatter(
+                x=ch["x"], y=ch["hit_rate_at_5_pct"], mode="markers", showlegend=False,
+                marker=dict(size=16, color=METHOD_COLORS[m], line=dict(color="white", width=3)),
+                hovertemplate="chosen setting<extra></extra>",
+            ))
+    _style(fig, height=320, title=f"{level_label}: Hit@5 on the validation orders", legend=True)
+    fig.update_layout(legend=dict(y=1.02), margin=dict(t=74))
+    fig.update_xaxes(type="category", categoryorder="array", categoryarray=[label[s] for s in order],
+                     title_text="Minimum support (to the right = lower threshold = more rules)", title_font=dict(size=12))
+    fig.update_yaxes(ticksuffix="%", rangemode="tozero")
+    return fig
+
+
+def share_col(group: str) -> str:
+    """Column name of a department share, e.g. 'dairy eggs' -> 'share_dairy_eggs'."""
+    return "share_" + re.sub(r"[^a-z0-9]+", "_", group.lower()).strip("_")   # same as src/segmentation/taste.py
+
+
+def plot_taste_mix(profiles: pd.DataFrame, groups: Sequence[str], top: int = 6) -> go.Figure:
+    """One bar per taste segment: share of its items from each of the top departments (the rest = other)."""
+    p = profiles.sort_values("customer_count", ascending=True).copy()
+    cols = [g for g in groups if share_col(g) in p.columns]
+    weight = p["customer_count"] / max(p["customer_count"].sum(), 1)
+    ranked = sorted(cols, key=lambda g: -(p[share_col(g)] * weight).sum())
+    shown = ranked[:top]
+    p["_other"] = p[[share_col(g) for g in ranked[top:]]].sum(axis=1) if len(ranked) > top else 0.0
+    fig = go.Figure()
+    for i, g in enumerate(shown + ["other"]):
+        vals = (p["_other"] if g == "other" else p[share_col(g)]) * 100
+        fig.add_trace(go.Bar(
+            y=p["short_name"], x=vals, orientation="h", name=g,
+            marker=dict(color=OTHER_COLOR if g == "other" else GROUP_PALETTE[i], line=dict(color="white", width=2)),
+            text=[f"{v:.0f}%" if v >= 8 else "" for v in vals], textposition="inside",
+            insidetextfont=dict(color="white" if g != "other" else INK_2),
+            hovertemplate="%{y}<br>" + g + ": %{x:.1f}% of items<extra></extra>",
+        ))
+    _style(fig, height=120 + 44 * len(p), title="What each taste segment buys (share of items per department)",
+           legend=True)
+    fig.update_layout(barmode="stack", legend=dict(orientation="h", traceorder="normal", y=1.02), margin=dict(t=86))
+    fig.update_xaxes(ticksuffix="%", range=[0, 100], showgrid=False)
+    fig.update_yaxes(showgrid=False, automargin=True)
+    return fig
+
+
+def heatmap(df: pd.DataFrame, x: str, y: str, z: str, title: str, y_labels: Optional[Dict[int, str]] = None) -> go.Figure:
+    """Sequential one-hue heatmap (e.g. orders per day of week x hour)."""
+    pv = df.pivot_table(index=y, columns=x, values=z, aggfunc="sum").sort_index()
+    fig = go.Figure(go.Heatmap(
+        z=pv.values, x=[str(c) for c in pv.columns], y=[(y_labels or {}).get(i, str(i)) for i in pv.index],
+        colorscale=SEQ_BLUES, xgap=2, ygap=2, colorbar=dict(thickness=10, outlinewidth=0),
+        hovertemplate="%{y}, hour %{x}<br>%{z:,} " + z + "<extra></extra>",
+    ))
+    _style(fig, height=320, title=title)
+    fig.update_xaxes(title_text="Hour of the day", showgrid=False, dtick=2)
+    fig.update_yaxes(showgrid=False, autorange="reversed")
+    return fig
+
+
+def columns(df: pd.DataFrame, x: str, y: str, title: str, x_title: str = "", value_format: str = ",.0f",
+            color: str = SERIES[0], suffix: str = "") -> go.Figure:
+    """Vertical bars in the order of x (for distributions)."""
+    d = df.sort_values(x)
+    fig = go.Figure(go.Bar(
+        x=d[x].astype(str), y=d[y], marker=dict(color=color, cornerradius=3),
+        hovertemplate=f"{x_title or x} %{{x}}<br>%{{y:{value_format}}}{suffix}<extra></extra>",
+    ))
+    _style(fig, height=280, title=title)
+    fig.update_layout(bargap=0.15)
+    fig.update_xaxes(title_text=x_title, title_font=dict(size=12), type="category")
+    fig.update_yaxes(tickformat=value_format, ticksuffix=suffix)
+    return fig
+
+def plot_runtime_bars(variants: List[str], seconds: List[float]) -> go.Figure:
+    """Bar chart of the run time of each query version."""
+    colors = [SERIES[1]] + [SERIES[0]] * (len(variants) - 1)
+    fig = go.Figure(go.Bar(
+        x=seconds, y=variants, orientation="h", marker=dict(color=colors, cornerradius=4),
+        text=[f"{s:.2f} s" for s in seconds], textposition="outside", cliponaxis=False,
+        hovertemplate="%{y}<br>%{x:.3f} seconds<extra></extra>",
+    ))
+    _style(fig, height=70 + 58 * len(variants), title="Median query time (lower is better)")
+    fig.update_yaxes(autorange="reversed", showgrid=False, automargin=True)
+    fig.update_xaxes(showgrid=True, gridcolor=GRID, ticksuffix=" s", range=[0, max(seconds + [0.001]) * 1.18])
+    return fig

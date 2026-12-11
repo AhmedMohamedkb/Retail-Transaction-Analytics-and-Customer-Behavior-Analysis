@@ -1,0 +1,108 @@
+project:
+  title: "Retail Transaction Analytics and Customer Behavior Analysis"
+  course: "Big Data Analytics (CS455)"
+  university: "October University for Modern Sciences and Arts (MSA University)"
+  dataset_name: "Instacart Market Basket Analysis (orders, order products, products, aisles, departments)"
+  dataset_url: "https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis"
+  random_seed: 42
+  # Team members (shown in the report and on the first slide).
+  # email is optional (leave "" to hide it); role is the "Main Responsibilities" column of the report's team table.
+  team:
+    - name: "Ahmed Mohamed Mostafa"
+      id: "234465"
+      email: "ahmed.mohamed408@msa.edu.eg"
+      role: "Spark + Delta Lake pipeline (ingestion, cleaning, Gold), Spark SQL optimisation, scalability experiment, Kaggle runs"
+    - name: "Yousseif Tamer"
+      id: "221313"
+      email: "yousseif.tamer@msa.edu.eg"
+      role: "EDA, K-Means segmentation, FP-Growth rules and evaluation, website, report and presentation"
+  repository_url: ""   # e.g. a GitHub link; leave empty if the code is submitted as a zip
+
+# Six CSV files (Kaggle may serve them zipped as .csv.zip; they are unzipped automatically).
+# The big one is order_products__prior.csv (~32.4M rows). One order = one real basket.
+dataset:
+  orders_file: "orders.csv"
+  order_products_files: ["order_products__prior.csv", "order_products__train.csv"]
+  products_file: "products.csv"
+  aisles_file: "aisles.csv"
+  departments_file: "departments.csv"
+
+# The data has no calendar dates: every customer's orders are numbered 1, 2, 3, ... in time order.
+# Training = all earlier orders of each customer, test = each customer's LAST order (Instacart's own "train" set).
+# A share of customers is held out completely: the models never see them, so they act as NEW customers in the test.
+execution:
+  active_mode: "full"
+  max_runtime_min: 660   # Kaggle stops notebooks after 12 h: a rule level that would not finish in time is skipped
+  modes:
+    full:
+      description: "MAIN RESULTS: all customers. Segments and rules learned on earlier orders, tested on each customer's last order."
+      customer_sample_pct: null
+      new_customer_pct: 10      # held-out customers (by hash of user id) = new customers in the test
+    sample:
+      description: "QUICK CHECK: 10% of customers (whole customers, so their orders stay complete)."
+      customer_sample_pct: 10
+      new_customer_pct: 10
+
+storage:
+  format: "delta"   # Bronze/Silver/Quarantine/Gold are Delta tables (Lab 06). Set to "parquet" to disable.
+
+spark:
+  app_name: "Instacart-Retail-BigData-Analytics"
+  master: "local[*]"
+  driver_memory: "6g"          # override with env var SPARK_DRIVER_MEMORY (the Kaggle notebook sets 20g)
+  shuffle_partitions_default: 16  # override with env var SPARK_SHUFFLE_PARTITIONS (the Kaggle notebook sets 200)
+  adaptive_enabled: true
+  ansi_enabled: false
+
+paths:
+  local_raw_dir: "01_Dataset/raw"
+  bronze_dir: "01_Dataset/lakehouse/bronze"
+  silver_dir: "01_Dataset/lakehouse/silver"
+  quarantine_dir: "01_Dataset/lakehouse/quarantine/order_items_rejected"
+  gold_dir: "01_Dataset/lakehouse/gold"
+  outputs_tables_dir: "03_Results/tables"
+  outputs_charts_dir: "03_Results/charts"
+  outputs_metrics_dir: "03_Results/metrics"
+
+segmentation:
+  # 1) RFM-style segments: how often and how much a customer buys (customer value). There are no prices,
+  #    so M = number of items bought; R = average days between orders (lower = orders more often).
+  baseline_k: 3
+  k_candidates: [2, 3, 4, 5, 6, 7, 8]
+  max_iter: 50
+  init_mode: "k-means||"
+  use_log1p: true
+  use_standard_scaler: true
+  # 2) Taste segments: WHAT a customer buys (share of items per department + share of organic items)
+  taste:
+    k_candidates: [2, 3, 4, 5, 6, 7, 8]   # same range and same selection rule as the RFM segments
+    min_segment_share_pct: 1.5
+
+association_rules:
+  min_basket_size: 2
+  # Thresholds are NOT fixed by hand: every combination below is tried on a validation set inside the training
+  # data (each customer's last training order). The test orders are only used for the final test.
+  # FP-Growth is mined ONCE at the lowest support of the grid; higher supports are exact subsets of those rules.
+  tuning:
+    max_validation_baskets: 20000   # fixed sample (hash of the order id) used to score each setting
+    max_test_baskets: null          # null = every test order is evaluated (no sampling)
+    min_confidence_grid: [0.01, 0.02, 0.05]
+    # Shrinkage for segment rules: confidence_segment is pulled towards the global confidence,
+    # (count(A and B) + m * global_confidence) / (count(A) + m). m = 0 means no shrinkage.
+    shrinkage_grid: [0, 10, 50]
+    # Safety cap: if the rules mined for tuning exceed this number, the lowest supports are dropped from the grid
+    # (recorded in the report), so the Python scoring always stays fast.
+    max_tuning_rules: 600000
+  product_level:        # item = product (Banana, Organic Strawberries, ...)
+    item_column: "product_id"
+    min_support_grid: [0.002, 0.001, 0.0005, 0.00025]
+    # Noise floor: an itemset must appear in at least 150 orders. One Instacart customer has at most 100 orders and
+    # often repeats the same basket, so with a lower floor ONE customer's repeated basket could make every subset of
+    # it "frequent" (millions of itemsets inside a small segment). 150 > 100 rules that out.
+    min_cooccurrence_count: 150
+    min_segment_baskets: 500
+  category_level:       # item = aisle (fresh fruits, yogurt, ...)
+    item_column: "aisle"
+    min_support_grid: [0.05, 0.03, 0.02, 0.01]
+    min_cooccurrence_count: 150   # same reason as above
+    min_segment_baskets: 500

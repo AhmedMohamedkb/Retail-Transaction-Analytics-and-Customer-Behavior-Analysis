@@ -1,0 +1,6 @@
+activity_tier,customer_count,avg_items,total_items,avg_basket_items,avg_reorder_rate_pct
+1. 1-5 orders,49404,40.5,2001432,9.65,25.8
+2. 6-10 orders,58027,76.5,4440858,9.91,37.7
+3. 11-20 orders,49098,148.3,7281649,10.08,50.0
+4. 21-50 orders,38980,327.2,12753115,10.39,63.1
+5. 51-100 orders,10700,686.2,7342052,9.98,73.8

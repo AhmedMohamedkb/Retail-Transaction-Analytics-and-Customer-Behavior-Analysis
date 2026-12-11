@@ -1,0 +1,13 @@
+level,feature,meaning,count,mean,std,min,q25,median,q75,max,skewness
+order,items_in_order,products in the order,3346083,10.107,7.542,1.0,5.0,8.0,14.0,145.0,1.556
+order,reordered_share,share of the order's products bought before,3346083,0.599,0.337,0.0,0.333,0.667,0.903,1.0,-0.437
+order,order_hour_of_day,hour the order was placed (0-23),3346083,13.449,4.226,0.0,10.0,13.0,16.0,23.0,-0.076
+order,order_dow,day of week (0-6),3346083,2.776,2.045,0.0,1.0,3.0,5.0,6.0,0.152
+order,days_since_prior_order,days since the customer's previous order (empty for the first order),3139874,10.972,9.121,0.0,4.0,7.0,15.0,30.0,1.015
+customer,orders,orders placed,206209,16.227,16.662,3.0,6.0,10.0,20.0,100.0,2.397
+customer,items,products bought in total,206209,164.004,206.015,3.0,44.0,90.0,196.0,3725.0,3.15
+customer,avg_basket_items,average products per order,206209,9.985,5.841,1.0,5.78,9.0,13.0,60.5,1.218
+customer,distinct_products,different products bought,206209,67.232,56.877,1.0,28.0,51.0,89.0,728.0,1.879
+customer,reorder_rate_pct,% of products bought before,206209,44.433,20.627,0.0,28.6,44.3,60.2,99.0,0.017
+customer,organic_share_pct,% organic products,206209,27.278,19.809,0.0,8.8,26.9,42.1,100.0,0.35
+customer,avg_days_between_orders,average days between orders,206209,15.361,6.985,0.0,9.667,14.8,20.5,30.0,0.282

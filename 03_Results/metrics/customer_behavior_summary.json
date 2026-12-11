@@ -1,0 +1,10 @@
+{
+  "active_customers": 206209,
+  "avg_orders_per_customer": 16.23,
+  "median_orders_per_customer": 10,
+  "avg_items_per_customer": 164.0,
+  "avg_basket_items": 9.98,
+  "avg_reorder_rate_pct": 44.43,
+  "customers_20_plus_orders": 52788,
+  "mostly_organic_customers": 29946
+}

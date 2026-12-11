@@ -1,0 +1,11 @@
+segmentation,segment_id,segment_name,test_baskets_count,rules_count,evaluated_rules_count,retained_rules_count,rule_stability_pct,mean_test_support,mean_test_confidence,mean_test_lift,mean_test_leverage,mean_lift_drift,hit_rate_at_5_pct,test_basket_coverage_pct
+rfm,0,Segment 0: Loyal Big Buyers,22567,60166,60166,56216,93.43,0.000785,0.152758,5.8286,0.000415,1.6252,4.64,95.63
+rfm,1,Segment 1: Occasional Shoppers,37282,5129,5129,5003,97.54,0.00138,0.109112,4.1242,0.000783,0.625,3.71,81.99
+rfm,2,Segment 2: Quick Returners,15033,1830,1830,1786,97.6,0.002405,0.111957,3.2229,0.001329,0.5493,2.98,72.11
+rfm,3,Segment 3: Monthly Shoppers,37095,39740,39740,38046,95.74,0.000802,0.13317,5.205,0.000433,1.2953,4.18,94.72
+taste,0,Taste 0: Mostly Produce,31963,58970,58970,54380,92.22,0.000686,0.125958,6.1818,0.000302,1.687,4.27,97.02
+taste,1,Taste 1: Mixed baskets,33204,11145,11145,10536,94.54,0.000493,0.159425,24.9136,0.000284,7.5567,2.97,91.34
+taste,2,Taste 2: Beverages lovers,4764,2373,2373,2324,97.94,0.001941,0.407099,22.9355,0.001696,6.646,5.92,63.87
+taste,3,"Taste 3: Produce lovers, organic",20168,172497,172497,155074,89.9,0.000739,0.165923,2.4149,0.000309,0.6374,6.36,98.24
+taste,4,Taste 4: Mostly Snacks,4863,2068,2068,1991,96.28,0.001581,0.163123,15.587,0.00119,5.2296,5.28,68.64
+taste,5,Taste 5: Produce lovers,17015,32527,32527,30169,92.75,0.000978,0.154519,3.0178,0.000491,0.7715,6.17,95.44

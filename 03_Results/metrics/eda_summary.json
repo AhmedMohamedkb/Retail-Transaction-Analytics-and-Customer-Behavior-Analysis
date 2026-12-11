@@ -1,0 +1,205 @@
+{
+  "descriptive_statistics": [
+    {
+      "level": "order",
+      "feature": "items_in_order",
+      "meaning": "products in the order",
+      "count": 3346083,
+      "mean": 10.107,
+      "std": 7.542,
+      "min": 1.0,
+      "q25": 5.0,
+      "median": 8.0,
+      "q75": 14.0,
+      "max": 145.0,
+      "skewness": 1.556
+    },
+    {
+      "level": "order",
+      "feature": "reordered_share",
+      "meaning": "share of the order's products bought before",
+      "count": 3346083,
+      "mean": 0.599,
+      "std": 0.337,
+      "min": 0.0,
+      "q25": 0.333,
+      "median": 0.667,
+      "q75": 0.903,
+      "max": 1.0,
+      "skewness": -0.437
+    },
+    {
+      "level": "order",
+      "feature": "order_hour_of_day",
+      "meaning": "hour the order was placed (0-23)",
+      "count": 3346083,
+      "mean": 13.449,
+      "std": 4.226,
+      "min": 0.0,
+      "q25": 10.0,
+      "median": 13.0,
+      "q75": 16.0,
+      "max": 23.0,
+      "skewness": -0.076
+    },
+    {
+      "level": "order",
+      "feature": "order_dow",
+      "meaning": "day of week (0-6)",
+      "count": 3346083,
+      "mean": 2.776,
+      "std": 2.045,
+      "min": 0.0,
+      "q25": 1.0,
+      "median": 3.0,
+      "q75": 5.0,
+      "max": 6.0,
+      "skewness": 0.152
+    },
+    {
+      "level": "order",
+      "feature": "days_since_prior_order",
+      "meaning": "days since the customer's previous order (empty for the first order)",
+      "count": 3139874,
+      "mean": 10.972,
+      "std": 9.121,
+      "min": 0.0,
+      "q25": 4.0,
+      "median": 7.0,
+      "q75": 15.0,
+      "max": 30.0,
+      "skewness": 1.015
+    },
+    {
+      "level": "customer",
+      "feature": "orders",
+      "meaning": "orders placed",
+      "count": 206209,
+      "mean": 16.227,
+      "std": 16.662,
+      "min": 3.0,
+      "q25": 6.0,
+      "median": 10.0,
+      "q75": 20.0,
+      "max": 100.0,
+      "skewness": 2.397
+    },
+    {
+      "level": "customer",
+      "feature": "items",
+      "meaning": "products bought in total",
+      "count": 206209,
+      "mean": 164.004,
+      "std": 206.015,
+      "min": 3.0,
+      "q25": 44.0,
+      "median": 90.0,
+      "q75": 196.0,
+      "max": 3725.0,
+      "skewness": 3.15
+    },
+    {
+      "level": "customer",
+      "feature": "avg_basket_items",
+      "meaning": "average products per order",
+      "count": 206209,
+      "mean": 9.985,
+      "std": 5.841,
+      "min": 1.0,
+      "q25": 5.78,
+      "median": 9.0,
+      "q75": 13.0,
+      "max": 60.5,
+      "skewness": 1.218
+    },
+    {
+      "level": "customer",
+      "feature": "distinct_products",
+      "meaning": "different products bought",
+      "count": 206209,
+      "mean": 67.232,
+      "std": 56.877,
+      "min": 1.0,
+      "q25": 28.0,
+      "median": 51.0,
+      "q75": 89.0,
+      "max": 728.0,
+      "skewness": 1.879
+    },
+    {
+      "level": "customer",
+      "feature": "reorder_rate_pct",
+      "meaning": "% of products bought before",
+      "count": 206209,
+      "mean": 44.433,
+      "std": 20.627,
+      "min": 0.0,
+      "q25": 28.6,
+      "median": 44.3,
+      "q75": 60.2,
+      "max": 99.0,
+      "skewness": 0.017
+    },
+    {
+      "level": "customer",
+      "feature": "organic_share_pct",
+      "meaning": "% organic products",
+      "count": 206209,
+      "mean": 27.278,
+      "std": 19.809,
+      "min": 0.0,
+      "q25": 8.8,
+      "median": 26.9,
+      "q75": 42.1,
+      "max": 100.0,
+      "skewness": 0.35
+    },
+    {
+      "level": "customer",
+      "feature": "avg_days_between_orders",
+      "meaning": "average days between orders",
+      "count": 206209,
+      "mean": 15.361,
+      "std": 6.985,
+      "min": 0.0,
+      "q25": 9.667,
+      "median": 14.8,
+      "q75": 20.5,
+      "max": 30.0,
+      "skewness": 0.282
+    }
+  ],
+  "strongest_correlations": [
+    {
+      "level": "customer",
+      "feature_a": "items",
+      "feature_b": "distinct_products",
+      "pearson": 0.8527
+    },
+    {
+      "level": "customer",
+      "feature_a": "orders",
+      "feature_b": "items",
+      "pearson": 0.8018
+    },
+    {
+      "level": "customer",
+      "feature_a": "orders",
+      "feature_b": "distinct_products",
+      "pearson": 0.6562
+    },
+    {
+      "level": "customer",
+      "feature_a": "orders",
+      "feature_b": "reorder_rate_pct",
+      "pearson": 0.6256
+    },
+    {
+      "level": "customer",
+      "feature_a": "orders",
+      "feature_b": "avg_days_between_orders",
+      "pearson": -0.5741
+    }
+  ],
+  "note": "Pearson correlation on all orders / all customers (Spark F.corr); quartiles with percentile_approx (accuracy 10000)."
+}

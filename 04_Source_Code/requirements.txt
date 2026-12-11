@@ -1,0 +1,24 @@
+# Big data processing (needs Java 17)
+# pyspark and delta-spark versions MUST match (Delta 4.0 <-> Spark 4.0)
+pyspark==4.0.0
+delta-spark==4.0.0
+pyarrow>=15.0.0          # fast Spark <-> pandas transfer, Parquet files
+
+# Data handling and the single-machine baseline
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.4.0      # K-Means in the pandas baseline of the scalability experiment
+psutil>=5.9.0            # memory measurements
+
+# Configuration
+PyYAML>=6.0.1
+
+# Website and charts
+streamlit>=1.35.0
+plotly>=5.20.0
+matplotlib>=3.8.0
+
+# Tests, report and slides
+pytest>=8.0.0
+python-docx>=1.1.0
+python-pptx>=0.6.23

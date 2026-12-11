@@ -1,0 +1,45 @@
+{
+  "delta_enabled": true,
+  "silver_table_history": [
+    {
+      "version": 0,
+      "operation": "WRITE"
+    }
+  ],
+  "demo_table": "/tmp/project/01_Dataset/lakehouse/delta_demo/silver_sample",
+  "demo_initial_rows": 1000,
+  "schema_enforcement": {
+    "append_with_extra_column_rejected": true,
+    "error_message": "[_LEGACY_ERROR_TEMP_DELTA_0007] A schema mismatch detected when writing to the Delta table (Table ID: fb8871be-97b7-492c-a6a6-7a5968ad6521)."
+  },
+  "schema_evolution": {
+    "append_with_mergeSchema_succeeded": true,
+    "rows_after_append": 1005
+  },
+  "time_travel_and_restore": {
+    "version_before_mistake": 1,
+    "mistake": "deleted every item of the produce department",
+    "rows_after_mistaken_delete": 667,
+    "rows_read_with_versionAsOf": 1005,
+    "rows_after_restore": 1005,
+    "restore_recovered_all_rows": true
+  },
+  "demo_table_history": [
+    {
+      "version": 0,
+      "operation": "WRITE"
+    },
+    {
+      "version": 1,
+      "operation": "WRITE"
+    },
+    {
+      "version": 2,
+      "operation": "DELETE"
+    },
+    {
+      "version": 3,
+      "operation": "RESTORE"
+    }
+  ]
+}

@@ -1,0 +1,2001 @@
+itemset_str,itemset_size,freq,support
+"fresh fruits, fresh vegetables, milk, packaged cheese, packaged vegetables fruits, yogurt",6,47826,0.01764548
+"bread, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",6,33591,0.01239345
+"bread, fresh fruits, fresh vegetables, milk, packaged vegetables fruits, yogurt",6,32448,0.01197174
+"bread, fresh fruits, fresh vegetables, milk, packaged cheese, packaged vegetables fruits",6,30048,0.01108626
+"chips pretzels, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",6,28911,0.01066676
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, soy lactosefree, yogurt",6,27541,0.01016129
+"eggs, fresh fruits, fresh vegetables, milk, packaged vegetables fruits, yogurt",6,27288,0.01006795
+"eggs, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",6,27277,0.01006389
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",5,97260,0.03588423
+"fresh fruits, fresh vegetables, milk, packaged vegetables fruits, yogurt",5,94223,0.03476372
+"fresh fruits, fresh vegetables, milk, packaged cheese, packaged vegetables fruits",5,82132,0.03030273
+"fresh fruits, fresh vegetables, milk, packaged cheese, yogurt",5,66579,0.02456443
+"bread, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,63992,0.02360995
+"fresh fruits, milk, packaged cheese, packaged vegetables fruits, yogurt",5,61335,0.02262964
+"fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree, yogurt",5,61157,0.02256397
+"bread, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,60851,0.02245107
+"bread, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,57194,0.02110181
+"eggs, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,56405,0.02081071
+"fresh fruits, fresh vegetables, frozen produce, packaged vegetables fruits, yogurt",5,54381,0.02006395
+"chips pretzels, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,54015,0.01992892
+"chips pretzels, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,53296,0.01966364
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, soy lactosefree",5,52704,0.01944522
+"fresh vegetables, milk, packaged cheese, packaged vegetables fruits, yogurt",5,52015,0.01919101
+"eggs, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,51272,0.01891688
+"eggs, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,49738,0.01835091
+"fresh fruits, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water, yogurt",5,49404,0.01822768
+"fresh fruits, fresh vegetables, frozen produce, packaged cheese, packaged vegetables fruits",5,48055,0.01772997
+"bread, fresh fruits, fresh vegetables, packaged cheese, yogurt",5,46959,0.0173256
+"fresh fruits, fresh vegetables, lunch meat, packaged cheese, packaged vegetables fruits",5,46958,0.01732523
+"bread, fresh fruits, fresh vegetables, milk, yogurt",5,46329,0.01709316
+"fresh fruits, fresh vegetables, lunch meat, packaged vegetables fruits, yogurt",5,45334,0.01672605
+"fresh fruits, fresh herbs, fresh vegetables, packaged vegetables fruits, yogurt",5,44913,0.01657072
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, water seltzer sparkling water",5,44284,0.01633865
+"chips pretzels, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,44043,0.01624973
+"fresh dips tapenades, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,43841,0.0161752
+"crackers, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,43805,0.01616192
+"fresh fruits, fresh vegetables, packaged vegetables fruits, refrigerated, yogurt",5,43796,0.0161586
+"fresh fruits, fresh herbs, fresh vegetables, packaged cheese, packaged vegetables fruits",5,43647,0.01610363
+"bread, fresh fruits, packaged cheese, packaged vegetables fruits, yogurt",5,42937,0.01584167
+"crackers, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,42798,0.01579039
+"bread, fresh fruits, milk, packaged vegetables fruits, yogurt",5,42653,0.01573689
+"bread, fresh fruits, fresh vegetables, milk, packaged cheese",5,42528,0.01569077
+"fresh fruits, fresh vegetables, frozen produce, milk, packaged vegetables fruits",5,42124,0.01554171
+"fresh fruits, fresh vegetables, frozen produce, packaged vegetables fruits, soy lactosefree",5,41308,0.01524065
+"fresh dips tapenades, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,40552,0.01496172
+"fresh fruits, fresh vegetables, milk, packaged vegetables fruits, soy lactosefree",5,40230,0.01484292
+"chips pretzels, fresh fruits, fresh vegetables, packaged cheese, yogurt",5,39927,0.01473113
+"fresh fruits, fresh vegetables, lunch meat, milk, packaged vegetables fruits",5,39226,0.01447249
+"bread, eggs, fresh fruits, fresh vegetables, packaged vegetables fruits",5,38897,0.01435111
+"bread, fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree",5,38649,0.01425961
+"eggs, fresh fruits, fresh vegetables, milk, yogurt",5,38589,0.01423747
+"bread, fresh fruits, milk, packaged cheese, packaged vegetables fruits",5,38464,0.01419135
+"fresh fruits, fresh vegetables, milk, packaged vegetables fruits, water seltzer sparkling water",5,38287,0.01412605
+"fresh fruits, fresh vegetables, other creams cheeses, packaged cheese, packaged vegetables fruits",5,38155,0.01407735
+"chips pretzels, fresh fruits, packaged cheese, packaged vegetables fruits, yogurt",5,37829,0.01395707
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, refrigerated",5,37522,0.0138438
+"eggs, fresh fruits, fresh vegetables, packaged cheese, yogurt",5,37464,0.0138224
+"fresh fruits, fresh vegetables, packaged cheese, soy lactosefree, yogurt",5,37078,0.01367999
+"bread, chips pretzels, fresh fruits, fresh vegetables, packaged vegetables fruits",5,36885,0.01360878
+"bread, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",5,36796,0.01357594
+"fresh fruits, fresh herbs, fresh vegetables, milk, packaged vegetables fruits",5,36666,0.01352798
+"fresh fruits, fresh vegetables, other creams cheeses, packaged vegetables fruits, yogurt",5,36193,0.01335346
+"eggs, fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree",5,35808,0.01321142
+"fresh fruits, fresh vegetables, frozen produce, packaged cheese, yogurt",5,35353,0.01304354
+"crackers, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,35326,0.01303358
+"bread, fresh vegetables, milk, packaged vegetables fruits, yogurt",5,35322,0.01303211
+"chips pretzels, fresh fruits, fresh vegetables, milk, yogurt",5,35292,0.01302104
+"fresh fruits, fresh vegetables, lunch meat, packaged cheese, yogurt",5,35213,0.01299189
+"fresh fruits, fresh vegetables, milk, packaged vegetables fruits, refrigerated",5,35174,0.0129775
+"fresh fruits, packaged cheese, packaged vegetables fruits, soy lactosefree, yogurt",5,34822,0.01284763
+"eggs, fresh fruits, milk, packaged vegetables fruits, yogurt",5,34595,0.01276388
+"dry pasta, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,34387,0.01268714
+"cereal, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,34361,0.01267754
+"chips pretzels, fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree",5,34345,0.01267164
+"eggs, fresh fruits, fresh vegetables, milk, packaged cheese",5,34223,0.01262663
+"chips pretzels, fresh fruits, milk, packaged vegetables fruits, yogurt",5,33999,0.01254398
+"bread, fresh fruits, fresh vegetables, lunch meat, packaged vegetables fruits",5,33833,0.01248274
+"crackers, fresh fruits, fresh vegetables, packaged cheese, yogurt",5,33767,0.01245839
+"bread, fresh fruits, milk, packaged cheese, yogurt",5,33706,0.01243588
+"eggs, fresh fruits, packaged cheese, packaged vegetables fruits, yogurt",5,33662,0.01241965
+"canned jarred vegetables, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,33474,0.01235028
+"chips pretzels, fresh fruits, fresh vegetables, milk, packaged cheese",5,33459,0.01234475
+"bread, fresh vegetables, milk, packaged cheese, packaged vegetables fruits",5,33238,0.01226321
+"fresh fruits, lunch meat, packaged cheese, packaged vegetables fruits, yogurt",5,33161,0.0122348
+"canned meals beans, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,33130,0.01222336
+"fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree, water seltzer sparkling water",5,33129,0.012223
+"canned meals beans, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,33126,0.01222189
+"fresh fruits, fresh vegetables, frozen produce, milk, yogurt",5,32990,0.01217171
+"energy granola bars, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,32963,0.01216175
+"fresh fruits, fresh vegetables, packaged vegetables fruits, soup broth bouillon, yogurt",5,32955,0.0121588
+"fresh fruits, fresh herbs, fresh vegetables, packaged vegetables fruits, soy lactosefree",5,32877,0.01213002
+"fresh dips tapenades, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,32827,0.01211157
+"fresh fruits, fresh vegetables, packaged cheese, water seltzer sparkling water, yogurt",5,32728,0.01207505
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, packaged cheese, packaged vegetables fruits",5,32697,0.01206361
+"dry pasta, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,32649,0.0120459
+"canned jarred vegetables, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,32613,0.01203262
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, soup broth bouillon",5,32325,0.01192636
+"fresh fruits, frozen produce, packaged cheese, packaged vegetables fruits, yogurt",5,32070,0.01183228
+"crackers, fresh fruits, packaged cheese, packaged vegetables fruits, yogurt",5,32037,0.0118201
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, packaged vegetables fruits, yogurt",5,31893,0.01176697
+"chips pretzels, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",5,31833,0.01174483
+"chips pretzels, fresh dips tapenades, fresh fruits, fresh vegetables, packaged vegetables fruits",5,31789,0.0117286
+"fresh fruits, fresh vegetables, ice cream ice, packaged vegetables fruits, yogurt",5,31690,0.01169207
+"fresh fruits, fresh vegetables, milk, other creams cheeses, packaged vegetables fruits",5,31608,0.01166182
+"bread, fresh fruits, fresh vegetables, frozen produce, packaged vegetables fruits",5,31550,0.01164042
+"chips pretzels, fresh fruits, milk, packaged cheese, packaged vegetables fruits",5,31278,0.01154007
+"fresh fruits, fresh vegetables, nuts seeds dried fruit, packaged vegetables fruits, yogurt",5,31249,0.01152937
+"fresh fruits, fresh vegetables, lunch meat, milk, yogurt",5,31219,0.0115183
+"fresh fruits, fresh vegetables, lunch meat, milk, packaged cheese",5,31173,0.01150133
+"fresh fruits, packaged cheese, packaged vegetables fruits, water seltzer sparkling water, yogurt",5,30903,0.01140171
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, pasta sauce",5,30767,0.01135153
+"fresh fruits, fresh vegetables, milk, water seltzer sparkling water, yogurt",5,30542,0.01126852
+"fresh fruits, fresh vegetables, milk, soy lactosefree, yogurt",5,30538,0.01126704
+"eggs, fresh fruits, milk, packaged cheese, packaged vegetables fruits",5,30228,0.01115267
+"chips pretzels, fresh fruits, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",5,30219,0.01114935
+"fresh fruits, frozen produce, milk, packaged vegetables fruits, yogurt",5,30142,0.01112094
+"eggs, fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",5,30024,0.0110774
+"fresh vegetables, packaged cheese, packaged vegetables fruits, soy lactosefree, yogurt",5,29988,0.01106412
+"cereal, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,29955,0.01105194
+"eggs, fresh vegetables, milk, packaged vegetables fruits, yogurt",5,29900,0.01103165
+"cereal, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,29848,0.01101247
+"fresh dips tapenades, fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree",5,29816,0.01100066
+"fresh dips tapenades, fresh fruits, fresh vegetables, packaged cheese, yogurt",5,29710,0.01096155
+"fresh fruits, milk, packaged vegetables fruits, water seltzer sparkling water, yogurt",5,29700,0.01095786
+"fresh fruits, milk, packaged vegetables fruits, soy lactosefree, yogurt",5,29563,0.01090731
+"bread, fresh fruits, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",5,29546,0.01090104
+"fresh fruits, fresh vegetables, packaged vegetables fruits, spreads, yogurt",5,29541,0.0108992
+"fresh fruits, lunch meat, milk, packaged vegetables fruits, yogurt",5,29504,0.01088555
+"fresh fruits, fresh vegetables, packaged vegetables fruits, refrigerated, soy lactosefree",5,29383,0.0108409
+"eggs, fresh fruits, fresh vegetables, frozen produce, packaged vegetables fruits",5,29308,0.01081323
+"cream, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,29239,0.01078777
+"chips pretzels, eggs, fresh fruits, fresh vegetables, packaged vegetables fruits",5,29210,0.01077707
+"chips pretzels, crackers, fresh fruits, fresh vegetables, packaged vegetables fruits",5,29208,0.01077634
+"fresh fruits, fresh vegetables, juice nectars, packaged vegetables fruits, yogurt",5,29172,0.01076305
+"fresh fruits, fresh vegetables, ice cream ice, packaged cheese, packaged vegetables fruits",5,29148,0.0107542
+"crackers, fresh fruits, fresh vegetables, milk, yogurt",5,29137,0.01075014
+"fresh fruits, lunch meat, milk, packaged cheese, packaged vegetables fruits",5,29063,0.01072284
+"fresh fruits, fresh vegetables, other creams cheeses, packaged cheese, yogurt",5,29061,0.0107221
+"fresh fruits, fresh vegetables, packaged cheese, refrigerated, yogurt",5,29017,0.01070587
+"fresh vegetables, frozen produce, packaged cheese, packaged vegetables fruits, yogurt",5,29000,0.01069959
+"butter, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,28990,0.01069591
+"cream, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,28956,0.01068336
+"fresh fruits, fresh vegetables, frozen produce, milk, packaged cheese",5,28862,0.01064868
+"butter, fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",5,28808,0.01062876
+"bread, crackers, fresh fruits, fresh vegetables, packaged vegetables fruits",5,28801,0.01062617
+"fresh fruits, fresh vegetables, milk, refrigerated, yogurt",5,28791,0.01062248
+"bread, eggs, fresh fruits, fresh vegetables, yogurt",5,28657,0.01057304
+"eggs, fresh fruits, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",5,28641,0.01056714
+"fresh dips tapenades, fresh fruits, packaged cheese, packaged vegetables fruits, yogurt",5,28513,0.01051992
+"fresh fruits, fresh vegetables, packaged vegetables fruits, pasta sauce, yogurt",5,28501,0.01051549
+"bread, chips pretzels, fresh fruits, fresh vegetables, packaged cheese",5,28467,0.01050294
+"fresh vegetables, lunch meat, packaged cheese, packaged vegetables fruits, yogurt",5,28458,0.01049962
+"energy granola bars, fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",5,28376,0.01046937
+"fresh fruits, fresh herbs, fresh vegetables, packaged cheese, yogurt",5,28354,0.01046125
+"fresh fruits, fresh vegetables, nuts seeds dried fruit, packaged cheese, packaged vegetables fruits",5,28339,0.01045572
+"crackers, fresh fruits, milk, packaged vegetables fruits, yogurt",5,28087,0.01036274
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, milk, packaged vegetables fruits",5,27990,0.01032695
+"chips pretzels, fresh fruits, fresh vegetables, frozen produce, packaged vegetables fruits",5,27964,0.01031736
+"crackers, fresh fruits, fresh vegetables, milk, packaged cheese",5,27925,0.01030297
+"fresh fruits, fresh herbs, fresh vegetables, frozen produce, packaged vegetables fruits",5,27871,0.01028305
+"bread, eggs, fresh fruits, fresh vegetables, milk",5,27864,0.01028047
+"dry pasta, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,27800,0.01025685
+"chips pretzels, fresh fruits, fresh vegetables, lunch meat, packaged vegetables fruits",5,27747,0.0102373
+"butter, fresh fruits, fresh vegetables, milk, packaged vegetables fruits",5,27738,0.01023398
+"bread, chips pretzels, fresh fruits, fresh vegetables, yogurt",5,27662,0.01020594
+"fresh fruits, milk, packaged vegetables fruits, refrigerated, yogurt",5,27568,0.01017126
+"chips pretzels, fresh vegetables, milk, packaged vegetables fruits, yogurt",5,27486,0.010141
+"fresh fruits, packaged cheese, packaged vegetables fruits, refrigerated, yogurt",5,27439,0.01012366
+"bread, eggs, fresh fruits, fresh vegetables, packaged cheese",5,27429,0.01011997
+"bread, fresh dips tapenades, fresh fruits, fresh vegetables, packaged vegetables fruits",5,27421,0.01011702
+"bread, fresh vegetables, milk, packaged cheese, yogurt",5,27376,0.01010042
+"chips pretzels, fresh fruits, milk, packaged cheese, yogurt",5,27346,0.01008935
+"eggs, fresh vegetables, milk, packaged cheese, packaged vegetables fruits",5,27178,0.01002737
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits, tortillas flat bread",5,27166,0.01002294
+"fresh fruits, fresh vegetables, packaged vegetables fruits, yogurt",4,218853,0.08074615
+"fresh fruits, fresh vegetables, packaged cheese, packaged vegetables fruits",4,195340,0.072071
+"fresh fruits, fresh vegetables, milk, packaged vegetables fruits",4,180446,0.06657583
+"fresh fruits, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,143515,0.05295008
+"fresh fruits, fresh vegetables, milk, yogurt",4,140243,0.05174287
+"fresh fruits, fresh vegetables, packaged cheese, yogurt",4,140175,0.05171778
+"bread, fresh fruits, fresh vegetables, packaged vegetables fruits",4,131376,0.04847138
+"fresh fruits, milk, packaged vegetables fruits, yogurt",4,128093,0.04726011
+"fresh fruits, packaged cheese, packaged vegetables fruits, yogurt",4,126466,0.04665983
+"eggs, fresh fruits, fresh vegetables, packaged vegetables fruits",4,123509,0.04556884
+"fresh fruits, fresh vegetables, frozen produce, packaged vegetables fruits",4,120724,0.04454131
+"fresh fruits, fresh vegetables, milk, packaged cheese",4,120394,0.04441955
+"chips pretzels, fresh fruits, fresh vegetables, packaged vegetables fruits",4,114477,0.04223647
+"fresh fruits, fresh herbs, fresh vegetables, packaged vegetables fruits",4,113773,0.04197672
+"fresh fruits, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",4,112053,0.04134213
+"fresh vegetables, packaged cheese, packaged vegetables fruits, yogurt",4,109034,0.04022826
+"fresh fruits, milk, packaged cheese, packaged vegetables fruits",4,107203,0.03955271
+"fresh vegetables, milk, packaged vegetables fruits, yogurt",4,104819,0.03867313
+"bread, fresh fruits, fresh vegetables, yogurt",4,94629,0.03491352
+"fresh fruits, fresh vegetables, packaged vegetables fruits, refrigerated",4,93840,0.03462241
+"fresh vegetables, milk, packaged cheese, packaged vegetables fruits",4,92802,0.03423944
+"fresh fruits, milk, packaged cheese, yogurt",4,92754,0.03422173
+"fresh dips tapenades, fresh fruits, fresh vegetables, packaged vegetables fruits",4,92205,0.03401918
+"fresh fruits, fresh vegetables, lunch meat, packaged vegetables fruits",4,91580,0.03378858
+"bread, fresh fruits, fresh vegetables, packaged cheese",4,89956,0.03318941
+"fresh fruits, fresh vegetables, soy lactosefree, yogurt",4,87686,0.03235189
+"bread, fresh fruits, fresh vegetables, milk",4,86427,0.03188738
+"crackers, fresh fruits, fresh vegetables, packaged vegetables fruits",4,85915,0.03169847
+"bread, fresh fruits, packaged vegetables fruits, yogurt",4,85302,0.0314723
+"eggs, fresh fruits, fresh vegetables, yogurt",4,82062,0.0302769
+"fresh fruits, packaged vegetables fruits, soy lactosefree, yogurt",4,81671,0.03013264
+"bread, fresh fruits, packaged cheese, packaged vegetables fruits",4,79121,0.02919182
+"chips pretzels, fresh fruits, fresh vegetables, yogurt",4,78967,0.029135
+"chips pretzels, fresh fruits, fresh vegetables, packaged cheese",4,78196,0.02885054
+"bread, fresh fruits, milk, packaged vegetables fruits",4,76954,0.0283923
+"fresh fruits, fresh vegetables, frozen produce, yogurt",4,76718,0.02830522
+"canned jarred vegetables, fresh fruits, fresh vegetables, packaged vegetables fruits",4,75899,0.02800305
+"fresh fruits, fresh vegetables, packaged vegetables fruits, soup broth bouillon",4,75734,0.02794218
+"chips pretzels, fresh fruits, packaged vegetables fruits, yogurt",4,74960,0.02765661
+"fresh vegetables, milk, packaged cheese, yogurt",4,74682,0.02755404
+"fresh fruits, fresh vegetables, packaged cheese, soy lactosefree",4,74508,0.02748984
+"eggs, fresh fruits, fresh vegetables, milk",4,74344,0.02742933
+"eggs, fresh fruits, fresh vegetables, packaged cheese",4,74115,0.02734484
+"canned meals beans, fresh fruits, fresh vegetables, packaged vegetables fruits",4,73606,0.02715705
+"fresh fruits, fresh vegetables, water seltzer sparkling water, yogurt",4,73227,0.02701721
+"eggs, fresh fruits, packaged vegetables fruits, yogurt",4,72368,0.02670029
+"fresh fruits, fresh vegetables, other creams cheeses, packaged vegetables fruits",4,71597,0.02641582
+"bread, fresh vegetables, packaged vegetables fruits, yogurt",4,71169,0.02625791
+"chips pretzels, fresh fruits, packaged cheese, packaged vegetables fruits",4,71083,0.02622618
+"bread, fresh vegetables, packaged cheese, packaged vegetables fruits",4,69723,0.02572441
+"fresh fruits, packaged vegetables fruits, water seltzer sparkling water, yogurt",4,69515,0.02564767
+"fresh fruits, frozen produce, packaged vegetables fruits, yogurt",4,69338,0.02558236
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, packaged vegetables fruits",4,69002,0.02545839
+"milk, packaged cheese, packaged vegetables fruits, yogurt",4,68538,0.0252872
+"dry pasta, fresh fruits, fresh vegetables, packaged vegetables fruits",4,68155,0.02514589
+"fresh vegetables, packaged vegetables fruits, soy lactosefree, yogurt",4,68005,0.02509055
+"fresh fruits, fresh vegetables, ice cream ice, packaged vegetables fruits",4,67470,0.02489316
+"fresh fruits, fresh vegetables, nuts seeds dried fruit, packaged vegetables fruits",4,67313,0.02483524
+"fresh fruits, fresh vegetables, frozen produce, packaged cheese",4,67151,0.02477547
+"fresh fruits, fresh vegetables, lunch meat, packaged cheese",4,67135,0.02476956
+"fresh fruits, packaged cheese, packaged vegetables fruits, soy lactosefree",4,67113,0.02476145
+"bread, fresh fruits, milk, yogurt",4,66894,0.02468064
+"fresh fruits, fresh vegetables, packaged cheese, water seltzer sparkling water",4,65545,0.02418293
+"chips pretzels, fresh fruits, fresh vegetables, milk",4,65286,0.02408737
+"fresh fruits, fresh vegetables, refrigerated, yogurt",4,64826,0.02391765
+"bread, fresh fruits, packaged cheese, yogurt",4,64689,0.02386711
+"fresh fruits, fresh herbs, fresh vegetables, yogurt",4,64470,0.02378631
+"bread, fresh vegetables, milk, packaged vegetables fruits",4,64456,0.02378114
+"fresh fruits, fresh vegetables, lunch meat, yogurt",4,64160,0.02367193
+"eggs, fresh fruits, milk, packaged vegetables fruits",4,64129,0.02366049
+"eggs, fresh fruits, packaged cheese, packaged vegetables fruits",4,64090,0.0236461
+"cereal, fresh fruits, fresh vegetables, packaged vegetables fruits",4,64013,0.0236177
+"energy granola bars, fresh fruits, fresh vegetables, packaged vegetables fruits",4,63820,0.02354649
+"eggs, fresh vegetables, packaged vegetables fruits, yogurt",4,63312,0.02335906
+"crackers, fresh fruits, fresh vegetables, yogurt",4,62932,0.02321886
+"fresh fruits, fresh herbs, fresh vegetables, packaged cheese",4,62801,0.02317053
+"chips pretzels, fresh vegetables, packaged cheese, packaged vegetables fruits",4,61618,0.02273406
+"crackers, fresh fruits, fresh vegetables, packaged cheese",4,61578,0.0227193
+"fresh fruits, fresh vegetables, juice nectars, packaged vegetables fruits",4,61441,0.02266875
+"fresh fruits, fresh vegetables, packaged vegetables fruits, spreads",4,61366,0.02264108
+"fresh fruits, packaged vegetables fruits, refrigerated, yogurt",4,61288,0.0226123
+"fresh fruits, lunch meat, packaged cheese, packaged vegetables fruits",4,61277,0.02260824
+"fresh vegetables, frozen produce, packaged vegetables fruits, yogurt",4,61083,0.02253667
+"cream, fresh fruits, fresh vegetables, packaged vegetables fruits",4,60968,0.02249424
+"chips pretzels, fresh fruits, milk, packaged vegetables fruits",4,60834,0.0224448
+"butter, fresh fruits, fresh vegetables, packaged vegetables fruits",4,60557,0.0223426
+"chips pretzels, fresh vegetables, packaged vegetables fruits, yogurt",4,60497,0.02232046
+"fresh fruits, fresh vegetables, frozen produce, milk",4,60104,0.02217546
+"fresh dips tapenades, fresh fruits, fresh vegetables, yogurt",4,59995,0.02213525
+"fresh fruits, lunch meat, packaged vegetables fruits, yogurt",4,59933,0.02211237
+"crackers, fresh fruits, packaged vegetables fruits, yogurt",4,59783,0.02205703
+"fresh vegetables, packaged cheese, packaged vegetables fruits, soy lactosefree",4,59550,0.02197106
+"fresh fruits, frozen produce, packaged cheese, packaged vegetables fruits",4,59386,0.02191056
+"fresh fruits, fresh vegetables, oils vinegars, packaged vegetables fruits",4,59371,0.02190502
+"fresh fruits, fresh vegetables, packaged vegetables fruits, pasta sauce",4,59331,0.02189026
+"fresh fruits, packaged cheese, packaged vegetables fruits, water seltzer sparkling water",4,59322,0.02188694
+"eggs, fresh vegetables, packaged cheese, packaged vegetables fruits",4,59258,0.02186333
+"bread, fresh fruits, milk, packaged cheese",4,59183,0.02183566
+"fresh fruits, fresh vegetables, milk, soy lactosefree",4,58090,0.0214324
+"fresh dips tapenades, fresh fruits, packaged vegetables fruits, yogurt",4,58064,0.0214228
+"fresh fruits, fresh vegetables, milk, water seltzer sparkling water",4,57890,0.02135861
+"bread, eggs, fresh fruits, fresh vegetables",4,57689,0.02128445
+"baking ingredients, fresh fruits, fresh vegetables, packaged vegetables fruits",4,57291,0.0211376
+"fresh fruits, fresh vegetables, frozen produce, soy lactosefree",4,57170,0.02109296
+"chips pretzels, fresh fruits, packaged cheese, yogurt",4,57040,0.021045
+"crackers, fresh fruits, packaged cheese, packaged vegetables fruits",4,56921,0.02100109
+"fresh fruits, fresh vegetables, other creams cheeses, packaged cheese",4,56580,0.02087528
+"eggs, fresh vegetables, milk, packaged vegetables fruits",4,56421,0.02081662
+"fresh fruits, fresh vegetables, lunch meat, milk",4,56217,0.02074135
+"bread, fresh fruits, fresh vegetables, soy lactosefree",4,55849,0.02060557
+"fresh vegetables, packaged vegetables fruits, water seltzer sparkling water, yogurt",4,55791,0.02058418
+"fresh dips tapenades, fresh fruits, fresh vegetables, packaged cheese",4,55631,0.02052514
+"bread, chips pretzels, fresh fruits, fresh vegetables",4,55269,0.02039158
+"fresh fruits, fresh vegetables, packaged cheese, refrigerated",4,55076,0.02032038
+"fresh vegetables, frozen produce, packaged cheese, packaged vegetables fruits",4,54946,0.02027241
+"fresh fruits, milk, packaged vegetables fruits, soy lactosefree",4,54520,0.02011524
+"fresh fruits, milk, packaged vegetables fruits, water seltzer sparkling water",4,54243,0.02001304
+"fresh vegetables, lunch meat, packaged cheese, packaged vegetables fruits",4,54165,0.01998426
+"fresh fruits, fresh herbs, fresh vegetables, milk",4,53879,0.01987874
+"fresh fruits, frozen produce, milk, packaged vegetables fruits",4,53767,0.01983742
+"fresh fruits, fresh vegetables, milk, refrigerated",4,53181,0.01962121
+"eggs, fresh fruits, milk, yogurt",4,53079,0.01958358
+"chips pretzels, fresh fruits, milk, yogurt",4,53039,0.01956882
+"bread, fresh vegetables, packaged cheese, yogurt",4,53029,0.01956513
+"fresh fruits, fresh vegetables, other creams cheeses, yogurt",4,52961,0.01954004
+"fresh fruits, fresh vegetables, packaged vegetables fruits, tortillas flat bread",4,52730,0.01945482
+"bread, fresh vegetables, milk, yogurt",4,52099,0.01922201
+"fresh dips tapenades, fresh fruits, packaged cheese, packaged vegetables fruits",4,51903,0.01914969
+"fresh fruits, lunch meat, milk, packaged vegetables fruits",4,51817,0.01911796
+"fresh vegetables, packaged cheese, packaged vegetables fruits, water seltzer sparkling water",4,51586,0.01903273
+"fresh fruits, frozen produce, packaged vegetables fruits, soy lactosefree",4,51411,0.01896817
+"crackers, fresh fruits, fresh vegetables, milk",4,51187,0.01888552
+"eggs, fresh fruits, fresh vegetables, soy lactosefree",4,50795,0.01874089
+"cereal, fresh fruits, fresh vegetables, yogurt",4,50757,0.01872687
+"fresh fruits, packaged cheese, soy lactosefree, yogurt",4,50701,0.01870621
+"fresh vegetables, lunch meat, packaged vegetables fruits, yogurt",4,50347,0.0185756
+"bread, fresh fruits, packaged vegetables fruits, soy lactosefree",4,50342,0.01857376
+"dry pasta, fresh fruits, fresh vegetables, packaged cheese",4,50280,0.01855088
+"fresh herbs, fresh vegetables, packaged cheese, packaged vegetables fruits",4,50164,0.01850809
+"fresh herbs, fresh vegetables, packaged vegetables fruits, yogurt",4,50028,0.01845791
+"bread, chips pretzels, fresh fruits, packaged vegetables fruits",4,49938,0.0184247
+"bread, eggs, fresh fruits, packaged vegetables fruits",4,49918,0.01841732
+"fresh fruits, packaged cheese, packaged vegetables fruits, refrigerated",4,49850,0.01839223
+"fresh fruits, fresh vegetables, frozen breakfast, packaged vegetables fruits",4,49790,0.0183701
+"chips pretzels, fresh vegetables, milk, packaged vegetables fruits",4,49768,0.01836198
+"chips pretzels, fresh fruits, fresh vegetables, soy lactosefree",4,49721,0.01834464
+"bread, fresh fruits, fresh vegetables, lunch meat",4,49501,0.01826347
+"canned jarred vegetables, fresh fruits, fresh vegetables, packaged cheese",4,49419,0.01823322
+"eggs, fresh fruits, packaged cheese, yogurt",4,49193,0.01814983
+"breakfast bakery, fresh fruits, fresh vegetables, packaged vegetables fruits",4,49148,0.01813323
+"fresh fruits, milk, packaged vegetables fruits, refrigerated",4,49113,0.01812032
+"bread, fresh vegetables, milk, packaged cheese",4,48936,0.01805501
+"fresh vegetables, packaged vegetables fruits, refrigerated, yogurt",4,48921,0.01804948
+"fresh fruits, fresh herbs, packaged vegetables fruits, yogurt",4,48743,0.01798381
+"fresh fruits, fresh vegetables, frozen meals, packaged vegetables fruits",4,48660,0.01795318
+"crackers, fresh vegetables, packaged cheese, packaged vegetables fruits",4,48652,0.01795023
+"fresh fruits, fresh vegetables, soy lactosefree, water seltzer sparkling water",4,48600,0.01793105
+"crackers, fresh vegetables, packaged vegetables fruits, yogurt",4,48462,0.01788013
+"condiments, fresh fruits, fresh vegetables, packaged vegetables fruits",4,48459,0.01787902
+"fresh dips tapenades, fresh vegetables, packaged vegetables fruits, yogurt",4,48428,0.01786759
+"bread, packaged cheese, packaged vegetables fruits, yogurt",4,48420,0.01786463
+"crackers, fresh fruits, milk, packaged vegetables fruits",4,48391,0.01785393
+"fresh fruits, lunch meat, packaged cheese, yogurt",4,48312,0.01782479
+"fresh fruits, milk, water seltzer sparkling water, yogurt",4,48089,0.01774251
+"canned meals beans, fresh fruits, fresh vegetables, packaged cheese",4,48035,0.01772259
+"crackers, fresh fruits, packaged cheese, yogurt",4,47972,0.01769934
+"fresh fruits, fresh vegetables, ice cream ice, yogurt",4,47968,0.01769787
+"cereal, fresh fruits, packaged vegetables fruits, yogurt",4,47936,0.01768606
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, packaged cheese",4,47880,0.0176654
+"chips pretzels, fresh fruits, milk, packaged cheese",4,47813,0.01764068
+"fresh fruits, fresh vegetables, soup broth bouillon, yogurt",4,47779,0.01762814
+"bread, milk, packaged vegetables fruits, yogurt",4,47768,0.01762408
+"canned jarred vegetables, fresh fruits, fresh vegetables, yogurt",4,47671,0.01758829
+"fresh fruits, packaged cheese, water seltzer sparkling water, yogurt",4,47669,0.01758755
+"fresh fruits, fresh vegetables, milk, other creams cheeses",4,47526,0.01753479
+"fresh vegetables, frozen produce, milk, packaged vegetables fruits",4,47391,0.01748498
+"fresh fruits, other creams cheeses, packaged cheese, packaged vegetables fruits",4,47290,0.01744772
+"fresh fruits, fresh herbs, packaged cheese, packaged vegetables fruits",4,47285,0.01744587
+"canned meals beans, fresh fruits, fresh vegetables, yogurt",4,47270,0.01744034
+"dry pasta, fresh fruits, fresh vegetables, yogurt",4,47199,0.01741414
+"fresh fruits, fresh vegetables, packaged cheese, soup broth bouillon",4,47196,0.01741304
+"energy granola bars, fresh fruits, fresh vegetables, yogurt",4,47181,0.0174075
+"energy granola bars, fresh fruits, packaged vegetables fruits, yogurt",4,47084,0.01737171
+"fresh vegetables, frozen produce, packaged vegetables fruits, soy lactosefree",4,46561,0.01717875
+"fresh fruits, fresh herbs, fresh vegetables, soy lactosefree",4,46502,0.01715698
+"chips pretzels, fresh fruits, packaged vegetables fruits, soy lactosefree",4,46502,0.01715698
+"fresh fruits, fresh vegetables, packaged vegetables fruits, spices seasonings",4,46309,0.01708578
+"fresh fruits, other creams cheeses, packaged vegetables fruits, yogurt",4,46137,0.01702232
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, yogurt",4,46076,0.01699981
+"fresh dips tapenades, fresh vegetables, packaged cheese, packaged vegetables fruits",4,46001,0.01697214
+"chips pretzels, fresh dips tapenades, fresh fruits, fresh vegetables",4,45675,0.01685186
+"fresh fruits, milk, soy lactosefree, yogurt",4,45630,0.01683526
+"chips pretzels, fresh fruits, fresh vegetables, water seltzer sparkling water",4,45616,0.01683009
+"fresh dips tapenades, fresh fruits, fresh vegetables, milk",4,45534,0.01679984
+"fresh fruits, packaged vegetables fruits, soy lactosefree, water seltzer sparkling water",4,45465,0.01677438
+"eggs, fresh fruits, milk, packaged cheese",4,45365,0.01673749
+"chips pretzels, fresh vegetables, packaged cheese, yogurt",4,45305,0.01671535
+"cereal, fresh fruits, fresh vegetables, milk",4,45246,0.01669358
+"fresh fruits, frozen produce, packaged cheese, yogurt",4,45216,0.01668251
+"fresh vegetables, other creams cheeses, packaged cheese, packaged vegetables fruits",4,45037,0.01661647
+"bread, fresh fruits, lunch meat, packaged vegetables fruits",4,44987,0.01659802
+"eggs, fresh fruits, packaged vegetables fruits, soy lactosefree",4,44871,0.01655522
+"bread, fresh fruits, fresh vegetables, frozen produce",4,44827,0.01653899
+"bread, fresh fruits, fresh vegetables, water seltzer sparkling water",4,44671,0.01648143
+"fresh vegetables, milk, packaged vegetables fruits, soy lactosefree",4,44629,0.01646594
+"fresh fruits, milk, refrigerated, yogurt",4,44323,0.01635304
+"bread, eggs, fresh vegetables, packaged vegetables fruits",4,44234,0.0163202
+"fresh fruits, fresh vegetables, packaged cheese, pasta sauce",4,44195,0.01630581
+"chips pretzels, fresh dips tapenades, fresh fruits, packaged vegetables fruits",4,44125,0.01627999
+"fresh fruits, frozen produce, milk, yogurt",4,44072,0.01626043
+"bread, milk, packaged cheese, packaged vegetables fruits",4,44022,0.01624198
+"fresh fruits, fresh vegetables, ice cream ice, packaged cheese",4,43982,0.01622723
+"fresh vegetables, lunch meat, milk, packaged vegetables fruits",4,43893,0.01619439
+"cereal, fresh fruits, fresh vegetables, packaged cheese",4,43819,0.01616709
+"eggs, fresh vegetables, milk, yogurt",4,43781,0.01615307
+"chips pretzels, fresh fruits, packaged vegetables fruits, water seltzer sparkling water",4,43688,0.01611876
+"fresh fruits, fresh vegetables, nuts seeds dried fruit, yogurt",4,43641,0.01610141
+"fresh fruits, lunch meat, milk, yogurt",4,43594,0.01608407
+"fresh fruits, ice cream ice, packaged vegetables fruits, yogurt",4,43508,0.01605234
+"cream, fresh fruits, fresh vegetables, yogurt",4,43507,0.01605197
+"fresh vegetables, milk, packaged vegetables fruits, water seltzer sparkling water",4,43464,0.01603611
+"fresh fruits, fresh vegetables, grains rice dried goods, packaged vegetables fruits",4,43454,0.01603242
+"butter, fresh fruits, fresh vegetables, packaged cheese",4,43300,0.0159756
+"chips pretzels, packaged cheese, packaged vegetables fruits, yogurt",4,43110,0.0159055
+"fresh dips tapenades, fresh fruits, milk, packaged vegetables fruits",4,43109,0.01590513
+"bread, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,43084,0.01589591
+"crackers, fresh fruits, milk, yogurt",4,43068,0.01589001
+"butter, fresh fruits, fresh vegetables, yogurt",4,42984,0.01585901
+"fresh fruits, lunch meat, milk, packaged cheese",4,42928,0.01583835
+"fresh fruits, fresh vegetables, juice nectars, yogurt",4,42875,0.0158188
+"fresh fruits, fresh vegetables, spreads, yogurt",4,42860,0.01581326
+"cream, fresh fruits, fresh vegetables, packaged cheese",4,42853,0.01581068
+"butter, fresh fruits, fresh vegetables, milk",4,42832,0.01580293
+"fresh fruits, fresh vegetables, refrigerated, soy lactosefree",4,42801,0.0157915
+"chips pretzels, crackers, fresh fruits, fresh vegetables",4,42800,0.01579113
+"fresh vegetables, packaged cheese, packaged vegetables fruits, refrigerated",4,42797,0.01579002
+"fresh fruits, fresh vegetables, packaged vegetables fruits, poultry counter",4,42777,0.01578264
+"chips pretzels, eggs, fresh fruits, fresh vegetables",4,42768,0.01577932
+"eggs, fresh vegetables, packaged cheese, yogurt",4,42490,0.01567675
+"eggs, fresh fruits, fresh vegetables, water seltzer sparkling water",4,42487,0.01567564
+"cereal, fresh fruits, milk, packaged vegetables fruits",4,42350,0.0156251
+"bread, chips pretzels, fresh vegetables, packaged vegetables fruits",4,42191,0.01556643
+"baby food formula, fresh fruits, fresh vegetables, packaged vegetables fruits",4,42069,0.01552142
+"bread, crackers, fresh fruits, fresh vegetables",4,41980,0.01548859
+"fresh fruits, packaged cheese, refrigerated, yogurt",4,41546,0.01532846
+"fresh vegetables, packaged cheese, soy lactosefree, yogurt",4,41515,0.01531702
+"fresh fruits, nuts seeds dried fruit, packaged vegetables fruits, yogurt",4,41412,0.01527902
+"dry pasta, fresh fruits, packaged cheese, packaged vegetables fruits",4,41368,0.01526279
+"chips pretzels, crackers, fresh fruits, packaged vegetables fruits",4,41294,0.01523549
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, milk",4,41292,0.01523475
+"fresh herbs, fresh vegetables, milk, packaged vegetables fruits",4,41288,0.01523327
+"fresh fruits, hot dogs bacon sausage, packaged cheese, packaged vegetables fruits",4,41142,0.0151794
+"eggs, fresh fruits, fresh vegetables, frozen produce",4,40935,0.01510303
+"cream, fresh fruits, fresh vegetables, milk",4,40908,0.01509307
+"fresh fruits, hot dogs bacon sausage, packaged vegetables fruits, yogurt",4,40883,0.01508385
+"fresh fruits, fresh vegetables, frozen appetizers sides, packaged vegetables fruits",4,40873,0.01508016
+"fresh vegetables, other creams cheeses, packaged vegetables fruits, yogurt",4,40811,0.01505728
+"fresh fruits, fresh vegetables, instant foods, packaged vegetables fruits",4,40785,0.01504769
+"dry pasta, fresh fruits, fresh vegetables, milk",4,40750,0.01503478
+"bread, fresh fruits, packaged vegetables fruits, water seltzer sparkling water",4,40617,0.0149857
+"bread, fresh fruits, fresh vegetables, refrigerated",4,40577,0.01497095
+"eggs, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,40427,0.0149156
+"fresh dips tapenades, fresh fruits, fresh vegetables, soy lactosefree",4,40426,0.01491524
+"bread, chips pretzels, fresh fruits, packaged cheese",4,40404,0.01490712
+"fresh fruits, milk, other creams cheeses, packaged vegetables fruits",4,40352,0.01488793
+"chips pretzels, fresh fruits, fresh vegetables, refrigerated",4,40352,0.01488793
+"bread, chips pretzels, fresh fruits, yogurt",4,40289,0.01486469
+"energy granola bars, fresh fruits, fresh vegetables, packaged cheese",4,40273,0.01485879
+"dry pasta, fresh vegetables, packaged cheese, packaged vegetables fruits",4,40269,0.01485731
+"fresh fruits, fresh vegetables, pasta sauce, yogurt",4,40232,0.01484366
+"fresh fruits, packaged vegetables fruits, spreads, yogurt",4,40179,0.0148241
+"cereal, fresh fruits, packaged cheese, packaged vegetables fruits",4,40176,0.014823
+"canned jarred vegetables, fresh vegetables, packaged cheese, packaged vegetables fruits",4,40114,0.01480012
+"fresh fruits, juice nectars, packaged vegetables fruits, yogurt",4,40099,0.01479459
+"cereal, fresh fruits, milk, yogurt",4,40091,0.01479164
+"fresh fruits, fresh herbs, milk, packaged vegetables fruits",4,40074,0.01478536
+"cream, fresh fruits, packaged vegetables fruits, yogurt",4,40052,0.01477725
+"candy chocolate, fresh fruits, fresh vegetables, packaged vegetables fruits",4,40033,0.01477024
+"fresh fruits, fresh vegetables, packaged cheese, tortillas flat bread",4,39981,0.01475105
+"chips pretzels, fresh fruits, fresh vegetables, lunch meat",4,39961,0.01474367
+"fresh fruits, fresh vegetables, ice cream ice, milk",4,39912,0.01472559
+"fresh fruits, packaged vegetables fruits, refrigerated, soy lactosefree",4,39842,0.01469977
+"fresh vegetables, frozen produce, packaged cheese, yogurt",4,39841,0.0146994
+"fresh vegetables, lunch meat, packaged cheese, yogurt",4,39786,0.01467911
+"bread, fresh fruits, frozen produce, packaged vegetables fruits",4,39744,0.01466361
+"crackers, fresh fruits, milk, packaged cheese",4,39743,0.01466324
+"chips pretzels, fresh vegetables, milk, yogurt",4,39693,0.01464479
+"fresh dips tapenades, fresh fruits, packaged cheese, yogurt",4,39675,0.01463815
+"fresh vegetables, milk, packaged vegetables fruits, refrigerated",4,39674,0.01463778
+"eggs, fresh vegetables, milk, packaged cheese",4,39627,0.01462044
+"dry pasta, fresh fruits, packaged vegetables fruits, yogurt",4,39537,0.01458724
+"chips pretzels, fresh fruits, fresh vegetables, frozen produce",4,39374,0.0145271
+"canned jarred vegetables, fresh fruits, fresh vegetables, milk",4,39305,0.01450164
+"fresh fruits, packaged vegetables fruits, soup broth bouillon, yogurt",4,39294,0.01449758
+"crackers, fresh vegetables, milk, packaged vegetables fruits",4,39248,0.01448061
+"asian foods, fresh fruits, fresh vegetables, packaged vegetables fruits",4,39200,0.0144629
+"fresh fruits, fresh vegetables, nuts seeds dried fruit, packaged cheese",4,39188,0.01445847
+"bread, milk, packaged cheese, yogurt",4,39026,0.0143987
+"fresh fruits, milk, packaged cheese, water seltzer sparkling water",4,38954,0.01437214
+"bread, eggs, fresh fruits, yogurt",4,38947,0.01436956
+"eggs, milk, packaged vegetables fruits, yogurt",4,38880,0.01434484
+"canned meals beans, fresh fruits, packaged vegetables fruits, yogurt",4,38849,0.0143334
+"bread, crackers, fresh fruits, packaged vegetables fruits",4,38824,0.01432417
+"packaged cheese, packaged vegetables fruits, soy lactosefree, yogurt",4,38791,0.014312
+"fresh fruits, fresh vegetables, frozen breakfast, yogurt",4,38755,0.01429872
+"chips pretzels, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,38693,0.01427584
+"bread, fresh vegetables, lunch meat, packaged vegetables fruits",4,38663,0.01426477
+"chips pretzels, fresh vegetables, milk, packaged cheese",4,38653,0.01426108
+"fresh dips tapenades, fresh fruits, packaged vegetables fruits, soy lactosefree",4,38601,0.0142419
+"bread, eggs, fresh fruits, milk",4,38580,0.01423415
+"fresh fruits, ice cream ice, packaged cheese, packaged vegetables fruits",4,38577,0.01423304
+"fresh fruits, fresh vegetables, packaged cheese, spreads",4,38562,0.01422751
+"fresh fruits, fresh vegetables, milk, soup broth bouillon",4,38562,0.01422751
+"fresh fruits, fresh vegetables, hot cereal pancake mixes, packaged vegetables fruits",4,38519,0.01421164
+"fresh fruits, fresh herbs, fresh vegetables, frozen produce",4,38492,0.01420168
+"fresh vegetables, hot dogs bacon sausage, packaged cheese, packaged vegetables fruits",4,38439,0.01418213
+"fresh vegetables, packaged cheese, packaged vegetables fruits, soup broth bouillon",4,38432,0.01417955
+"canned meals beans, fresh fruits, packaged cheese, packaged vegetables fruits",4,38422,0.01417586
+"energy granola bars, fresh fruits, packaged cheese, packaged vegetables fruits",4,38395,0.01416589
+"canned meals beans, fresh vegetables, packaged cheese, packaged vegetables fruits",4,38295,0.014129
+"cereal, fresh vegetables, packaged vegetables fruits, yogurt",4,38263,0.01411719
+"chips pretzels, milk, packaged vegetables fruits, yogurt",4,38251,0.01411277
+"eggs, fresh fruits, fresh herbs, fresh vegetables",4,38237,0.0141076
+"fresh fruits, fresh vegetables, juice nectars, packaged cheese",4,38094,0.01405484
+"bread, fresh fruits, lunch meat, packaged cheese",4,38023,0.01402864
+"fresh fruits, packaged cheese, packaged vegetables fruits, soup broth bouillon",4,38022,0.01402828
+"bread, fresh dips tapenades, fresh fruits, fresh vegetables",4,38009,0.01402348
+"fresh fruits, other creams cheeses, packaged cheese, yogurt",4,38003,0.01402127
+"fresh vegetables, packaged vegetables fruits, soy lactosefree, water seltzer sparkling water",4,37974,0.01401057
+"eggs, packaged cheese, packaged vegetables fruits, yogurt",4,37959,0.01400503
+"bread, fresh fruits, fresh herbs, fresh vegetables",4,37956,0.01400392
+"canned jarred vegetables, fresh fruits, packaged cheese, packaged vegetables fruits",4,37868,0.01397146
+"crackers, fresh vegetables, packaged cheese, yogurt",4,37828,0.0139567
+"chips pretzels, fresh fruits, packaged vegetables fruits, refrigerated",4,37784,0.01394047
+"fresh vegetables, packaged vegetables fruits, soup broth bouillon, yogurt",4,37661,0.01389508
+"chips pretzels, eggs, fresh fruits, packaged vegetables fruits",4,37600,0.01387258
+"fresh fruits, packaged cheese, packaged vegetables fruits, pasta sauce",4,37501,0.01383605
+"lunch meat, packaged cheese, packaged vegetables fruits, yogurt",4,37488,0.01383126
+"bread, fresh fruits, soy lactosefree, yogurt",4,37414,0.01380395
+"chips pretzels, fresh fruits, lunch meat, packaged vegetables fruits",4,37390,0.0137951
+"fresh vegetables, packaged cheese, water seltzer sparkling water, yogurt",4,37332,0.0137737
+"cream, fresh fruits, packaged cheese, packaged vegetables fruits",4,37326,0.01377149
+"canned jarred vegetables, fresh vegetables, packaged vegetables fruits, yogurt",4,37304,0.01376337
+"fresh fruits, fresh vegetables, refrigerated, water seltzer sparkling water",4,37303,0.013763
+"eggs, fresh fruits, packaged vegetables fruits, water seltzer sparkling water",4,37261,0.0137475
+"cream, fresh fruits, milk, packaged vegetables fruits",4,37260,0.01374713
+"canned meals beans, fresh vegetables, packaged vegetables fruits, yogurt",4,37159,0.01370987
+"fresh fruits, frozen produce, milk, packaged cheese",4,37038,0.01366523
+"fresh vegetables, frozen produce, milk, yogurt",4,37033,0.01366338
+"breakfast bakery, fresh fruits, fresh vegetables, yogurt",4,37017,0.01365748
+"canned meals beans, fresh fruits, fresh vegetables, milk",4,36941,0.01362944
+"fresh fruits, fresh vegetables, frozen produce, water seltzer sparkling water",4,36915,0.01361985
+"baking ingredients, fresh fruits, fresh vegetables, yogurt",4,36891,0.01361099
+"fresh herbs, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,36869,0.01360287
+"canned jarred vegetables, fresh fruits, packaged vegetables fruits, yogurt",4,36865,0.0136014
+"fresh fruits, fresh vegetables, juice nectars, milk",4,36842,0.01359291
+"fresh fruits, frozen breakfast, packaged vegetables fruits, yogurt",4,36829,0.01358812
+"fresh fruits, fresh vegetables, fruit vegetable snacks, packaged vegetables fruits",4,36803,0.01357852
+"dry pasta, fresh vegetables, packaged vegetables fruits, yogurt",4,36674,0.01353093
+"canned jarred vegetables, fresh fruits, fresh herbs, fresh vegetables",4,36672,0.01353019
+"bread, fresh fruits, packaged vegetables fruits, refrigerated",4,36641,0.01351875
+"chips pretzels, fresh dips tapenades, fresh vegetables, packaged vegetables fruits",4,36628,0.01351396
+"eggs, fresh fruits, fresh vegetables, lunch meat",4,36595,0.01350178
+"crackers, fresh fruits, fresh vegetables, soy lactosefree",4,36594,0.01350141
+"fresh fruits, fresh vegetables, tortillas flat bread, yogurt",4,36447,0.01344718
+"bread, eggs, fresh fruits, packaged cheese",4,36406,0.01343205
+"fresh dips tapenades, fresh vegetables, milk, packaged vegetables fruits",4,36383,0.01342356
+"fresh vegetables, packaged cheese, packaged vegetables fruits, pasta sauce",4,36365,0.01341692
+"fresh vegetables, ice cream ice, packaged vegetables fruits, yogurt",4,36251,0.01337486
+"fresh fruits, nuts seeds dried fruit, packaged cheese, packaged vegetables fruits",4,36241,0.01337117
+"fresh fruits, hot dogs bacon sausage, milk, packaged vegetables fruits",4,36202,0.01335678
+"cereal, fresh fruits, packaged cheese, yogurt",4,36161,0.01334166
+"bread, chips pretzels, fresh fruits, milk",4,36140,0.01333391
+"fresh vegetables, milk, other creams cheeses, packaged vegetables fruits",4,36120,0.01332653
+"frozen produce, packaged cheese, packaged vegetables fruits, yogurt",4,36091,0.01331583
+"energy granola bars, fresh vegetables, packaged vegetables fruits, yogurt",4,36071,0.01330845
+"chips pretzels, fresh fruits, frozen produce, packaged vegetables fruits",4,36066,0.01330661
+"chips pretzels, milk, packaged cheese, packaged vegetables fruits",4,36057,0.01330329
+"baby food formula, fresh fruits, fresh vegetables, yogurt",4,36050,0.0133007
+"eggs, fresh fruits, frozen produce, packaged vegetables fruits",4,36039,0.01329664
+"crackers, packaged cheese, packaged vegetables fruits, yogurt",4,36006,0.01328447
+"fresh fruits, milk, packaged cheese, soy lactosefree",4,35981,0.01327525
+"fresh vegetables, hot dogs bacon sausage, packaged vegetables fruits, yogurt",4,35949,0.01326344
+"fresh dips tapenades, fresh fruits, milk, yogurt",4,35926,0.01325495
+"bread, fresh fruits, lunch meat, yogurt",4,35768,0.01319666
+"fresh vegetables, lunch meat, milk, packaged cheese",4,35700,0.01317157
+"butter, fresh fruits, packaged vegetables fruits, yogurt",4,35664,0.01315829
+"fresh fruits, milk, other creams cheeses, yogurt",4,35662,0.01315755
+"baking ingredients, fresh fruits, fresh vegetables, packaged cheese",4,35645,0.01315128
+"breakfast bakery, fresh fruits, packaged vegetables fruits, yogurt",4,35620,0.01314205
+"breakfast bakery, fresh fruits, fresh vegetables, packaged cheese",4,35553,0.01311733
+"butter, fresh fruits, packaged cheese, packaged vegetables fruits",4,35495,0.01309594
+"bread, fresh vegetables, frozen produce, packaged vegetables fruits",4,35469,0.01308634
+"packaged cheese, packaged vegetables fruits, water seltzer sparkling water, yogurt",4,35382,0.01305424
+"fresh fruits, fresh herbs, packaged vegetables fruits, soy lactosefree",4,35374,0.01305129
+"bread, fresh dips tapenades, fresh fruits, packaged vegetables fruits",4,35368,0.01304908
+"fresh fruits, packaged vegetables fruits, refrigerated, water seltzer sparkling water",4,35358,0.01304539
+"fresh fruits, ice cream ice, milk, packaged vegetables fruits",4,35323,0.01303248
+"energy granola bars, fresh fruits, fresh vegetables, milk",4,35237,0.01300075
+"fresh fruits, fresh vegetables, packaged vegetables fruits, tofu meat alternatives",4,35209,0.01299042
+"fresh fruits, fresh vegetables, lunch meat, soy lactosefree",4,35169,0.01297566
+"fresh fruits, packaged cheese, packaged vegetables fruits, spreads",4,35121,0.01295795
+"fresh fruits, fresh vegetables, frozen breakfast, packaged cheese",4,35072,0.01293987
+"fresh fruits, packaged vegetables fruits, pasta sauce, yogurt",4,35045,0.01292991
+"chips pretzels, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",4,35010,0.01291699
+"fresh fruits, milk, packaged cheese, refrigerated",4,35000,0.0129133
+"fresh fruits, fresh herbs, fresh vegetables, water seltzer sparkling water",4,34981,0.01290629
+"butter, fresh fruits, milk, packaged vegetables fruits",4,34919,0.01288342
+"fresh fruits, fresh vegetables, oils vinegars, yogurt",4,34877,0.01286792
+"bread, fresh fruits, fresh vegetables, other creams cheeses",4,34766,0.01282697
+"crackers, fresh fruits, packaged vegetables fruits, soy lactosefree",4,34754,0.01282254
+"fresh vegetables, lunch meat, milk, yogurt",4,34753,0.01282217
+"energy granola bars, fresh fruits, milk, packaged vegetables fruits",4,34679,0.01279487
+"chips pretzels, fresh fruits, water seltzer sparkling water, yogurt",4,34664,0.01278934
+"fresh fruits, fresh vegetables, frozen meals, yogurt",4,34635,0.01277864
+"eggs, milk, packaged cheese, packaged vegetables fruits",4,34580,0.01275834
+"fresh fruits, fresh vegetables, packaged vegetables fruits, tea",4,34476,0.01271997
+"eggs, fresh fruits, fresh vegetables, refrigerated",4,34470,0.01271776
+"fresh vegetables, milk, water seltzer sparkling water, yogurt",4,34438,0.01270595
+"fresh fruits, juice nectars, packaged cheese, packaged vegetables fruits",4,34404,0.01269341
+"fresh vegetables, nuts seeds dried fruit, packaged vegetables fruits, yogurt",4,34371,0.01268123
+"fresh fruits, milk, other creams cheeses, packaged cheese",4,34363,0.01267828
+"energy granola bars, fresh fruits, packaged cheese, yogurt",4,34306,0.01265725
+"fresh vegetables, ice cream ice, packaged cheese, packaged vegetables fruits",4,34297,0.01265393
+"fresh fruits, fresh vegetables, milk, spreads",4,34239,0.01263253
+"chips pretzels, fresh fruits, soy lactosefree, yogurt",4,34218,0.01262478
+"chips pretzels, crackers, fresh fruits, packaged cheese",4,34217,0.01262442
+"chips pretzels, crackers, fresh fruits, yogurt",4,34175,0.01260892
+"fresh fruits, juice nectars, milk, packaged vegetables fruits",4,34105,0.01258309
+"fresh fruits, fresh vegetables, oils vinegars, packaged cheese",4,34091,0.01257793
+"bread, cereal, fresh fruits, fresh vegetables",4,34002,0.01254509
+"fresh vegetables, milk, soy lactosefree, yogurt",4,33994,0.01254214
+"cream, fresh vegetables, packaged cheese, packaged vegetables fruits",4,33985,0.01253882
+"fresh fruits, fresh vegetables, soup broth bouillon, soy lactosefree",4,33980,0.01253697
+"dry pasta, fresh fruits, milk, packaged vegetables fruits",4,33966,0.01253181
+"cereal, fresh vegetables, milk, packaged vegetables fruits",4,33870,0.01249639
+"bread, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",4,33834,0.01248311
+"cereal, fresh vegetables, packaged cheese, packaged vegetables fruits",4,33781,0.01246355
+"fresh fruits, fresh vegetables, packaged poultry, packaged vegetables fruits",4,33775,0.01246134
+"fresh fruits, fresh vegetables, milk, nuts seeds dried fruit",4,33760,0.0124558
+"butter, fresh vegetables, packaged cheese, packaged vegetables fruits",4,33756,0.01245433
+"fresh fruits, frozen produce, packaged vegetables fruits, water seltzer sparkling water",4,33739,0.01244806
+"canned jarred vegetables, canned meals beans, fresh fruits, fresh vegetables",4,33725,0.01244289
+"frozen produce, milk, packaged vegetables fruits, yogurt",4,33698,0.01243293
+"milk, packaged vegetables fruits, water seltzer sparkling water, yogurt",4,33655,0.01241706
+"canned meals beans, fresh fruits, fresh vegetables, soy lactosefree",4,33567,0.0123846
+"eggs, fresh vegetables, frozen produce, packaged vegetables fruits",4,33495,0.01235803
+"bread, fresh fruits, fresh vegetables, hot dogs bacon sausage",4,33482,0.01235324
+"bread, chips pretzels, fresh vegetables, packaged cheese",4,33482,0.01235324
+"fresh fruits, fresh vegetables, milk, pasta sauce",4,33461,0.01234549
+"fresh fruits, packaged cheese, packaged vegetables fruits, tortillas flat bread",4,33458,0.01234438
+"baking ingredients, fresh fruits, fresh vegetables, milk",4,33437,0.01233663
+"fresh vegetables, other creams cheeses, packaged cheese, yogurt",4,33401,0.01232335
+"chips pretzels, eggs, fresh vegetables, packaged vegetables fruits",4,33375,0.01231376
+"chips pretzels, fresh fruits, fresh herbs, fresh vegetables",4,33356,0.01230675
+"bread, fresh fruits, lunch meat, milk",4,33329,0.01229679
+"chips pretzels, crackers, fresh vegetables, packaged vegetables fruits",4,33292,0.01228313
+"fresh dips tapenades, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,33251,0.01226801
+"fresh vegetables, packaged vegetables fruits, refrigerated, soy lactosefree",4,33242,0.01226469
+"eggs, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",4,33197,0.01224808
+"lunch meat, milk, packaged cheese, packaged vegetables fruits",4,33157,0.01223333
+"baby food formula, fresh fruits, packaged vegetables fruits, yogurt",4,33129,0.012223
+"eggs, fresh fruits, lunch meat, packaged vegetables fruits",4,33109,0.01221562
+"energy granola bars, fresh fruits, milk, yogurt",4,33044,0.01219163
+"cream, fresh fruits, milk, yogurt",4,33040,0.01219016
+"cream, fresh vegetables, packaged vegetables fruits, yogurt",4,32998,0.01217466
+"fresh dips tapenades, fresh vegetables, packaged cheese, yogurt",4,32981,0.01216839
+"bread, fresh fruits, packaged cheese, soy lactosefree",4,32981,0.01216839
+"chips pretzels, fresh fruits, fresh vegetables, ice cream ice",4,32972,0.01216507
+"cookies cakes, fresh fruits, fresh vegetables, packaged vegetables fruits",4,32954,0.01215843
+"fresh fruits, frozen meals, packaged vegetables fruits, yogurt",4,32870,0.01212744
+"fresh fruits, lunch meat, packaged vegetables fruits, soy lactosefree",4,32867,0.01212633
+"lunch meat, milk, packaged vegetables fruits, yogurt",4,32821,0.01210936
+"breakfast bakery, fresh fruits, packaged cheese, packaged vegetables fruits",4,32792,0.01209866
+"fresh fruits, fresh vegetables, frozen meals, packaged cheese",4,32787,0.01209681
+"fresh vegetables, frozen produce, milk, packaged cheese",4,32772,0.01209128
+"fresh vegetables, packaged cheese, refrigerated, yogurt",4,32750,0.01208316
+"milk, packaged vegetables fruits, soy lactosefree, yogurt",4,32729,0.01207542
+"fresh vegetables, packaged vegetables fruits, spreads, yogurt",4,32696,0.01206324
+"cereal, fresh fruits, milk, packaged cheese",4,32659,0.01204959
+"fresh vegetables, juice nectars, packaged vegetables fruits, yogurt",4,32644,0.01204405
+"fresh fruits, fresh herbs, fresh vegetables, soup broth bouillon",4,32584,0.01202192
+"canned jarred vegetables, fresh fruits, fresh vegetables, soy lactosefree",4,32561,0.01201343
+"bread, crackers, fresh fruits, yogurt",4,32524,0.01199978
+"fresh vegetables, milk, refrigerated, yogurt",4,32520,0.0119983
+"crackers, fresh fruits, fresh vegetables, water seltzer sparkling water",4,32500,0.01199093
+"chips pretzels, fresh dips tapenades, fresh fruits, yogurt",4,32405,0.01195587
+"fresh fruits, frozen breakfast, packaged cheese, packaged vegetables fruits",4,32383,0.01194776
+"crackers, fresh vegetables, milk, yogurt",4,32383,0.01194776
+"bread, crackers, fresh vegetables, packaged vegetables fruits",4,32361,0.01193964
+"bread, crackers, fresh fruits, packaged cheese",4,32360,0.01193927
+"bread, eggs, fresh vegetables, yogurt",4,32357,0.01193817
+"bread, fresh fruits, water seltzer sparkling water, yogurt",4,32355,0.01193743
+"bread, dry pasta, fresh fruits, fresh vegetables",4,32308,0.01192009
+"fresh fruits, frozen produce, soy lactosefree, yogurt",4,32301,0.0119175
+"butter, fresh vegetables, packaged vegetables fruits, yogurt",4,32295,0.01191529
+"bread, eggs, fresh vegetables, milk",4,32263,0.01190348
+"fresh fruits, soy lactosefree, water seltzer sparkling water, yogurt",4,32254,0.01190016
+"fresh fruits, fresh vegetables, frozen produce, refrigerated",4,32253,0.01189979
+"breakfast bakery, fresh fruits, fresh vegetables, milk",4,32218,0.01188688
+"eggs, fresh dips tapenades, fresh fruits, fresh vegetables",4,32206,0.01188245
+"fresh vegetables, packaged vegetables fruits, pasta sauce, yogurt",4,32201,0.01188061
+"fresh fruits, fresh vegetables, lunch meat, water seltzer sparkling water",4,32147,0.01186069
+"fresh fruits, fresh vegetables, frozen breakfast, milk",4,32132,0.01185515
+"fresh fruits, fresh vegetables, packaged vegetables fruits, paper goods",4,32107,0.01184593
+"crackers, eggs, fresh fruits, fresh vegetables",4,32080,0.01183597
+"cereal, fresh fruits, fresh vegetables, soy lactosefree",4,32074,0.01183375
+"bread, eggs, fresh vegetables, packaged cheese",4,32040,0.01182121
+"fresh vegetables, hot dogs bacon sausage, milk, packaged vegetables fruits",4,31977,0.01179796
+"bread, fresh vegetables, lunch meat, packaged cheese",4,31973,0.01179649
+"fresh fruits, milk, packaged vegetables fruits, spreads",4,31933,0.01178173
+"chips pretzels, milk, packaged cheese, yogurt",4,31923,0.01177804
+"bread, fresh fruits, fresh vegetables, spreads",4,31857,0.01175369
+"chips pretzels, fresh vegetables, frozen produce, packaged vegetables fruits",4,31836,0.01174594
+"fresh dips tapenades, packaged cheese, packaged vegetables fruits, yogurt",4,31815,0.01173819
+"fresh herbs, fresh vegetables, packaged cheese, yogurt",4,31785,0.01172712
+"fresh fruits, fresh vegetables, nuts seeds dried fruit, soy lactosefree",4,31778,0.01172454
+"dry pasta, fresh fruits, packaged cheese, yogurt",4,31770,0.01172159
+"chips pretzels, energy granola bars, fresh fruits, packaged vegetables fruits",4,31765,0.01171975
+"fresh vegetables, nuts seeds dried fruit, packaged cheese, packaged vegetables fruits",4,31765,0.01171975
+"dry pasta, fresh vegetables, milk, packaged vegetables fruits",4,31753,0.01171532
+"fresh fruits, fresh vegetables, packaged produce, packaged vegetables fruits",4,31748,0.01171347
+"butter, fresh vegetables, milk, packaged vegetables fruits",4,31716,0.01170167
+"chips pretzels, fresh fruits, packaged cheese, water seltzer sparkling water",4,31695,0.01169392
+"fresh fruits, ice cream ice, packaged cheese, yogurt",4,31689,0.01169171
+"chips pretzels, fresh fruits, lunch meat, packaged cheese",4,31675,0.01168654
+"bread, fresh fruits, fresh vegetables, soup broth bouillon",4,31652,0.01167805
+"fresh fruits, milk, nuts seeds dried fruit, packaged vegetables fruits",4,31640,0.01167363
+"crackers, fresh vegetables, milk, packaged cheese",4,31636,0.01167215
+"chips pretzels, energy granola bars, fresh fruits, fresh vegetables",4,31627,0.01166883
+"chips pretzels, fresh vegetables, lunch meat, packaged vegetables fruits",4,31621,0.01166662
+"fresh fruits, hot dogs bacon sausage, packaged cheese, yogurt",4,31592,0.01165592
+"fresh fruits, fresh vegetables, instant foods, packaged cheese",4,31579,0.01165112
+"fresh fruits, fresh vegetables, instant foods, yogurt",4,31486,0.01161681
+"fresh vegetables, packaged cheese, packaged vegetables fruits, tortillas flat bread",4,31448,0.01160279
+"crackers, fresh fruits, packaged vegetables fruits, water seltzer sparkling water",4,31441,0.01160021
+"energy granola bars, fresh vegetables, packaged cheese, packaged vegetables fruits",4,31345,0.01156479
+"fresh fruits, packaged vegetables fruits, tortillas flat bread, yogurt",4,31327,0.01155815
+"fresh herbs, fresh vegetables, frozen produce, packaged vegetables fruits",4,31324,0.01155704
+"fresh dips tapenades, fresh fruits, fresh vegetables, water seltzer sparkling water",4,31320,0.01155556
+"fresh dips tapenades, fresh fruits, milk, packaged cheese",4,31305,0.01155003
+"fresh fruits, milk, packaged vegetables fruits, soup broth bouillon",4,31301,0.01154855
+"bread, cereal, fresh fruits, packaged vegetables fruits",4,31276,0.01153933
+"crackers, milk, packaged vegetables fruits, yogurt",4,31250,0.01152974
+"fresh fruits, ice cream ice, milk, yogurt",4,31228,0.01152162
+"bread, chips pretzels, fresh vegetables, yogurt",4,31217,0.01151756
+"fresh fruits, fresh vegetables, packaged vegetables fruits, soft drinks",4,31140,0.01148915
+"cereal, chips pretzels, fresh fruits, fresh vegetables",4,31135,0.01148731
+"bread, fresh fruits, fresh vegetables, ice cream ice",4,31131,0.01148583
+"milk, packaged vegetables fruits, refrigerated, yogurt",4,31120,0.01148177
+"chips pretzels, fresh fruits, fresh vegetables, hot dogs bacon sausage",4,31005,0.01143934
+"coffee, fresh fruits, fresh vegetables, packaged vegetables fruits",4,30975,0.01142827
+"fresh dips tapenades, fresh fruits, fresh vegetables, frozen produce",4,30971,0.0114268
+"eggs, fresh fruits, fresh vegetables, hot dogs bacon sausage",4,30960,0.01142274
+"fresh fruits, fresh herbs, packaged cheese, yogurt",4,30947,0.01141794
+"packaged cheese, packaged vegetables fruits, refrigerated, yogurt",4,30943,0.01141647
+"baby food formula, fresh fruits, fresh vegetables, milk",4,30920,0.01140798
+"chips pretzels, fresh dips tapenades, fresh fruits, packaged cheese",4,30913,0.0114054
+"fresh fruits, fresh vegetables, soy lactosefree, spreads",4,30894,0.01139839
+"canned meals beans, fresh fruits, fresh vegetables, frozen produce",4,30875,0.01139138
+"cream, fresh vegetables, milk, packaged vegetables fruits",4,30844,0.01137994
+"condiments, fresh fruits, fresh vegetables, packaged cheese",4,30842,0.0113792
+"bread, fresh fruits, refrigerated, yogurt",4,30809,0.01136703
+"chips pretzels, fresh fruits, refrigerated, yogurt",4,30777,0.01135522
+"canned jarred vegetables, fresh vegetables, milk, packaged vegetables fruits",4,30775,0.01135448
+"fresh dips tapenades, fresh fruits, packaged vegetables fruits, water seltzer sparkling water",4,30735,0.01133973
+"fresh vegetables, milk, other creams cheeses, packaged cheese",4,30673,0.01131685
+"chips pretzels, fresh vegetables, packaged vegetables fruits, refrigerated",4,30642,0.01130541
+"fresh vegetables, milk, packaged cheese, water seltzer sparkling water",4,30640,0.01130468
+"bread, butter, fresh fruits, fresh vegetables",4,30630,0.01130099
+"bread, chips pretzels, packaged cheese, packaged vegetables fruits",4,30626,0.01129951
+"bread, fresh dips tapenades, fresh vegetables, packaged vegetables fruits",4,30622,0.01129803
+"fresh fruits, fresh vegetables, frozen produce, soup broth bouillon",4,30610,0.01129361
+"fresh fruits, fresh vegetables, milk, tortillas flat bread",4,30583,0.01128365
+"crackers, fresh fruits, fresh vegetables, frozen produce",4,30579,0.01128217
+"energy granola bars, fresh fruits, fresh vegetables, soy lactosefree",4,30557,0.01127405
+"eggs, fresh fruits, soy lactosefree, yogurt",4,30544,0.01126926
+"bread, fresh vegetables, packaged vegetables fruits, refrigerated",4,30541,0.01126815
+"breakfast bakery, fresh fruits, milk, packaged vegetables fruits",4,30502,0.01125376
+"baking ingredients, fresh fruits, packaged vegetables fruits, yogurt",4,30501,0.01125339
+"cream, fresh fruits, packaged cheese, yogurt",4,30463,0.01123937
+"eggs, fresh herbs, fresh vegetables, packaged vegetables fruits",4,30462,0.011239
+"crackers, fresh dips tapenades, fresh fruits, fresh vegetables",4,30447,0.01123347
+"chips pretzels, fresh fruits, fresh vegetables, other creams cheeses",4,30389,0.01121207
+"eggs, fresh fruits, packaged vegetables fruits, refrigerated",4,30366,0.01120358
+"fresh vegetables, milk, packaged vegetables fruits, soup broth bouillon",4,30330,0.0111903
+"bread, canned meals beans, fresh fruits, fresh vegetables",4,30322,0.01118735
+"canned meals beans, fresh fruits, fresh herbs, fresh vegetables",4,30314,0.0111844
+"canned meals beans, fresh fruits, milk, packaged vegetables fruits",4,30260,0.01116447
+"chips pretzels, fresh fruits, packaged cheese, soy lactosefree",4,30259,0.0111641
+"cereal, fresh fruits, packaged vegetables fruits, soy lactosefree",4,30245,0.01115894
+"fresh fruits, frozen breakfast, milk, packaged vegetables fruits",4,30243,0.0111582
+"fresh fruits, fresh vegetables, frozen pizza, packaged vegetables fruits",4,30228,0.01115267
+"fresh fruits, juice nectars, milk, yogurt",4,30203,0.01114344
+"canned jarred vegetables, fresh fruits, milk, packaged vegetables fruits",4,30159,0.01112721
+"canned jarred vegetables, fresh fruits, fresh vegetables, frozen produce",4,30146,0.01112241
+"fresh vegetables, packaged cheese, packaged vegetables fruits, spreads",4,30121,0.01111319
+"crackers, fresh fruits, fresh vegetables, lunch meat",4,30102,0.01110618
+"fresh fruits, frozen meals, packaged cheese, packaged vegetables fruits",4,30061,0.01109105
+"bread, fresh fruits, packaged cheese, water seltzer sparkling water",4,30025,0.01107777
+"fresh fruits, lunch meat, packaged vegetables fruits, water seltzer sparkling water",4,30024,0.0110774
+"crackers, fresh dips tapenades, fresh fruits, packaged vegetables fruits",4,29964,0.01105526
+"fresh vegetables, juice nectars, packaged cheese, packaged vegetables fruits",4,29960,0.01105379
+"fresh fruits, fresh herbs, frozen produce, packaged vegetables fruits",4,29942,0.01104715
+"bread, fresh fruits, frozen produce, yogurt",4,29939,0.01104604
+"fresh fruits, fresh vegetables, packaged vegetables fruits, pickled goods olives",4,29934,0.0110442
+"fresh vegetables, ice cream ice, milk, packaged vegetables fruits",4,29874,0.01102206
+"crackers, milk, packaged cheese, packaged vegetables fruits",4,29872,0.01102132
+"baby food formula, fresh fruits, fresh vegetables, packaged cheese",4,29858,0.01101616
+"canned jarred vegetables, fresh fruits, fresh vegetables, soup broth bouillon",4,29855,0.01101505
+"fresh fruits, fresh vegetables, frozen appetizers sides, yogurt",4,29811,0.01099881
+"fresh vegetables, frozen breakfast, packaged vegetables fruits, yogurt",4,29774,0.01098516
+"energy granola bars, fresh fruits, packaged vegetables fruits, soy lactosefree",4,29764,0.01098147
+"bread, fresh vegetables, soy lactosefree, yogurt",4,29720,0.01096524
+"fresh vegetables, frozen produce, packaged vegetables fruits, water seltzer sparkling water",4,29691,0.01095454
+"fresh vegetables, milk, other creams cheeses, yogurt",4,29674,0.01094827
+"bread, fresh fruits, other creams cheeses, packaged vegetables fruits",4,29658,0.01094236
+"chips pretzels, fresh fruits, ice cream ice, packaged vegetables fruits",4,29645,0.01093757
+"eggs, fresh vegetables, lunch meat, packaged vegetables fruits",4,29614,0.01092613
+"cereal, chips pretzels, fresh fruits, packaged vegetables fruits",4,29580,0.01091359
+"fresh fruits, fresh vegetables, frozen appetizers sides, packaged cheese",4,29530,0.01089514
+"fresh fruits, frozen produce, packaged vegetables fruits, refrigerated",4,29495,0.01088223
+"fresh fruits, nuts seeds dried fruit, packaged vegetables fruits, soy lactosefree",4,29489,0.01088001
+"bread, fresh herbs, fresh vegetables, packaged vegetables fruits",4,29487,0.01087927
+"bread, chips pretzels, packaged vegetables fruits, yogurt",4,29471,0.01087337
+"eggs, fresh dips tapenades, fresh fruits, packaged vegetables fruits",4,29453,0.01086673
+"eggs, fresh fruits, fresh vegetables, other creams cheeses",4,29447,0.01086452
+"fresh fruits, fresh vegetables, frozen produce, lunch meat",4,29437,0.01086083
+"fresh fruits, hot dogs bacon sausage, milk, yogurt",4,29407,0.01084976
+"condiments, fresh fruits, fresh vegetables, yogurt",4,29406,0.01084939
+"frozen produce, milk, packaged cheese, packaged vegetables fruits",4,29390,0.01084349
+"cereal, fresh vegetables, milk, yogurt",4,29368,0.01083537
+"other creams cheeses, packaged cheese, packaged vegetables fruits, yogurt",4,29364,0.01083389
+"fresh fruits, refrigerated, soy lactosefree, yogurt",4,29351,0.0108291
+"eggs, milk, packaged cheese, yogurt",4,29337,0.01082393
+"bread, lunch meat, packaged cheese, packaged vegetables fruits",4,29324,0.01081914
+"dry pasta, fresh vegetables, packaged cheese, yogurt",4,29309,0.0108136
+"fresh herbs, fresh vegetables, milk, yogurt",4,29290,0.01080659
+"bread, canned jarred vegetables, fresh fruits, fresh vegetables",4,29272,0.01079995
+"butter, fresh fruits, milk, yogurt",4,29221,0.01078113
+"fresh fruits, packaged cheese, spreads, yogurt",4,29203,0.01077449
+"fresh fruits, fresh vegetables, ice cream ice, soy lactosefree",4,29157,0.01075752
+"chips pretzels, fresh fruits, lunch meat, yogurt",4,29109,0.01073981
+"bread, fresh fruits, packaged vegetables fruits, spreads",4,29082,0.01072985
+"crackers, fresh vegetables, packaged vegetables fruits, soy lactosefree",4,29078,0.01072837
+"crackers, eggs, fresh fruits, packaged vegetables fruits",4,29070,0.01072542
+"fresh fruits, fresh vegetables, milk, oils vinegars",4,29067,0.01072431
+"canned jarred vegetables, fresh herbs, fresh vegetables, packaged vegetables fruits",4,29036,0.01071288
+"fresh fruits, fresh herbs, milk, yogurt",4,29035,0.01071251
+"fresh vegetables, milk, packaged cheese, soy lactosefree",4,29025,0.01070882
+"bread, energy granola bars, fresh fruits, fresh vegetables",4,28992,0.01069664
+"fresh fruits, milk, packaged vegetables fruits, pasta sauce",4,28987,0.0106948
+"fresh dips tapenades, fresh fruits, frozen produce, packaged vegetables fruits",4,28980,0.01069222
+"baking ingredients, fresh fruits, packaged cheese, packaged vegetables fruits",4,28978,0.01069148
+"dry pasta, fresh fruits, fresh vegetables, pasta sauce",4,28909,0.01066602
+"canned meals beans, fresh vegetables, milk, packaged vegetables fruits",4,28894,0.01066049
+"bread, eggs, packaged vegetables fruits, yogurt",4,28850,0.01064425
+"fresh fruits, nuts seeds dried fruit, packaged cheese, yogurt",4,28846,0.01064278
+"fresh fruits, oils vinegars, packaged vegetables fruits, yogurt",4,28839,0.01064019
+"eggs, fresh fruits, fresh herbs, packaged vegetables fruits",4,28826,0.0106354
+"bread, fresh fruits, hot dogs bacon sausage, packaged vegetables fruits",4,28816,0.01063171
+"bread, crackers, fresh fruits, milk",4,28816,0.01063171
+"fresh fruits, instant foods, packaged vegetables fruits, yogurt",4,28749,0.01060699
+"fresh fruits, hot dogs bacon sausage, milk, packaged cheese",4,28741,0.01060404
+"milk, packaged cheese, packaged vegetables fruits, water seltzer sparkling water",4,28698,0.01058817
+"canned meals beans, fresh fruits, packaged cheese, yogurt",4,28688,0.01058448
+"bread, fresh vegetables, lunch meat, yogurt",4,28676,0.01058005
+"bread, fresh fruits, milk, water seltzer sparkling water",4,28643,0.01056788
+"fresh fruits, packaged vegetables fruits, soy lactosefree, spreads",4,28635,0.01056493
+"crackers, fresh fruits, frozen produce, packaged vegetables fruits",4,28570,0.01054095
+"chips pretzels, eggs, fresh fruits, yogurt",4,28570,0.01054095
+"lunch meat, milk, packaged cheese, yogurt",4,28554,0.01053504
+"fresh fruits, frozen breakfast, packaged cheese, yogurt",4,28540,0.01052988
+"crackers, fresh fruits, lunch meat, packaged vegetables fruits",4,28527,0.01052508
+"baby food formula, fresh fruits, milk, packaged vegetables fruits",4,28519,0.01052213
+"bread, cream, fresh fruits, fresh vegetables",4,28482,0.01050848
+"fresh fruits, milk, spreads, yogurt",4,28464,0.01050184
+"fresh fruits, fresh vegetables, packaged vegetables fruits, popcorn jerky",4,28462,0.0105011
+"fresh dips tapenades, fresh vegetables, milk, yogurt",4,28446,0.0104952
+"fresh vegetables, packaged vegetables fruits, tortillas flat bread, yogurt",4,28406,0.01048044
+"bread, fresh fruits, fresh herbs, packaged vegetables fruits",4,28389,0.01047417
+"fresh fruits, juice nectars, packaged cheese, yogurt",4,28358,0.01046273
+"chips pretzels, fresh fruits, fresh vegetables, soup broth bouillon",4,28350,0.01045978
+"cream, fresh fruits, milk, packaged cheese",4,28314,0.01044649
+"fresh vegetables, lunch meat, packaged vegetables fruits, soy lactosefree",4,28301,0.0104417
+"fresh vegetables, packaged vegetables fruits, refrigerated, water seltzer sparkling water",4,28281,0.01043432
+"dry pasta, fresh fruits, fresh vegetables, soy lactosefree",4,28257,0.01042546
+"cereal, fresh vegetables, packaged cheese, yogurt",4,28256,0.01042509
+"canned meals beans, chips pretzels, fresh fruits, fresh vegetables",4,28249,0.01042251
+"fresh fruits, fresh vegetables, grains rice dried goods, yogurt",4,28236,0.01041772
+"fresh fruits, packaged cheese, pasta sauce, yogurt",4,28214,0.0104096
+"bread, chips pretzels, fresh vegetables, milk",4,28204,0.01040591
+"fresh fruits, refrigerated, water seltzer sparkling water, yogurt",4,28199,0.01040406
+"cereal, milk, packaged vegetables fruits, yogurt",4,28194,0.01040222
+"fresh fruits, fresh herbs, fresh vegetables, refrigerated",4,28192,0.01040148
+"dry pasta, fresh fruits, milk, packaged cheese",4,28189,0.01040038
+"chips pretzels, crackers, fresh fruits, milk",4,28149,0.01038562
+"dry pasta, fresh fruits, milk, yogurt",4,28149,0.01038562
+"breakfast bakery, fresh vegetables, packaged vegetables fruits, yogurt",4,28143,0.0103834
+"breakfast bakery, fresh fruits, packaged cheese, yogurt",4,28131,0.01037898
+"chips pretzels, dry pasta, fresh fruits, fresh vegetables",4,28119,0.01037455
+"fresh fruits, packaged cheese, soup broth bouillon, yogurt",4,28105,0.01036938
+"bread, cereal, fresh fruits, yogurt",4,28102,0.01036828
+"baking ingredients, fresh vegetables, packaged cheese, packaged vegetables fruits",4,28071,0.01035684
+"bread, eggs, milk, packaged vegetables fruits",4,28063,0.01035389
+"breakfast bakery, fresh fruits, milk, yogurt",4,28019,0.01033765
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, lunch meat",4,28009,0.01033396
+"chips pretzels, energy granola bars, fresh fruits, yogurt",4,28008,0.01033359
+"baking ingredients, fresh vegetables, packaged vegetables fruits, yogurt",4,27993,0.01032806
+"bread, eggs, packaged cheese, packaged vegetables fruits",4,27976,0.01032179
+"fresh fruits, instant foods, packaged cheese, packaged vegetables fruits",4,27967,0.01031847
+"fresh fruits, frozen breakfast, milk, yogurt",4,27962,0.01031662
+"fresh fruits, fresh vegetables, hot cereal pancake mixes, yogurt",4,27934,0.01030629
+"fresh fruits, fresh vegetables, hot dogs bacon sausage, soy lactosefree",4,27914,0.01029891
+"fresh vegetables, juice nectars, milk, packaged vegetables fruits",4,27904,0.01029522
+"fresh vegetables, milk, packaged cheese, refrigerated",4,27889,0.01028969
+"fresh fruits, fresh vegetables, fruit vegetable snacks, yogurt",4,27867,0.01028157
+"eggs, fresh fruits, fresh vegetables, soup broth bouillon",4,27858,0.01027825
+"chips pretzels, eggs, fresh fruits, packaged cheese",4,27847,0.01027419
+"chips pretzels, fresh fruits, milk, water seltzer sparkling water",4,27831,0.01026829
+"butter, fresh fruits, packaged cheese, yogurt",4,27820,0.01026423
+"bread, fresh fruits, fresh vegetables, juice nectars",4,27808,0.0102598
+"breakfast bakery, fresh vegetables, packaged cheese, packaged vegetables fruits",4,27794,0.01025464
+"fresh dips tapenades, milk, packaged vegetables fruits, yogurt",4,27786,0.01025169
+"fresh fruits, oils vinegars, packaged cheese, packaged vegetables fruits",4,27781,0.01024984
+"baking ingredients, fresh fruits, fresh vegetables, soy lactosefree",4,27773,0.01024689
+"bread, fresh vegetables, packaged cheese, soy lactosefree",4,27773,0.01024689
+"baby food formula, fresh fruits, milk, yogurt",4,27751,0.01023877
+"butter, fresh fruits, milk, packaged cheese",4,27728,0.01023029
+"bread, packaged vegetables fruits, soy lactosefree, yogurt",4,27723,0.01022844
+"fresh fruits, fresh vegetables, lunch meat, refrigerated",4,27687,0.01021516
+"fresh fruits, fresh vegetables, juice nectars, soy lactosefree",4,27675,0.01021073
+"fresh fruits, fresh vegetables, poultry counter, yogurt",4,27667,0.01020778
+"fresh fruits, packaged vegetables fruits, soup broth bouillon, soy lactosefree",4,27667,0.01020778
+"fresh vegetables, hot dogs bacon sausage, packaged cheese, yogurt",4,27631,0.0101945
+"fresh fruits, fruit vegetable snacks, packaged vegetables fruits, yogurt",4,27626,0.01019266
+"fresh dips tapenades, fresh fruits, fresh vegetables, lunch meat",4,27600,0.01018306
+"baby food formula, fresh fruits, packaged cheese, packaged vegetables fruits",4,27597,0.01018196
+"fresh vegetables, oils vinegars, packaged cheese, packaged vegetables fruits",4,27596,0.01018159
+"fresh fruits, frozen appetizers sides, packaged vegetables fruits, yogurt",4,27567,0.01017089
+"fresh herbs, fresh vegetables, milk, packaged cheese",4,27556,0.01016683
+"fresh vegetables, packaged vegetables fruits, soup broth bouillon, soy lactosefree",4,27548,0.01016388
+"canned jarred vegetables, eggs, fresh fruits, fresh vegetables",4,27522,0.01015428
+"bread, fresh fruits, milk, soy lactosefree",4,27508,0.01014912
+"candy chocolate, fresh fruits, fresh vegetables, yogurt",4,27507,0.01014875
+"fresh vegetables, frozen produce, soy lactosefree, yogurt",4,27504,0.01014764
+"bread, fresh fruits, frozen produce, packaged cheese",4,27497,0.01014506
+"canned jarred vegetables, fresh vegetables, packaged cheese, yogurt",4,27479,0.01013842
+"fresh vegetables, frozen breakfast, packaged cheese, packaged vegetables fruits",4,27478,0.01013805
+"bread, energy granola bars, fresh fruits, packaged vegetables fruits",4,27471,0.01013547
+"chips pretzels, fresh fruits, fresh vegetables, juice nectars",4,27348,0.01009009
+"chips pretzels, fresh fruits, packaged cheese, refrigerated",4,27334,0.01008492
+"crackers, milk, packaged cheese, yogurt",4,27308,0.01007533
+"canned meals beans, fresh fruits, packaged vegetables fruits, soy lactosefree",4,27303,0.01007348
+"bread, breakfast bakery, fresh fruits, fresh vegetables",4,27298,0.01007164
+"crackers, fresh fruits, fresh vegetables, refrigerated",4,27293,0.01006979
+"bread, fresh fruits, ice cream ice, packaged vegetables fruits",4,27282,0.01006574
+"fresh fruits, fresh vegetables, instant foods, milk",4,27281,0.01006537
+"fresh fruits, milk, nuts seeds dried fruit, yogurt",4,27271,0.01006168
+"canned meals beans, fresh vegetables, packaged cheese, yogurt",4,27233,0.01004766
+"fresh vegetables, oils vinegars, packaged vegetables fruits, yogurt",4,27230,0.01004655
+"fresh fruits, fresh vegetables, packaged cheese, spices seasonings",4,27223,0.01004397
+"bread, fresh fruits, milk, refrigerated",4,27188,0.01003105
+"fresh herbs, fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",4,27183,0.01002921
+"chips pretzels, fresh fruits, hot dogs bacon sausage, packaged vegetables fruits",4,27173,0.01002552
+"eggs, fresh fruits, water seltzer sparkling water, yogurt",4,27119,0.0100056
+"fresh fruits, fresh vegetables, packaged vegetables fruits",3,539392,0.19900951
+"fresh fruits, fresh vegetables, yogurt",3,340068,0.12546861
+"fresh fruits, packaged vegetables fruits, yogurt",3,304315,0.11227749
+"fresh fruits, fresh vegetables, packaged cheese",3,301754,0.11133261
+"fresh fruits, fresh vegetables, milk",3,288280,0.10636135
+"fresh fruits, packaged cheese, packaged vegetables fruits",3,259503,0.09574403
+"fresh fruits, milk, packaged vegetables fruits",3,253550,0.09354766
+"fresh vegetables, packaged vegetables fruits, yogurt",3,252757,0.09325509
+"fresh vegetables, packaged cheese, packaged vegetables fruits",3,234017,0.08634093
+"fresh fruits, fresh vegetables, soy lactosefree",3,219293,0.08090849
+"fresh fruits, milk, yogurt",3,215853,0.0796393
+"fresh vegetables, milk, packaged vegetables fruits",3,210780,0.07776761
+"bread, fresh fruits, fresh vegetables",3,208547,0.07694374
+"fresh fruits, packaged cheese, yogurt",3,199906,0.07375563
+"fresh fruits, packaged vegetables fruits, soy lactosefree",3,193712,0.07147034
+"eggs, fresh fruits, fresh vegetables",3,191386,0.07061216
+"chips pretzels, fresh fruits, fresh vegetables",3,181027,0.06679019
+"fresh fruits, fresh vegetables, water seltzer sparkling water",3,180636,0.06664593
+"fresh fruits, fresh vegetables, frozen produce",3,179723,0.06630908
+"bread, fresh fruits, packaged vegetables fruits",3,179597,0.06626259
+"fresh fruits, fresh herbs, fresh vegetables",3,177632,0.0655376
+"fresh fruits, milk, packaged cheese",3,173626,0.06405958
+"fresh vegetables, packaged vegetables fruits, soy lactosefree",3,167883,0.06194069
+"chips pretzels, fresh fruits, packaged vegetables fruits",3,163799,0.06043389
+"fresh vegetables, packaged cheese, yogurt",3,163608,0.06036342
+"fresh vegetables, milk, yogurt",3,163218,0.06021953
+"fresh fruits, packaged vegetables fruits, water seltzer sparkling water",3,162547,0.05997197
+"eggs, fresh fruits, packaged vegetables fruits",3,160469,0.05920529
+"fresh fruits, frozen produce, packaged vegetables fruits",3,157521,0.05811762
+"bread, fresh vegetables, packaged vegetables fruits",3,154274,0.05691963
+"fresh fruits, fresh vegetables, refrigerated",3,149282,0.05507782
+"milk, packaged vegetables fruits, yogurt",3,147906,0.05457015
+"eggs, fresh vegetables, packaged vegetables fruits",3,146904,0.05420046
+"packaged cheese, packaged vegetables fruits, yogurt",3,146820,0.05416947
+"fresh vegetables, milk, packaged cheese",3,143233,0.05284604
+"fresh vegetables, frozen produce, packaged vegetables fruits",3,142354,0.05252173
+"bread, fresh fruits, yogurt",3,139620,0.05151301
+"fresh fruits, fresh vegetables, lunch meat",3,137787,0.05083673
+"chips pretzels, fresh vegetables, packaged vegetables fruits",3,136293,0.05028551
+"fresh vegetables, packaged vegetables fruits, water seltzer sparkling water",3,135568,0.05001802
+"fresh herbs, fresh vegetables, packaged vegetables fruits",3,135237,0.0498959
+"fresh dips tapenades, fresh fruits, fresh vegetables",3,133691,0.0493255
+"fresh fruits, packaged vegetables fruits, refrigerated",3,133547,0.04927237
+"fresh fruits, soy lactosefree, yogurt",3,131405,0.04848208
+"crackers, fresh fruits, fresh vegetables",3,131185,0.04840091
+"bread, fresh fruits, milk",3,130843,0.04827473
+"bread, fresh fruits, packaged cheese",3,128206,0.0473018
+"milk, packaged cheese, packaged vegetables fruits",3,125888,0.04644657
+"fresh fruits, fresh herbs, packaged vegetables fruits",3,124873,0.04607209
+"fresh dips tapenades, fresh fruits, packaged vegetables fruits",3,124654,0.04599129
+"chips pretzels, fresh fruits, yogurt",3,124328,0.04587101
+"fresh fruits, lunch meat, packaged vegetables fruits",3,123973,0.04574003
+"crackers, fresh fruits, packaged vegetables fruits",3,121230,0.044728
+"fresh fruits, water seltzer sparkling water, yogurt",3,119348,0.04403363
+"canned jarred vegetables, fresh fruits, fresh vegetables",3,119198,0.04397829
+"fresh fruits, fresh vegetables, soup broth bouillon",3,118707,0.04379713
+"chips pretzels, fresh fruits, packaged cheese",3,115966,0.04278584
+"eggs, fresh fruits, yogurt",3,114815,0.04236117
+"fresh fruits, fresh vegetables, other creams cheeses",3,113754,0.04196971
+"canned meals beans, fresh fruits, fresh vegetables",3,113028,0.04170186
+"fresh vegetables, packaged vegetables fruits, refrigerated",3,111049,0.0409717
+"fresh fruits, fresh vegetables, ice cream ice",3,110946,0.0409337
+"milk, packaged cheese, yogurt",3,110685,0.0408374
+"bread, fresh vegetables, yogurt",3,109713,0.04047878
+"bread, fresh vegetables, packaged cheese",3,109058,0.04023712
+"fresh fruits, fresh vegetables, hot dogs bacon sausage",3,108017,0.03985304
+"fresh dips tapenades, fresh vegetables, packaged vegetables fruits",3,107691,0.03973276
+"fresh vegetables, lunch meat, packaged vegetables fruits",3,107639,0.03971358
+"eggs, fresh fruits, milk",3,105821,0.03904282
+"fresh fruits, frozen produce, yogurt",3,105535,0.0389373
+"dry pasta, fresh fruits, fresh vegetables",3,105437,0.03890114
+"fresh fruits, packaged cheese, soy lactosefree",3,103656,0.03824404
+"chips pretzels, fresh fruits, milk",3,103260,0.03809794
+"fresh fruits, refrigerated, yogurt",3,103189,0.03807174
+"bread, fresh vegetables, milk",3,102781,0.03792121
+"fresh vegetables, soy lactosefree, yogurt",3,101614,0.03749064
+"cereal, fresh fruits, fresh vegetables",3,100984,0.0372582
+"crackers, fresh vegetables, packaged vegetables fruits",3,100106,0.03693426
+"fresh fruits, fresh vegetables, nuts seeds dried fruit",3,99983,0.03688888
+"eggs, fresh fruits, packaged cheese",3,99629,0.03675827
+"butter, fresh fruits, fresh vegetables",3,98792,0.03644946
+"fresh fruits, packaged cheese, water seltzer sparkling water",3,98578,0.03637051
+"cream, fresh fruits, fresh vegetables",3,98446,0.0363218
+"bread, packaged vegetables fruits, yogurt",3,98352,0.03628712
+"fresh fruits, fresh vegetables, juice nectars",3,97356,0.03591965
+"energy granola bars, fresh fruits, fresh vegetables",3,96938,0.03576543
+"crackers, fresh fruits, yogurt",3,96801,0.03571488
+"fresh fruits, milk, water seltzer sparkling water",3,96465,0.03559091
+"chips pretzels, fresh vegetables, packaged cheese",3,96080,0.03544886
+"eggs, fresh vegetables, yogurt",3,95994,0.03541713
+"fresh fruits, ice cream ice, packaged vegetables fruits",3,95878,0.03537434
+"fresh fruits, lunch meat, packaged cheese",3,95570,0.0352607
+"fresh fruits, fresh vegetables, spreads",3,95120,0.03509467
+"bread, packaged cheese, packaged vegetables fruits",3,94579,0.03489507
+"packaged vegetables fruits, soy lactosefree, yogurt",3,93877,0.03463606
+"canned jarred vegetables, fresh vegetables, packaged vegetables fruits",3,93814,0.03461282
+"fresh vegetables, packaged vegetables fruits, soup broth bouillon",3,93602,0.0345346
+"baking ingredients, fresh fruits, fresh vegetables",3,93541,0.0345121
+"fresh fruits, fresh vegetables, oils vinegars",3,93287,0.03441838
+"fresh fruits, other creams cheeses, packaged vegetables fruits",3,92940,0.03429036
+"energy granola bars, fresh fruits, packaged vegetables fruits",3,92849,0.03425678
+"cereal, fresh fruits, packaged vegetables fruits",3,92597,0.03416381
+"fresh fruits, lunch meat, yogurt",3,92572,0.03415458
+"chips pretzels, fresh vegetables, yogurt",3,92291,0.03405091
+"fresh fruits, packaged vegetables fruits, soup broth bouillon",3,91634,0.03380851
+"fresh fruits, milk, soy lactosefree",3,91517,0.03376534
+"crackers, fresh fruits, packaged cheese",3,91461,0.03374468
+"fresh fruits, nuts seeds dried fruit, packaged vegetables fruits",3,91382,0.03371553
+"fresh fruits, hot dogs bacon sausage, packaged vegetables fruits",3,90495,0.03338827
+"bread, milk, packaged vegetables fruits",3,90363,0.03333957
+"eggs, fresh vegetables, packaged cheese",3,90330,0.03332739
+"fresh fruits, fresh vegetables, pasta sauce",3,89931,0.03318018
+"eggs, fresh vegetables, milk",3,89492,0.03301821
+"fresh vegetables, frozen produce, yogurt",3,89287,0.03294258
+"fresh vegetables, packaged cheese, soy lactosefree",3,88056,0.0324884
+"fresh fruits, frozen produce, packaged cheese",3,88040,0.03248249
+"chips pretzels, packaged vegetables fruits, yogurt",3,87787,0.03238915
+"canned meals beans, fresh fruits, packaged vegetables fruits",3,87338,0.03222349
+"canned meals beans, fresh vegetables, packaged vegetables fruits",3,87311,0.03221353
+"canned jarred vegetables, fresh fruits, packaged vegetables fruits",3,87024,0.03210764
+"fresh fruits, juice nectars, packaged vegetables fruits",3,86842,0.03204049
+"fresh vegetables, other creams cheeses, packaged vegetables fruits",3,86599,0.03195083
+"chips pretzels, packaged cheese, packaged vegetables fruits",3,86536,0.03192759
+"fresh vegetables, water seltzer sparkling water, yogurt",3,86524,0.03192316
+"fresh dips tapenades, fresh fruits, yogurt",3,86198,0.03180289
+"fresh fruits, milk, refrigerated",3,85326,0.03148116
+"cream, fresh fruits, packaged vegetables fruits",3,85285,0.03146603
+"fresh fruits, packaged vegetables fruits, spreads",3,85249,0.03145275
+"bread, chips pretzels, fresh fruits",3,83928,0.03096537
+"dry pasta, fresh fruits, packaged vegetables fruits",3,83889,0.03095098
+"eggs, packaged vegetables fruits, yogurt",3,83795,0.03091629
+"fresh vegetables, hot dogs bacon sausage, packaged vegetables fruits",3,83449,0.03078864
+"fresh fruits, frozen produce, milk",3,83057,0.03064401
+"fresh fruits, fresh vegetables, tortillas flat bread",3,82518,0.03044514
+"fresh vegetables, ice cream ice, packaged vegetables fruits",3,82410,0.0304053
+"packaged vegetables fruits, water seltzer sparkling water, yogurt",3,82381,0.0303946
+"dry pasta, fresh vegetables, packaged vegetables fruits",3,81921,0.03022488
+"fresh vegetables, lunch meat, packaged cheese",3,81913,0.03022193
+"fresh fruits, lunch meat, milk",3,81654,0.03012637
+"cereal, fresh fruits, yogurt",3,81103,0.02992308
+"bread, eggs, fresh fruits",3,81071,0.02991127
+"fresh fruits, packaged cheese, refrigerated",3,80947,0.02986552
+"fresh vegetables, packaged cheese, water seltzer sparkling water",3,80908,0.02985113
+"bread, milk, yogurt",3,80489,0.02969654
+"bread, fresh fruits, soy lactosefree",3,80369,0.02965227
+"frozen produce, packaged vegetables fruits, yogurt",3,80294,0.0296246
+"fresh vegetables, frozen produce, packaged cheese",3,80180,0.02958254
+"crackers, fresh fruits, milk",3,79714,0.0294106
+"energy granola bars, fresh fruits, yogurt",3,78560,0.02898483
+"packaged cheese, packaged vegetables fruits, soy lactosefree",3,78258,0.02887341
+"chips pretzels, fresh fruits, water seltzer sparkling water",3,78022,0.02878634
+"chips pretzels, fresh vegetables, milk",3,77733,0.02867971
+"bread, packaged cheese, yogurt",3,77709,0.02867086
+"fresh vegetables, nuts seeds dried fruit, packaged vegetables fruits",3,77654,0.02865056
+"butter, fresh fruits, packaged vegetables fruits",3,77359,0.02854172
+"breakfast bakery, fresh fruits, fresh vegetables",3,77202,0.0284838
+"fresh fruits, soy lactosefree, water seltzer sparkling water",3,76764,0.0283222
+"condiments, fresh fruits, fresh vegetables",3,76730,0.02830965
+"eggs, packaged cheese, packaged vegetables fruits",3,76729,0.02830928
+"fresh herbs, fresh vegetables, packaged cheese",3,76461,0.0282104
+"fresh fruits, frozen produce, soy lactosefree",3,76274,0.02814141
+"fresh dips tapenades, fresh fruits, packaged cheese",3,76233,0.02812628
+"fresh fruits, fresh vegetables, frozen breakfast",3,76057,0.02806135
+"fresh fruits, fresh vegetables, frozen meals",3,76001,0.02804069
+"fresh vegetables, refrigerated, yogurt",3,75844,0.02798276
+"chips pretzels, fresh fruits, soy lactosefree",3,75798,0.02796579
+"fresh fruits, other creams cheeses, packaged cheese",3,75691,0.02792631
+"eggs, milk, packaged vegetables fruits",3,75468,0.02784404
+"cereal, fresh fruits, milk",3,75023,0.02767985
+"fresh herbs, fresh vegetables, yogurt",3,74766,0.02758503
+"fresh fruits, fresh vegetables, spices seasonings",3,74736,0.02757396
+"fresh fruits, ice cream ice, yogurt",3,74600,0.02752379
+"cereal, fresh vegetables, packaged vegetables fruits",3,74526,0.02749648
+"fresh fruits, packaged vegetables fruits, pasta sauce",3,74213,0.027381
+"cream, fresh vegetables, packaged vegetables fruits",3,74092,0.02733636
+"fresh fruits, other creams cheeses, yogurt",3,74001,0.02730278
+"lunch meat, packaged cheese, packaged vegetables fruits",3,73897,0.02726441
+"fresh vegetables, lunch meat, yogurt",3,73880,0.02725814
+"crackers, fresh vegetables, packaged cheese",3,73649,0.02717291
+"bread, milk, packaged cheese",3,73397,0.02707994
+"baking ingredients, fresh fruits, packaged vegetables fruits",3,73127,0.02698032
+"fresh vegetables, juice nectars, packaged vegetables fruits",3,73093,0.02696778
+"fresh fruits, oils vinegars, packaged vegetables fruits",3,72940,0.02691133
+"butter, fresh vegetables, packaged vegetables fruits",3,72873,0.02688661
+"bread, fresh fruits, lunch meat",3,72702,0.02682352
+"packaged cheese, packaged vegetables fruits, water seltzer sparkling water",3,72595,0.02678404
+"energy granola bars, fresh vegetables, packaged vegetables fruits",3,72483,0.02674271
+"fresh vegetables, oils vinegars, packaged vegetables fruits",3,72427,0.02672205
+"crackers, fresh vegetables, yogurt",3,72397,0.02671099
+"chips pretzels, milk, packaged vegetables fruits",3,72224,0.02664716
+"fresh fruits, fresh herbs, yogurt",3,71671,0.02644313
+"fresh vegetables, other creams cheeses, packaged cheese",3,71663,0.02644017
+"packaged vegetables fruits, refrigerated, yogurt",3,71626,0.02642652
+"fresh vegetables, packaged vegetables fruits, pasta sauce",3,71622,0.02642505
+"fresh vegetables, packaged vegetables fruits, spreads",3,71260,0.02629149
+"chips pretzels, fresh dips tapenades, fresh fruits",3,71099,0.02623209
+"breakfast bakery, fresh fruits, packaged vegetables fruits",3,70781,0.02611476
+"fresh vegetables, frozen produce, milk",3,70561,0.02603359
+"chips pretzels, crackers, fresh fruits",3,70497,0.02600998
+"baking ingredients, fresh vegetables, packaged vegetables fruits",3,70156,0.02588416
+"frozen produce, packaged cheese, packaged vegetables fruits",3,70116,0.02586941
+"fresh fruits, frozen breakfast, packaged vegetables fruits",3,69828,0.02576315
+"chips pretzels, packaged cheese, yogurt",3,69785,0.02574728
+"fresh fruits, frozen meals, packaged vegetables fruits",3,69662,0.0257019
+"fresh fruits, fresh herbs, packaged cheese",3,69627,0.02568899
+"fresh vegetables, milk, water seltzer sparkling water",3,69488,0.02563771
+"bread, fresh fruits, water seltzer sparkling water",3,69369,0.0255938
+"bread, eggs, fresh vegetables",3,69152,0.02551374
+"eggs, fresh fruits, soy lactosefree",3,69014,0.02546282
+"crackers, packaged vegetables fruits, yogurt",3,68988,0.02545323
+"lunch meat, packaged vegetables fruits, yogurt",3,68911,0.02542482
+"cream, fresh fruits, yogurt",3,68665,0.02533406
+"fresh dips tapenades, fresh vegetables, yogurt",3,68576,0.02530122
+"cream, fresh fruits, milk",3,68570,0.02529901
+"crackers, packaged cheese, packaged vegetables fruits",3,67928,0.02506214
+"fresh vegetables, milk, soy lactosefree",3,67381,0.02486032
+"fresh vegetables, frozen produce, soy lactosefree",3,66983,0.02471348
+"fresh fruits, milk, other creams cheeses",3,66975,0.02471053
+"fresh fruits, fresh vegetables, grains rice dried goods",3,66912,0.02468729
+"fresh fruits, juice nectars, yogurt",3,66875,0.02467363
+"bread, chips pretzels, fresh vegetables",3,66835,0.02465888
+"fresh dips tapenades, packaged vegetables fruits, yogurt",3,66629,0.02458287
+"fresh fruits, packaged vegetables fruits, tortillas flat bread",3,66571,0.02456147
+"fresh vegetables, packaged cheese, refrigerated",3,66436,0.02451166
+"fresh dips tapenades, fresh vegetables, packaged cheese",3,65915,0.02431944
+"fresh vegetables, lunch meat, milk",3,65811,0.02428107
+"fresh fruits, spreads, yogurt",3,65774,0.02426742
+"cereal, fresh fruits, packaged cheese",3,65728,0.02425045
+"fresh fruits, refrigerated, soy lactosefree",3,65442,0.02414493
+"fresh fruits, fresh vegetables, poultry counter",3,65380,0.02412205
+"fresh dips tapenades, fresh fruits, milk",3,65337,0.02410619
+"bread, fresh vegetables, soy lactosefree",3,65167,0.02404347
+"fresh fruits, nuts seeds dried fruit, yogurt",3,65110,0.02402244
+"chips pretzels, fresh fruits, refrigerated",3,65037,0.0239955
+"fresh fruits, hot dogs bacon sausage, packaged cheese",3,64972,0.02397152
+"milk, packaged vegetables fruits, water seltzer sparkling water",3,64783,0.02390179
+"chips pretzels, milk, yogurt",3,64547,0.02381472
+"fresh fruits, ice cream ice, packaged cheese",3,64493,0.02379479
+"candy chocolate, fresh fruits, fresh vegetables",3,64199,0.02368632
+"baby food formula, fresh fruits, fresh vegetables",3,64149,0.02366787
+"fresh fruits, hot dogs bacon sausage, yogurt",3,64120,0.02365717
+"dry pasta, fresh fruits, packaged cheese",3,64044,0.02362913
+"canned jarred vegetables, fresh vegetables, packaged cheese",3,63918,0.02358264
+"eggs, milk, yogurt",3,63906,0.02357822
+"fresh herbs, fresh vegetables, milk",3,63873,0.02356604
+"fresh vegetables, milk, refrigerated",3,63428,0.02340186
+"fresh fruits, fresh vegetables, instant foods",3,63267,0.02334246
+"bread, crackers, fresh fruits",3,63235,0.02333065
+"fresh fruits, refrigerated, water seltzer sparkling water",3,63085,0.02327531
+"dry pasta, fresh vegetables, packaged cheese",3,62883,0.02320078
+"fresh vegetables, other creams cheeses, yogurt",3,62533,0.02307165
+"frozen produce, milk, packaged vegetables fruits",3,62478,0.02305135
+"milk, packaged vegetables fruits, soy lactosefree",3,62446,0.02303955
+"bread, fresh fruits, refrigerated",3,62423,0.02303106
+"fresh vegetables, packaged vegetables fruits, tortillas flat bread",3,62411,0.02302663
+"fresh fruits, fresh vegetables, frozen appetizers sides",3,62322,0.0229938
+"fresh fruits, ice cream ice, milk",3,62296,0.02298421
+"cream, fresh fruits, packaged cheese",3,61467,0.02267834
+"fresh dips tapenades, packaged cheese, packaged vegetables fruits",3,61261,0.02260234
+"energy granola bars, fresh fruits, packaged cheese",3,61170,0.02256877
+"eggs, fresh fruits, water seltzer sparkling water",3,61095,0.02254109
+"condiments, fresh fruits, packaged vegetables fruits",3,61060,0.02252818
+"asian foods, fresh fruits, fresh vegetables",3,61037,0.0225197
+"fresh fruits, soup broth bouillon, yogurt",3,60855,0.02245255
+"bread, fresh fruits, frozen produce",3,60793,0.02242967
+"dry pasta, fresh fruits, yogurt",3,60693,0.02239278
+"fresh fruits, fresh herbs, milk",3,60545,0.02233817
+"condiments, fresh vegetables, packaged vegetables fruits",3,60329,0.02225848
+"chips pretzels, milk, packaged cheese",3,60277,0.02223929
+"lunch meat, milk, packaged vegetables fruits",3,60186,0.02220572
+"chips pretzels, eggs, fresh fruits",3,60158,0.02219539
+"fresh vegetables, hot dogs bacon sausage, packaged cheese",3,60134,0.02218653
+"bread, chips pretzels, packaged vegetables fruits",3,60073,0.02216403
+"eggs, fresh vegetables, soy lactosefree",3,60057,0.02215812
+"fresh vegetables, packaged cheese, soup broth bouillon",3,59961,0.0221227
+"packaged cheese, soy lactosefree, yogurt",3,59752,0.02204559
+"bread, fresh vegetables, lunch meat",3,59722,0.02203452
+"frozen produce, packaged vegetables fruits, soy lactosefree",3,59677,0.02201792
+"milk, water seltzer sparkling water, yogurt",3,59603,0.02199062
+"crackers, fresh vegetables, milk",3,59597,0.02198841
+"chips pretzels, fresh fruits, lunch meat",3,59560,0.02197475
+"breakfast bakery, fresh fruits, yogurt",3,59505,0.02195446
+"packaged cheese, packaged vegetables fruits, refrigerated",3,59451,0.02193454
+"butter, fresh fruits, milk",3,59266,0.02186628
+"candy chocolate, fresh fruits, packaged vegetables fruits",3,59064,0.02179175
+"fresh fruits, frozen breakfast, yogurt",3,59057,0.02178917
+"cereal, fresh vegetables, yogurt",3,59045,0.02178474
+"fresh fruits, fresh vegetables, hot cereal pancake mixes",3,58906,0.02173346
+"fresh fruits, packaged cheese, soup broth bouillon",3,58872,0.02172092
+"fresh vegetables, frozen meals, packaged vegetables fruits",3,58851,0.02171317
+"bread, eggs, packaged vegetables fruits",3,58783,0.02168808
+"canned meals beans, fresh vegetables, packaged cheese",3,58770,0.02168328
+"packaged cheese, water seltzer sparkling water, yogurt",3,58761,0.02167996
+"chips pretzels, fresh vegetables, soy lactosefree",3,58701,0.02165782
+"fresh fruits, hot dogs bacon sausage, milk",3,58660,0.0216427
+"fresh vegetables, soy lactosefree, water seltzer sparkling water",3,58656,0.02164122
+"eggs, packaged cheese, yogurt",3,58594,0.02161835
+"canned meals beans, fresh fruits, packaged cheese",3,58507,0.02158625
+"fresh fruits, juice nectars, milk",3,58447,0.02156411
+"canned meals beans, fresh fruits, yogurt",3,58321,0.02151762
+"fresh vegetables, packaged vegetables fruits, spices seasonings",3,58301,0.02151024
+"other creams cheeses, packaged cheese, packaged vegetables fruits",3,58265,0.02149696
+"milk, packaged vegetables fruits, refrigerated",3,58138,0.02145011
+"energy granola bars, fresh fruits, milk",3,58080,0.02142871
+"bread, packaged vegetables fruits, soy lactosefree",3,58060,0.02142133
+"lunch meat, packaged cheese, yogurt",3,57939,0.02137668
+"butter, fresh fruits, yogurt",3,57883,0.02135602
+"canned jarred vegetables, fresh fruits, packaged cheese",3,57766,0.02131286
+"crackers, packaged cheese, yogurt",3,57679,0.02128076
+"baby food formula, fresh fruits, packaged vegetables fruits",3,57628,0.02126194
+"fresh vegetables, ice cream ice, yogurt",3,57610,0.0212553
+"fresh vegetables, frozen breakfast, packaged vegetables fruits",3,57588,0.02124718
+"breakfast bakery, fresh vegetables, packaged vegetables fruits",3,57493,0.02121213
+"fresh vegetables, milk, other creams cheeses",3,57404,0.02117929
+"canned jarred vegetables, fresh vegetables, yogurt",3,57378,0.0211697
+"fresh fruits, packaged cheese, pasta sauce",3,57345,0.02115753
+"fresh vegetables, soup broth bouillon, yogurt",3,57198,0.02110329
+"butter, fresh fruits, packaged cheese",3,57059,0.02105201
+"fresh dips tapenades, fresh fruits, soy lactosefree",3,56583,0.02087639
+"chips pretzels, fresh vegetables, water seltzer sparkling water",3,56421,0.02081662
+"crackers, milk, packaged vegetables fruits",3,56239,0.02074947
+"cereal, packaged vegetables fruits, yogurt",3,55880,0.02061701
+"canned jarred vegetables, fresh fruits, yogurt",3,55842,0.02060299
+"fresh fruits, packaged cheese, spreads",3,55840,0.02060225
+"eggs, milk, packaged cheese",3,55792,0.02058454
+"fresh vegetables, packaged cheese, pasta sauce",3,55738,0.02056462
+"chips pretzels, fresh dips tapenades, fresh vegetables",3,55712,0.02055503
+"fresh fruits, juice nectars, packaged cheese",3,55605,0.02051555
+"fresh fruits, frozen appetizers sides, packaged vegetables fruits",3,55591,0.02051039
+"fresh vegetables, ice cream ice, packaged cheese",3,55443,0.02045578
+"dry pasta, fresh vegetables, yogurt",3,55436,0.0204532
+"canned meals beans, fresh vegetables, yogurt",3,55240,0.02038088
+"fresh fruits, instant foods, packaged vegetables fruits",3,55192,0.02036317
+"fresh fruits, nuts seeds dried fruit, packaged cheese",3,55191,0.0203628
+"fresh herbs, packaged cheese, packaged vegetables fruits",3,55182,0.02035948
+"fresh herbs, packaged vegetables fruits, yogurt",3,54925,0.02026466
+"milk, soy lactosefree, yogurt",3,54848,0.02023625
+"fresh fruits, packaged vegetables fruits, spices seasonings",3,54820,0.02022592
+"fresh fruits, fresh vegetables, tea",3,54783,0.02021227
+"chips pretzels, fresh fruits, frozen produce",3,54716,0.02018755
+"fresh fruits, fresh vegetables, soft drinks",3,54663,0.020168
+"milk, refrigerated, yogurt",3,54657,0.02016578
+"chips pretzels, energy granola bars, fresh fruits",3,54647,0.0201621
+"crackers, fresh fruits, water seltzer sparkling water",3,54612,0.02014918
+"fresh fruits, frozen meals, yogurt",3,54594,0.02014254
+"crackers, fresh fruits, soy lactosefree",3,54574,0.02013516
+"chips pretzels, packaged vegetables fruits, soy lactosefree",3,54451,0.02008978
+"fresh herbs, fresh vegetables, soy lactosefree",3,54390,0.02006727
+"packaged vegetables fruits, soy lactosefree, water seltzer sparkling water",3,54348,0.02005178
+"fresh fruits, fresh vegetables, fruit vegetable snacks",3,54345,0.02005067
+"bread, fresh vegetables, water seltzer sparkling water",3,54165,0.01998426
+"fresh vegetables, hot dogs bacon sausage, yogurt",3,54131,0.01997172
+"chips pretzels, fresh dips tapenades, packaged vegetables fruits",3,54075,0.01995105
+"other creams cheeses, packaged vegetables fruits, yogurt",3,53973,0.01991342
+"cereal, fresh vegetables, milk",3,53944,0.01990272
+"energy granola bars, packaged vegetables fruits, yogurt",3,53850,0.01986804
+"fresh fruits, fresh vegetables, paper goods",3,53797,0.01984849
+"butter, fresh vegetables, packaged cheese",3,53774,0.01984
+"bread, lunch meat, packaged vegetables fruits",3,53768,0.01983779
+"chips pretzels, packaged vegetables fruits, water seltzer sparkling water",3,53697,0.01981159
+"bread, cereal, fresh fruits",3,53668,0.01980089
+"energy granola bars, fresh vegetables, yogurt",3,53614,0.01978097
+"cream, fresh vegetables, packaged cheese",3,53592,0.01977285
+"fresh fruits, fresh vegetables, tofu meat alternatives",3,53547,0.01975625
+"eggs, fresh fruits, frozen produce",3,53531,0.01975035
+"fresh fruits, milk, spreads",3,53510,0.0197426
+"breakfast bakery, fresh fruits, packaged cheese",3,53443,0.01971788
+"dry pasta, fresh fruits, milk",3,53232,0.01964003
+"fresh fruits, packaged produce, packaged vegetables fruits",3,53153,0.01961088
+"frozen produce, packaged cheese, yogurt",3,53022,0.01956255
+"cookies cakes, fresh fruits, fresh vegetables",3,52923,0.01952602
+"fresh fruits, pasta sauce, yogurt",3,52828,0.01949097
+"baby food formula, fresh fruits, yogurt",3,52825,0.01948987
+"lunch meat, milk, packaged cheese",3,52776,0.01947179
+"bread, fresh dips tapenades, fresh fruits",3,52774,0.01947105
+"fresh fruits, packaged cheese, tortillas flat bread",3,52740,0.0194585
+"fresh fruits, fruit vegetable snacks, packaged vegetables fruits",3,52720,0.01945113
+"fresh fruits, frozen produce, water seltzer sparkling water",3,52632,0.01941866
+"chips pretzels, fresh fruits, ice cream ice",3,52610,0.01941054
+"breakfast bakery, fresh fruits, milk",3,52563,0.0193932
+"bread, fresh vegetables, frozen produce",3,52554,0.01938988
+"ice cream ice, packaged vegetables fruits, yogurt",3,52405,0.01933491
+"fresh dips tapenades, fresh vegetables, milk",3,52344,0.0193124
+"butter, fresh vegetables, milk",3,52301,0.01929653
+"eggs, packaged vegetables fruits, soy lactosefree",3,52289,0.01929211
+"bread, chips pretzels, packaged cheese",3,52237,0.01927292
+"eggs, fresh vegetables, water seltzer sparkling water",3,52161,0.01924488
+"fresh fruits, fresh vegetables, packaged poultry",3,52107,0.01922496
+"fresh fruits, hot cereal pancake mixes, packaged vegetables fruits",3,52065,0.01920946
+"cereal, fresh vegetables, packaged cheese",3,52040,0.01920024
+"fresh vegetables, grains rice dried goods, packaged vegetables fruits",3,51827,0.01912165
+"chips pretzels, crackers, fresh vegetables",3,51760,0.01909693
+"frozen produce, milk, yogurt",3,51664,0.01906151
+"cream, fresh vegetables, yogurt",3,51596,0.01903642
+"chips pretzels, eggs, fresh vegetables",3,51564,0.01902462
+"crackers, milk, yogurt",3,51548,0.01901871
+"lunch meat, milk, yogurt",3,51527,0.01901097
+"cereal, fresh fruits, soy lactosefree",3,51499,0.01900064
+"cereal, chips pretzels, fresh fruits",3,51328,0.01893754
+"fresh fruits, fresh herbs, soy lactosefree",3,51218,0.01889696
+"fresh fruits, frozen breakfast, packaged cheese",3,50986,0.01881136
+"fresh fruits, grains rice dried goods, packaged vegetables fruits",3,50976,0.01880767
+"fresh vegetables, refrigerated, soy lactosefree",3,50872,0.0187693
+"coffee, fresh fruits, fresh vegetables",3,50743,0.01872171
+"fresh vegetables, packaged vegetables fruits, poultry counter",3,50725,0.01871507
+"butter, fresh vegetables, yogurt",3,50670,0.01869477
+"cereal, milk, packaged vegetables fruits",3,50457,0.01861619
+"hot dogs bacon sausage, packaged cheese, packaged vegetables fruits",3,50455,0.01861545
+"baking ingredients, fresh fruits, yogurt",3,50405,0.018597
+"eggs, fresh fruits, lunch meat",3,50364,0.01858188
+"fresh fruits, milk, nuts seeds dried fruit",3,50363,0.01858151
+"dry pasta, packaged cheese, packaged vegetables fruits",3,50332,0.01857007
+"cream, fresh vegetables, milk",3,50296,0.01855679
+"fresh vegetables, juice nectars, yogurt",3,50274,0.01854867
+"fresh fruits, packaged vegetables fruits, poultry counter",3,50235,0.01853428
+"fresh fruits, packaged vegetables fruits, tea",3,50187,0.01851657
+"packaged cheese, refrigerated, yogurt",3,50183,0.0185151
+"chips pretzels, crackers, packaged vegetables fruits",3,50176,0.01851251
+"fresh fruits, fresh vegetables, packaged produce",3,50145,0.01850108
+"fresh vegetables, hot dogs bacon sausage, milk",3,50007,0.01845016
+"cookies cakes, fresh fruits, packaged vegetables fruits",3,49831,0.01838522
+"cereal, milk, yogurt",3,49746,0.01835386
+"eggs, fresh fruits, refrigerated",3,49700,0.01833689
+"fresh vegetables, nuts seeds dried fruit, yogurt",3,49684,0.01833099
+"fresh fruits, lunch meat, soy lactosefree",3,49661,0.0183225
+"fresh dips tapenades, milk, packaged vegetables fruits",3,49555,0.01828339
+"bread, crackers, fresh vegetables",3,49549,0.01828118
+"fresh fruits, milk, soup broth bouillon",3,49493,0.01826052
+"fresh vegetables, spreads, yogurt",3,49386,0.01822104
+"fresh fruits, frozen breakfast, milk",3,49325,0.01819854
+"dry pasta, fresh vegetables, milk",3,49252,0.0181716
+"bread, lunch meat, packaged cheese",3,49218,0.01815906
+"fresh fruits, packaged vegetables fruits, soft drinks",3,49158,0.01813692
+"fresh vegetables, packaged cheese, tortillas flat bread",3,49097,0.01811441
+"fresh vegetables, ice cream ice, milk",3,49051,0.01809744
+"bread, chips pretzels, yogurt",3,49031,0.01809006
+"milk, packaged cheese, water seltzer sparkling water",3,49029,0.01808933
+"bread, fresh fruits, spreads",3,48982,0.01807198
+"chips pretzels, fresh vegetables, refrigerated",3,48936,0.01805501
+"crackers, milk, packaged cheese",3,48880,0.01803435
+"eggs, fresh vegetables, frozen produce",3,48871,0.01803103
+"bread, packaged vegetables fruits, water seltzer sparkling water",3,48756,0.0179886
+"bread, fresh vegetables, refrigerated",3,48667,0.01795576
+"fresh fruits, frozen meals, packaged cheese",3,48662,0.01795392
+"canned jarred vegetables, fresh vegetables, milk",3,48572,0.01792071
+"bread, fresh fruits, other creams cheeses",3,48567,0.01791887
+"fresh vegetables, frozen appetizers sides, packaged vegetables fruits",3,48554,0.01791407
+"fresh vegetables, instant foods, packaged vegetables fruits",3,48551,0.01791297
+"energy granola bars, fresh fruits, soy lactosefree",3,48433,0.01786943
+"fresh fruits, lunch meat, water seltzer sparkling water",3,48328,0.01783069
+"asian foods, fresh vegetables, packaged vegetables fruits",3,48310,0.01782405
+"fresh fruits, tortillas flat bread, yogurt",3,48113,0.01775137
+"milk, other creams cheeses, packaged vegetables fruits",3,47950,0.01769123
+"ice cream ice, packaged cheese, packaged vegetables fruits",3,47938,0.0176868
+"chips pretzels, fresh vegetables, lunch meat",3,47936,0.01768606
+"bread, eggs, milk",3,47761,0.01762149
+"asian foods, fresh fruits, packaged vegetables fruits",3,47723,0.01760747
+"hot dogs bacon sausage, packaged vegetables fruits, yogurt",3,47700,0.01759899
+"fresh dips tapenades, fresh fruits, water seltzer sparkling water",3,47672,0.01758866
+"fresh vegetables, milk, soup broth bouillon",3,47628,0.01757242
+"cereal, packaged cheese, packaged vegetables fruits",3,47573,0.01755213
+"fresh fruits, fresh vegetables, frozen pizza",3,47568,0.01755029
+"candy chocolate, fresh vegetables, packaged vegetables fruits",3,47470,0.01751413
+"bread, fresh fruits, ice cream ice",3,47411,0.01749236
+"fresh vegetables, pasta sauce, yogurt",3,47360,0.01747355
+"nuts seeds dried fruit, packaged vegetables fruits, yogurt",3,47306,0.01745362
+"bread, fresh fruits, hot dogs bacon sausage",3,47201,0.01741488
+"baking ingredients, fresh fruits, packaged cheese",3,47052,0.01735991
+"packaged cheese, packaged vegetables fruits, soup broth bouillon",3,47011,0.01734478
+"cream, packaged vegetables fruits, yogurt",3,46971,0.01733002
+"juice nectars, packaged vegetables fruits, yogurt",3,46931,0.01731527
+"baking ingredients, fresh fruits, milk",3,46930,0.0173149
+"chips pretzels, fresh vegetables, frozen produce",3,46813,0.01727173
+"canned jarred vegetables, packaged cheese, packaged vegetables fruits",3,46803,0.01726804
+"packaged vegetables fruits, refrigerated, soy lactosefree",3,46782,0.01726029
+"baby food formula, fresh vegetables, packaged vegetables fruits",3,46774,0.01725734
+"canned jarred vegetables, fresh fruits, milk",3,46657,0.01721417
+"fresh dips tapenades, fresh vegetables, soy lactosefree",3,46640,0.0172079
+"fresh dips tapenades, packaged cheese, yogurt",3,46540,0.017171
+"packaged vegetables fruits, soup broth bouillon, yogurt",3,46503,0.01715735
+"coffee, fresh fruits, packaged vegetables fruits",3,46474,0.01714665
+"canned jarred vegetables, fresh herbs, fresh vegetables",3,46386,0.01711419
+"fresh vegetables, juice nectars, packaged cheese",3,46334,0.017095
+"bread, eggs, yogurt",3,46327,0.01709242
+"other creams cheeses, packaged cheese, yogurt",3,46322,0.01709057
+"energy granola bars, fresh vegetables, packaged cheese",3,46280,0.01707508
+"canned meals beans, fresh fruits, milk",3,46253,0.01706512
+"baby food formula, fresh fruits, milk",3,46192,0.01704261
+"packaged cheese, packaged vegetables fruits, pasta sauce",3,46189,0.0170415
+"candy chocolate, fresh fruits, yogurt",3,46167,0.01703339
+"bread, frozen produce, packaged vegetables fruits",3,46163,0.01703191
+"packaged vegetables fruits, spreads, yogurt",3,46125,0.01701789
+"energy granola bars, fresh fruits, water seltzer sparkling water",3,46081,0.01700166
+"fresh fruits, packaged vegetables fruits, paper goods",3,46067,0.01699649
+"fresh fruits, soy lactosefree, spreads",3,45917,0.01694115
+"canned meals beans, packaged cheese, packaged vegetables fruits",3,45908,0.01693783
+"fresh vegetables, nuts seeds dried fruit, packaged cheese",3,45820,0.01690536
+"fresh vegetables, refrigerated, water seltzer sparkling water",3,45752,0.01688027
+"dry pasta, packaged vegetables fruits, yogurt",3,45742,0.01687658
+"eggs, fresh herbs, fresh vegetables",3,45734,0.01687363
+"fresh herbs, milk, packaged vegetables fruits",3,45714,0.01686625
+"fresh fruits, fresh vegetables, pickled goods olives",3,45683,0.01685481
+"fresh fruits, instant foods, yogurt",3,45613,0.01682899
+"bread, crackers, packaged vegetables fruits",3,45600,0.01682419
+"chips pretzels, packaged vegetables fruits, refrigerated",3,45598,0.01682345
+"cream, packaged cheese, packaged vegetables fruits",3,45587,0.01681939
+"bread, chips pretzels, milk",3,45560,0.01680943
+"fresh vegetables, packaged cheese, spreads",3,45351,0.01673232
+"bread, eggs, packaged cheese",3,45220,0.01668399
+"baking ingredients, fresh vegetables, packaged cheese",3,45208,0.01667956
+"fresh herbs, fresh vegetables, frozen produce",3,45194,0.0166744
+"fresh fruits, frozen produce, refrigerated",3,45164,0.01666333
+"crackers, fresh dips tapenades, fresh fruits",3,45111,0.01664377
+"bread, fresh herbs, fresh vegetables",3,45111,0.01664377
+"crackers, eggs, fresh fruits",3,45100,0.01663971
+"fresh fruits, nuts seeds dried fruit, soy lactosefree",3,45095,0.01663787
+"eggs, packaged vegetables fruits, water seltzer sparkling water",3,45095,0.01663787
+"chips pretzels, crackers, packaged cheese",3,44927,0.01657589
+"cream, milk, packaged vegetables fruits",3,44837,0.01654268
+"fresh fruits, milk, pasta sauce",3,44796,0.01652755
+"chips pretzels, lunch meat, packaged vegetables fruits",3,44771,0.01651833
+"fresh fruits, oils vinegars, yogurt",3,44755,0.01651243
+"canned meals beans, packaged vegetables fruits, yogurt",3,44706,0.01649435
+"chips pretzels, eggs, packaged vegetables fruits",3,44638,0.01646926
+"fresh dips tapenades, packaged vegetables fruits, soy lactosefree",3,44513,0.01642314
+"fresh vegetables, frozen produce, water seltzer sparkling water",3,44477,0.01640986
+"bread, energy granola bars, fresh fruits",3,44441,0.01639658
+"fresh vegetables, hot cereal pancake mixes, packaged vegetables fruits",3,44439,0.01639584
+"fresh vegetables, frozen breakfast, yogurt",3,44419,0.01638846
+"baking ingredients, fresh vegetables, yogurt",3,44402,0.01638219
+"crackers, fresh fruits, lunch meat",3,44374,0.01637186
+"fresh fruits, instant foods, packaged cheese",3,44310,0.01634824
+"fresh fruits, ice cream ice, water seltzer sparkling water",3,44205,0.0163095
+"bread, fresh dips tapenades, fresh vegetables",3,44190,0.01630397
+"bread, soy lactosefree, yogurt",3,44153,0.01629032
+"chips pretzels, fresh fruits, hot dogs bacon sausage",3,44144,0.016287
+"energy granola bars, packaged cheese, packaged vegetables fruits",3,44121,0.01627851
+"fresh vegetables, juice nectars, milk",3,44048,0.01625158
+"fresh fruits, fruit vegetable snacks, yogurt",3,44036,0.01624715
+"fresh fruits, ice cream ice, soy lactosefree",3,44005,0.01623571
+"frozen produce, milk, packaged cheese",3,44001,0.01623424
+"chips pretzels, fresh fruits, juice nectars",3,43975,0.01622464
+"canned meals beans, fresh vegetables, milk",3,43860,0.01618221
+"cereal, packaged cheese, yogurt",3,43804,0.01616155
+"chips pretzels, water seltzer sparkling water, yogurt",3,43718,0.01612982
+"eggs, fresh vegetables, lunch meat",3,43611,0.01609035
+"fresh fruits, fresh vegetables, popcorn jerky",3,43586,0.01608112
+"chips pretzels, fresh fruits, other creams cheeses",3,43526,0.01605899
+"bread, packaged vegetables fruits, refrigerated",3,43510,0.01605308
+"milk, packaged cheese, refrigerated",3,43379,0.01600475
+"fresh fruits, frozen appetizers sides, yogurt",3,43316,0.01598151
+"canned jarred vegetables, canned meals beans, fresh vegetables",3,43246,0.01595568
+"crackers, fresh fruits, refrigerated",3,43225,0.01594793
+"bread, breakfast bakery, fresh fruits",3,43217,0.01594498
+"packaged vegetables fruits, refrigerated, water seltzer sparkling water",3,43203,0.01593981
+"milk, other creams cheeses, yogurt",3,43187,0.01593391
+"hot dogs bacon sausage, milk, packaged vegetables fruits",3,43159,0.01592358
+"canned jarred vegetables, packaged vegetables fruits, yogurt",3,43133,0.01591399
+"ice cream ice, milk, packaged vegetables fruits",3,43122,0.01590993
+"milk, other creams cheeses, packaged cheese",3,43084,0.01589591
+"fresh fruits, juice nectars, refrigerated",3,43066,0.01588927
+"breakfast bakery, fresh vegetables, yogurt",3,42938,0.01584204
+"bread, lunch meat, yogurt",3,42923,0.01583651
+"fresh fruits, frozen meals, milk",3,42861,0.01581363
+"butter, packaged cheese, packaged vegetables fruits",3,42788,0.0157867
+"breakfast bakery, fresh vegetables, packaged cheese",3,42763,0.01577747
+"fresh fruits, juice nectars, water seltzer sparkling water",3,42706,0.01575644
+"chips pretzels, frozen produce, packaged vegetables fruits",3,42699,0.01575386
+"fresh vegetables, oils vinegars, packaged cheese",3,42686,0.01574907
+"fresh fruits, frozen pizza, packaged vegetables fruits",3,42589,0.01571328
+"chips pretzels, crackers, yogurt",3,42587,0.01571254
+"fresh fruits, packaged vegetables fruits, popcorn jerky",3,42570,0.01570627
+"fresh fruits, oils vinegars, packaged cheese",3,42531,0.01569188
+"bread, butter, fresh fruits",3,42505,0.01568229
+"milk, packaged cheese, soy lactosefree",3,42496,0.01567896
+"eggs, fresh fruits, hot dogs bacon sausage",3,42483,0.01567417
+"fresh vegetables, tortillas flat bread, yogurt",3,42472,0.01567011
+"eggs, fresh dips tapenades, fresh fruits",3,42455,0.01566384
+"bread, cream, fresh fruits",3,42454,0.01566347
+"fresh herbs, fresh vegetables, water seltzer sparkling water",3,42446,0.01566052
+"bread, fresh vegetables, other creams cheeses",3,42443,0.01565941
+"eggs, frozen produce, packaged vegetables fruits",3,42424,0.0156524
+"crackers, fresh fruits, frozen produce",3,42409,0.01564687
+"frozen breakfast, packaged vegetables fruits, yogurt",3,42402,0.01564428
+"crackers, fresh vegetables, soy lactosefree",3,42401,0.01564391
+"bread, fresh fruits, juice nectars",3,42391,0.01564023
+"nuts seeds dried fruit, packaged cheese, packaged vegetables fruits",3,42300,0.01560665
+"bread, dry pasta, fresh fruits",3,42299,0.01560628
+"bread, fresh fruits, fresh herbs",3,42279,0.0155989
+"fresh vegetables, packaged vegetables fruits, tofu meat alternatives",3,42205,0.0155716
+"fresh fruits, fresh herbs, frozen produce",3,42157,0.01555389
+"baby food formula, fresh fruits, packaged cheese",3,42123,0.01554135
+"fresh fruits, packaged vegetables fruits, tofu meat alternatives",3,42042,0.01551146
+"eggs, fresh fruits, fresh herbs",3,42009,0.01549929
+"fresh fruits, packaged poultry, packaged vegetables fruits",3,41962,0.01548194
+"fresh dips tapenades, milk, yogurt",3,41922,0.01546719
+"chips pretzels, packaged cheese, water seltzer sparkling water",3,41919,0.01546608
+"baking ingredients, fresh vegetables, milk",3,41823,0.01543066
+"fresh vegetables, fruit vegetable snacks, packaged vegetables fruits",3,41817,0.01542845
+"fresh fruits, soup broth bouillon, soy lactosefree",3,41797,0.01542107
+"fresh fruits, frozen appetizers sides, packaged cheese",3,41668,0.01537347
+"fresh vegetables, packaged poultry, packaged vegetables fruits",3,41652,0.01536757
+"fresh vegetables, oils vinegars, yogurt",3,41574,0.01533879
+"eggs, fresh vegetables, refrigerated",3,41569,0.01533695
+"chips pretzels, fresh vegetables, ice cream ice",3,41560,0.01533363
+"cream, milk, yogurt",3,41533,0.01532366
+"cookies cakes, fresh fruits, yogurt",3,41527,0.01532145
+"bread, lunch meat, milk",3,41491,0.01530817
+"fresh fruits, lunch meat, refrigerated",3,41465,0.01529858
+"butter, milk, packaged vegetables fruits",3,41455,0.01529489
+"fresh vegetables, packaged vegetables fruits, tea",3,41424,0.01528345
+"chips pretzels, fresh fruits, nuts seeds dried fruit",3,41417,0.01528087
+"juice nectars, packaged cheese, packaged vegetables fruits",3,41376,0.01526574
+"fresh vegetables, soup broth bouillon, soy lactosefree",3,41368,0.01526279
+"fresh fruits, fresh vegetables, preserved dips spreads",3,41364,0.01526131
+"fresh fruits, hot cereal pancake mixes, yogurt",3,41309,0.01524102
+"butter, packaged vegetables fruits, yogurt",3,41280,0.01523032
+"breakfast bakery, packaged vegetables fruits, yogurt",3,41261,0.01522331
+"fresh herbs, fresh vegetables, soup broth bouillon",3,41243,0.01521667
+"fresh vegetables, frozen breakfast, packaged cheese",3,41229,0.0152115
+"packaged cheese, packaged vegetables fruits, spreads",3,41229,0.0152115
+"fresh fruits, juice nectars, soy lactosefree",3,41228,0.01521113
+"cereal, milk, packaged cheese",3,41211,0.01520486
+"fresh vegetables, frozen meals, yogurt",3,41195,0.01519896
+"bread, fresh vegetables, hot dogs bacon sausage",3,41165,0.01518789
+"chips pretzels, soy lactosefree, yogurt",3,41074,0.01515432
+"fresh fruits, milk, tortillas flat bread",3,40943,0.01510598
+"bread, fresh dips tapenades, packaged vegetables fruits",3,40932,0.01510192
+"bread, fresh fruits, soup broth bouillon",3,40917,0.01509639
+"chips pretzels, lunch meat, packaged cheese",3,40891,0.0150868
+"fresh vegetables, packaged vegetables fruits, soft drinks",3,40852,0.01507241
+"fresh vegetables, lunch meat, soy lactosefree",3,40834,0.01506577
+"packaged vegetables fruits, pasta sauce, yogurt",3,40832,0.01506503
+"fresh vegetables, frozen meals, packaged cheese",3,40811,0.01505728
+"cereal, crackers, fresh fruits",3,40763,0.01503957
+"bread, crackers, packaged cheese",3,40734,0.01502887
+"packaged cheese, packaged vegetables fruits, tortillas flat bread",3,40574,0.01496984
+"frozen produce, packaged vegetables fruits, water seltzer sparkling water",3,40517,0.01494881
+"condiments, fresh fruits, packaged cheese",3,40514,0.0149477
+"fresh vegetables, packaged vegetables fruits, paper goods",3,40483,0.01493627
+"energy granola bars, packaged cheese, yogurt",3,40399,0.01490527
+"juice nectars, milk, packaged vegetables fruits",3,40376,0.01489679
+"bread, cereal, fresh vegetables",3,40363,0.01489199
+"cereal, fresh fruits, water seltzer sparkling water",3,40360,0.01489088
+"crackers, energy granola bars, fresh fruits",3,40289,0.01486469
+"fresh vegetables, milk, pasta sauce",3,40274,0.01485915
+"baby food formula, fresh vegetables, yogurt",3,40206,0.01483407
+"dry pasta, milk, packaged vegetables fruits",3,40189,0.01482779
+"fresh dips tapenades, fresh fruits, frozen produce",3,40173,0.01482189
+"crackers, packaged vegetables fruits, soy lactosefree",3,40167,0.01481968
+"fresh herbs, packaged vegetables fruits, soy lactosefree",3,40142,0.01481045
+"canned meals beans, fresh fruits, soy lactosefree",3,40129,0.01480566
+"fresh fruits, instant foods, milk",3,40123,0.01480344
+"condiments, fresh vegetables, packaged cheese",3,39989,0.014754
+"fresh vegetables, milk, spreads",3,39920,0.01472855
+"energy granola bars, fresh vegetables, milk",3,39898,0.01472043
+"fresh fruits, ice cream ice, refrigerated",3,39868,0.01470936
+"canned jarred vegetables, fresh vegetables, soup broth bouillon",3,39773,0.01467431
+"chips pretzels, fresh dips tapenades, packaged cheese",3,39764,0.01467099
+"soy lactosefree, water seltzer sparkling water, yogurt",3,39681,0.01464037
+"ice cream ice, packaged cheese, yogurt",3,39660,0.01463262
+"frozen meals, packaged vegetables fruits, yogurt",3,39635,0.01462339
+"bread, packaged cheese, soy lactosefree",3,39627,0.01462044
+"chips pretzels, cream, fresh fruits",3,39580,0.0146031
+"canned meals beans, fresh vegetables, soy lactosefree",3,39566,0.01459794
+"bread, water seltzer sparkling water, yogurt",3,39564,0.0145972
+"chips pretzels, fresh dips tapenades, yogurt",3,39548,0.0145913
+"condiments, fresh fruits, yogurt",3,39499,0.01457322
+"chips pretzels, fresh herbs, fresh vegetables",3,39468,0.01456178
+"bread, fresh vegetables, soup broth bouillon",3,39467,0.01456141
+"canned jarred vegetables, fresh vegetables, soy lactosefree",3,39439,0.01455108
+"fresh fruits, frozen produce, lunch meat",3,39423,0.01454518
+"fresh fruits, fresh herbs, water seltzer sparkling water",3,39362,0.01452267
+"bread, dry pasta, fresh vegetables",3,39357,0.01452083
+"chips pretzels, fresh fruits, spreads",3,39324,0.01450865
+"cookies cakes, fresh vegetables, packaged vegetables fruits",3,39322,0.01450791
+"ice cream ice, milk, yogurt",3,39309,0.01450312
+"energy granola bars, milk, packaged vegetables fruits",3,39293,0.01449721
+"crackers, fresh vegetables, water seltzer sparkling water",3,39254,0.01448282
+"energy granola bars, milk, yogurt",3,39175,0.01445368
+"eggs, fresh fruits, other creams cheeses",3,39175,0.01445368
+"canned jarred vegetables, fresh fruits, fresh herbs",3,39143,0.01444187
+"fresh fruits, tea, yogurt",3,39052,0.0144083
+"bread, crackers, yogurt",3,39043,0.01440498
+"breakfast bakery, packaged cheese, packaged vegetables fruits",3,39037,0.01440276
+"fresh fruits, soft drinks, yogurt",3,39022,0.01439723
+"cream, fresh fruits, water seltzer sparkling water",3,38998,0.01438837
+"eggs, lunch meat, packaged vegetables fruits",3,38927,0.01436218
+"eggs, fresh vegetables, hot dogs bacon sausage",3,38916,0.01435812
+"fresh vegetables, lunch meat, water seltzer sparkling water",3,38756,0.01429909
+"fresh vegetables, instant foods, packaged cheese",3,38749,0.0142965
+"fresh vegetables, milk, nuts seeds dried fruit",3,38729,0.01428912
+"chips pretzels, fresh vegetables, hot dogs bacon sausage",3,38707,0.01428101
+"dry pasta, fresh fruits, pasta sauce",3,38702,0.01427916
+"canned jarred vegetables, canned meals beans, fresh fruits",3,38695,0.01427658
+"breakfast bakery, chips pretzels, fresh fruits",3,38656,0.01426219
+"bread, fresh vegetables, ice cream ice",3,38645,0.01425813
+"fresh fruits, hot dogs bacon sausage, lunch meat",3,38615,0.01424706
+"fresh vegetables, packaged produce, packaged vegetables fruits",3,38585,0.014236
+"hot dogs bacon sausage, packaged cheese, yogurt",3,38371,0.01415704
+"fresh dips tapenades, fresh fruits, refrigerated",3,38301,0.01413121
+"chips pretzels, refrigerated, yogurt",3,38289,0.01412679
+"buns rolls, fresh fruits, fresh vegetables",3,38276,0.01412199
+"bread, packaged cheese, water seltzer sparkling water",3,38252,0.01411313
+"bread, fresh fruits, frozen breakfast",3,38248,0.01411166
+"fresh vegetables, frozen produce, refrigerated",3,38198,0.01409321
+"chips pretzels, fresh vegetables, other creams cheeses",3,38195,0.0140921
+"crackers, packaged vegetables fruits, water seltzer sparkling water",3,38177,0.01408546
+"fresh dips tapenades, fresh fruits, lunch meat",3,38133,0.01406923
+"dry pasta, packaged cheese, yogurt",3,38107,0.01405964
+"breakfast bakery, fresh vegetables, milk",3,38089,0.014053
+"fresh fruits, frozen appetizers sides, milk",3,38031,0.0140316
+"frozen breakfast, packaged cheese, packaged vegetables fruits",3,38003,0.01402127
+"cream, fresh fruits, soy lactosefree",3,37994,0.01401795
+"fresh fruits, milk, oils vinegars",3,37932,0.01399507
+"fresh vegetables, frozen produce, soup broth bouillon",3,37924,0.01399212
+"crackers, eggs, fresh vegetables",3,37918,0.0139899
+"lunch meat, packaged vegetables fruits, soy lactosefree",3,37888,0.01397884
+"cereal, fresh vegetables, soy lactosefree",3,37869,0.01397183
+"candy chocolate, fresh fruits, packaged cheese",3,37842,0.01396186
+"frozen produce, soy lactosefree, yogurt",3,37826,0.01395596
+"bread, fresh fruits, nuts seeds dried fruit",3,37809,0.01394969
+"milk, packaged vegetables fruits, soup broth bouillon",3,37802,0.01394711
+"coffee, fresh vegetables, packaged vegetables fruits",3,37801,0.01394674
+"eggs, fresh dips tapenades, fresh vegetables",3,37793,0.01394379
+"bread, canned meals beans, fresh fruits",3,37789,0.01394231
+"coffee, fresh fruits, yogurt",3,37747,0.01392681
+"bread, fresh vegetables, spreads",3,37741,0.0139246
+"fresh fruits, fruit vegetable snacks, packaged cheese",3,37614,0.01387774
+"frozen meals, packaged cheese, packaged vegetables fruits",3,37568,0.01386077
+"fresh dips tapenades, fresh vegetables, water seltzer sparkling water",3,37558,0.01385708
+"energy granola bars, fresh fruits, refrigerated",3,37548,0.01385339
+"fresh fruits, hot dogs bacon sausage, soy lactosefree",3,37514,0.01384085
+"fresh fruits, nuts seeds dried fruit, water seltzer sparkling water",3,37469,0.01382425
+"bread, butter, fresh vegetables",3,37450,0.01381724
+"bread, refrigerated, yogurt",3,37430,0.01380986
+"canned jarred vegetables, fresh vegetables, frozen produce",3,37414,0.01380395
+"dry pasta, fresh vegetables, pasta sauce",3,37391,0.01379547
+"chips pretzels, ice cream ice, packaged vegetables fruits",3,37364,0.01378551
+"chips pretzels, fresh fruits, fresh herbs",3,37354,0.01378182
+"cereal, chips pretzels, fresh vegetables",3,37345,0.0137785
+"chips pretzels, cookies cakes, fresh fruits",3,37314,0.01376706
+"chips pretzels, fresh fruits, frozen meals",3,37305,0.01376374
+"baking ingredients, fresh fruits, soy lactosefree",3,37281,0.01375488
+"fresh fruits, frozen produce, soup broth bouillon",3,37255,0.01374529
+"fresh vegetables, frozen breakfast, milk",3,37253,0.01374455
+"juice nectars, milk, yogurt",3,37247,0.01374234
+"cream, packaged cheese, yogurt",3,37245,0.0137416
+"canned jarred vegetables, fresh fruits, soy lactosefree",3,37236,0.01373828
+"chips pretzels, fresh fruits, soup broth bouillon",3,37224,0.01373385
+"fresh vegetables, packaged vegetables fruits, pickled goods olives",3,37053,0.01367076
+"milk, packaged vegetables fruits, spreads",3,37039,0.0136656
+"chips pretzels, dry pasta, fresh fruits",3,37038,0.01366523
+"chips pretzels, fresh fruits, frozen breakfast",3,37032,0.01366301
+"chips pretzels, energy granola bars, packaged vegetables fruits",3,37008,0.01365416
+"bread, cereal, packaged vegetables fruits",3,36970,0.01364014
+"fresh dips tapenades, packaged vegetables fruits, water seltzer sparkling water",3,36942,0.01362981
+"chips pretzels, packaged cheese, soy lactosefree",3,36931,0.01362575
+"fresh dips tapenades, milk, packaged cheese",3,36924,0.01362317
+"baby food formula, packaged vegetables fruits, yogurt",3,36881,0.0136073
+"cookies cakes, fresh fruits, packaged cheese",3,36869,0.01360287
+"canned meals beans, fresh fruits, frozen produce",3,36868,0.01360251
+"fresh fruits, packaged cheese, soft drinks",3,36844,0.01359365
+"fresh vegetables, instant foods, yogurt",3,36839,0.01359181
+"cookies cakes, fresh fruits, milk",3,36811,0.01358148
+"canned meals beans, fresh vegetables, frozen produce",3,36739,0.01355491
+"chips pretzels, energy granola bars, fresh vegetables",3,36716,0.01354642
+"fresh fruits, other creams cheeses, soy lactosefree",3,36701,0.01354089
+"candy chocolate, fresh fruits, milk",3,36611,0.01350769
+"fresh fruits, packaged vegetables fruits, pickled goods olives",3,36603,0.01350473
+"bread, canned jarred vegetables, fresh vegetables",3,36506,0.01346895
+"fresh vegetables, nuts seeds dried fruit, soy lactosefree",3,36500,0.01346673
+"eggs, fresh vegetables, other creams cheeses",3,36353,0.0134125
+"packaged vegetables fruits, tortillas flat bread, yogurt",3,36341,0.01340807
+"hot dogs bacon sausage, milk, packaged cheese",3,36337,0.01340659
+"fresh fruits, fruit vegetable snacks, milk",3,36306,0.01339515
+"cereal, eggs, fresh fruits",3,36261,0.01337855
+"fresh vegetables, milk, tortillas flat bread",3,36193,0.01335346
+"candy chocolate, chips pretzels, fresh fruits",3,36187,0.01335125
+"bread, canned meals beans, fresh vegetables",3,36183,0.01334977
+"fresh vegetables, frozen pizza, packaged vegetables fruits",3,36172,0.01334572
+"baking ingredients, packaged vegetables fruits, yogurt",3,36153,0.01333871
+"bread, milk, water seltzer sparkling water",3,36133,0.01333133
+"bread, fresh fruits, tortillas flat bread",3,36128,0.01332948
+"milk, nuts seeds dried fruit, packaged vegetables fruits",3,36122,0.01332727
+"eggs, packaged vegetables fruits, refrigerated",3,36111,0.01332321
+"fresh vegetables, frozen appetizers sides, packaged cheese",3,36109,0.01332247
+"butter, eggs, fresh fruits",3,36108,0.0133221
+"eggs, soy lactosefree, yogurt",3,36084,0.01331325
+"canned meals beans, fresh herbs, fresh vegetables",3,36066,0.01330661
+"fresh vegetables, soy lactosefree, spreads",3,36062,0.01330513
+"fresh vegetables, packaged cheese, spices seasonings",3,36045,0.01329886
+"chips pretzels, milk, water seltzer sparkling water",3,36043,0.01329812
+"chips pretzels, crackers, milk",3,36029,0.01329296
+"eggs, fresh fruits, ice cream ice",3,36023,0.01329074
+"bread, fresh fruits, pasta sauce",3,36020,0.01328963
+"canned jarred vegetables, milk, packaged vegetables fruits",3,36020,0.01328963
+"cream, milk, packaged cheese",3,36009,0.01328558
+"lunch meat, packaged vegetables fruits, water seltzer sparkling water",3,35970,0.01327119
+"crackers, fresh dips tapenades, fresh vegetables",3,35952,0.01326455
+"fresh fruits, hot dogs bacon sausage, water seltzer sparkling water",3,35934,0.0132579
+"canned meals beans, chips pretzels, fresh fruits",3,35918,0.013252
+"breakfast bakery, milk, packaged vegetables fruits",3,35871,0.01323466
+"fresh fruits, fresh vegetables, meat counter",3,35837,0.01322212
+"cereal, fresh fruits, refrigerated",3,35761,0.01319408
+"fresh dips tapenades, fresh vegetables, frozen produce",3,35718,0.01317821
+"baking ingredients, packaged cheese, packaged vegetables fruits",3,35696,0.01317009
+"fresh fruits, milk, soft drinks",3,35695,0.01316973
+"cereal, chips pretzels, packaged vegetables fruits",3,35648,0.01315238
+"chips pretzels, fresh vegetables, soup broth bouillon",3,35635,0.01314759
+"refrigerated, soy lactosefree, yogurt",3,35629,0.01314537
+"condiments, fresh vegetables, yogurt",3,35627,0.01314464
+"crackers, fresh vegetables, frozen produce",3,35610,0.01313836
+"crackers, fresh dips tapenades, packaged vegetables fruits",3,35539,0.01311217
+"refrigerated, water seltzer sparkling water, yogurt",3,35521,0.01310553
+"cereal, packaged vegetables fruits, soy lactosefree",3,35513,0.01310258
+"bread, crackers, milk",3,35513,0.01310258
+"fresh fruits, other creams cheeses, water seltzer sparkling water",3,35504,0.01309926
+"fresh vegetables, milk, oils vinegars",3,35488,0.01309335
+"crackers, fresh vegetables, lunch meat",3,35481,0.01309077
+"bread, other creams cheeses, packaged vegetables fruits",3,35476,0.01308893
+"butter, milk, yogurt",3,35444,0.01307712
+"dry pasta, fresh fruits, soy lactosefree",3,35438,0.0130749
+"fresh vegetables, ice cream ice, soy lactosefree",3,35373,0.01305092
+"hot dogs bacon sausage, milk, yogurt",3,35355,0.01304428
+"dry pasta, milk, packaged cheese",3,35289,0.01301993
+"fresh fruits, paper goods, yogurt",3,35284,0.01301809
+"canned meals beans, milk, packaged vegetables fruits",3,35241,0.01300222
+"fresh herbs, packaged cheese, yogurt",3,35237,0.01300075
+"energy granola bars, fresh vegetables, soy lactosefree",3,35138,0.01296422
+"fresh fruits, frozen produce, ice cream ice",3,35119,0.01295721
+"frozen breakfast, milk, packaged vegetables fruits",3,35104,0.01295168
+"cream, eggs, fresh fruits",3,35059,0.01293507
+"fresh fruits, fresh herbs, soup broth bouillon",3,34979,0.01290556
+"chips pretzels, eggs, packaged cheese",3,34979,0.01290556
+"fresh fruits, spreads, water seltzer sparkling water",3,34964,0.01290002
+"chips pretzels, lunch meat, yogurt",3,34946,0.01289338
+"bread, frozen produce, yogurt",3,34882,0.01286977
+"bread, fresh fruits, frozen meals",3,34861,0.01286202
+"chips pretzels, packaged cheese, refrigerated",3,34853,0.01285907
+"eggs, fresh vegetables, soup broth bouillon",3,34839,0.0128539
+"bread, canned jarred vegetables, fresh fruits",3,34824,0.01284837
+"canned jarred vegetables, fresh fruits, frozen produce",3,34813,0.01284431
+"bread, hot dogs bacon sausage, packaged vegetables fruits",3,34811,0.01284357
+"bread, cream, fresh vegetables",3,34800,0.01283951
+"chips pretzels, fresh fruits, soft drinks",3,34781,0.0128325
+"butter, milk, packaged cheese",3,34779,0.01283177
+"fresh fruits, packaged vegetables fruits, preserved dips spreads",3,34770,0.01282845
+"canned meals beans, chips pretzels, fresh vegetables",3,34754,0.01282254
+"ice cream ice, milk, packaged cheese",3,34739,0.01281701
+"canned jarred vegetables, eggs, fresh vegetables",3,34722,0.01281074
+"fresh fruits, granola, yogurt",3,34671,0.01279192
+"frozen produce, packaged vegetables fruits, refrigerated",3,34670,0.01279155
+"baby food formula, fresh vegetables, milk",3,34654,0.01278565
+"fresh fruits, fresh vegetables, granola",3,34626,0.01277532
+"fresh fruits, fresh vegetables, salad dressing toppings",3,34615,0.01277126
+"packaged cheese, spreads, yogurt",3,34580,0.01275834
+"juice nectars, packaged cheese, yogurt",3,34567,0.01275355
+"fresh fruits, frozen produce, nuts seeds dried fruit",3,34559,0.0127506
+"fresh vegetables, frozen produce, lunch meat",3,34521,0.01273658
+"bread, milk, refrigerated",3,34459,0.0127137
+"fresh vegetables, frozen appetizers sides, yogurt",3,34458,0.01271333
+"bread, cereal, milk",3,34402,0.01269267
+"eggs, fresh fruits, soup broth bouillon",3,34387,0.01268714
+"eggs, fresh dips tapenades, packaged vegetables fruits",3,34379,0.01268419
+"crackers, fresh fruits, ice cream ice",3,34363,0.01267828
+"milk, packaged vegetables fruits, pasta sauce",3,34349,0.01267312
+"bread, cereal, yogurt",3,34336,0.01266832
+"bread, packaged vegetables fruits, spreads",3,34315,0.01266057
+"fresh fruits, fresh vegetables, specialty cheeses",3,34303,0.01265614
+"fresh fruits, grains rice dried goods, yogurt",3,34298,0.0126543
+"fresh fruits, frozen pizza, yogurt",3,34296,0.01265356
+"chips pretzels, dry pasta, fresh vegetables",3,34269,0.0126436
+"fresh fruits, soft drinks, water seltzer sparkling water",3,34243,0.01263401
+"fresh vegetables, hot dogs bacon sausage, lunch meat",3,34242,0.01263364
+"chips pretzels, eggs, yogurt",3,34231,0.01262958
+"packaged cheese, soup broth bouillon, yogurt",3,34212,0.01262257
+"fresh fruits, popcorn jerky, yogurt",3,34169,0.01260671
+"energy granola bars, packaged vegetables fruits, soy lactosefree",3,34165,0.01260523
+"chips pretzels, energy granola bars, yogurt",3,34147,0.01259859
+"baking ingredients, fresh vegetables, soy lactosefree",3,34141,0.01259637
+"fresh fruits, soup broth bouillon, water seltzer sparkling water",3,34107,0.01258383
+"packaged cheese, pasta sauce, yogurt",3,34085,0.01257571
+"breakfast bakery, packaged cheese, yogurt",3,34073,0.01257129
+"fresh vegetables, ice cream ice, water seltzer sparkling water",3,34057,0.01256538
+"breakfast bakery, milk, yogurt",3,34046,0.01256132
+"bread, packaged cheese, refrigerated",3,34041,0.01255948
+"cereal, fresh fruits, frozen produce",3,34037,0.012558
+"fresh herbs, frozen produce, packaged vegetables fruits",3,34024,0.01255321
+"milk, spreads, yogurt",3,33974,0.01253476
+"canned meals beans, packaged cheese, yogurt",3,33968,0.01253255
+"crackers, eggs, packaged vegetables fruits",3,33948,0.01252517
+"nuts seeds dried fruit, packaged cheese, yogurt",3,33924,0.01251631
+"frozen breakfast, packaged cheese, yogurt",3,33889,0.0125034
+"instant foods, packaged cheese, packaged vegetables fruits",3,33886,0.01250229
+"fresh fruits, oils vinegars, soy lactosefree",3,33878,0.01249934
+"fresh fruits, granola, packaged vegetables fruits",3,33871,0.01249676
+"oils vinegars, packaged cheese, packaged vegetables fruits",3,33752,0.01245285
+"fresh fruits, hot cereal pancake mixes, milk",3,33720,0.01244105
+"canned jarred vegetables, fresh fruits, soup broth bouillon",3,33711,0.01243773
+"crackers, lunch meat, packaged vegetables fruits",3,33668,0.01242186
+"nuts seeds dried fruit, packaged vegetables fruits, soy lactosefree",3,33624,0.01240563
+"oils vinegars, packaged vegetables fruits, yogurt",3,33609,0.01240009
+"butter, packaged cheese, yogurt",3,33596,0.0123953
+"instant foods, packaged vegetables fruits, yogurt",3,33563,0.01238312
+"bread, other creams cheeses, packaged cheese",3,33562,0.01238275
+"butter, eggs, fresh vegetables",3,33559,0.01238164
+"bread, fresh vegetables, juice nectars",3,33527,0.01236984
+"chips pretzels, fresh fruits, fruit vegetable snacks",3,33500,0.01235988
+"dry pasta, fresh vegetables, soy lactosefree",3,33489,0.01235582
+"dry pasta, milk, yogurt",3,33485,0.01235434
+"fresh herbs, fresh vegetables, refrigerated",3,33478,0.01235176
+"chips pretzels, fresh vegetables, juice nectars",3,33475,0.01235065
+"fresh dips tapenades, frozen produce, packaged vegetables fruits",3,33462,0.01234586
+"frozen breakfast, milk, yogurt",3,33460,0.01234512
+"fresh vegetables, packaged vegetables fruits, popcorn jerky",3,33450,0.01234143
+"fresh fruits, fresh vegetables, latino foods",3,33420,0.01233036
+"fresh herbs, fresh vegetables, spices seasonings",3,33410,0.01232667
+"bread, ice cream ice, packaged vegetables fruits",3,33396,0.01232151
+"baby food formula, fresh vegetables, packaged cheese",3,33350,0.01230453
+"coffee, fresh fruits, milk",3,33341,0.01230121
+"chips pretzels, hot dogs bacon sausage, packaged vegetables fruits",3,33338,0.01230011
+"fresh vegetables, hot dogs bacon sausage, soy lactosefree",3,33251,0.01226801
+"fresh fruits, packaged cheese, spices seasonings",3,33232,0.012261
+"butter, chips pretzels, fresh fruits",3,33227,0.01225915
+"packaged vegetables fruits, soy lactosefree, spreads",3,33205,0.01225104
+"fresh fruits, poultry counter, yogurt",3,33192,0.01224624
+"fresh fruits, frozen produce, spreads",3,33178,0.01224107
+"bread, frozen produce, packaged cheese",3,33145,0.0122289
+"eggs, fresh herbs, packaged vegetables fruits",3,33121,0.01222004
+"bread, energy granola bars, fresh vegetables",3,33117,0.01221857
+"fresh vegetables, grains rice dried goods, yogurt",3,33109,0.01221562
+"crackers, frozen produce, packaged vegetables fruits",3,33040,0.01219016
+"fresh vegetables, soup broth bouillon, water seltzer sparkling water",3,33002,0.01217614
+"dry pasta, fresh fruits, frozen produce",3,32993,0.01217282
+"eggs, fresh fruits, juice nectars",3,32992,0.01217245
+"eggs, water seltzer sparkling water, yogurt",3,32970,0.01216433
+"packaged vegetables fruits, soup broth bouillon, soy lactosefree",3,32952,0.01215769
+"fresh herbs, milk, yogurt",3,32914,0.01214367
+"fresh fruits, spices seasonings, yogurt",3,32907,0.01214109
+"cereal, chips pretzels, yogurt",3,32869,0.01212707
+"condiments, fresh fruits, milk",3,32862,0.01212449
+"fresh fruits, frozen produce, other creams cheeses",3,32858,0.01212301
+"bread, fresh vegetables, pasta sauce",3,32825,0.01211083
+"fresh fruits, frozen produce, hot dogs bacon sausage",3,32822,0.01210973
+"fresh vegetables, juice nectars, soy lactosefree",3,32817,0.01210788
+"fresh vegetables, lunch meat, refrigerated",3,32803,0.01210272
+"crackers, fresh fruits, other creams cheeses",3,32796,0.01210013
+"fresh fruits, hot cereal pancake mixes, packaged cheese",3,32783,0.01209534
+"bread, milk, soy lactosefree",3,32770,0.01209054
+"fresh fruits, frozen pizza, packaged cheese",3,32754,0.01208464
+"baking ingredients, milk, packaged vegetables fruits",3,32742,0.01208021
+"crackers, fresh fruits, nuts seeds dried fruit",3,32729,0.01207542
+"crackers, fresh fruits, spreads",3,32652,0.01204701
+"canned jarred vegetables, packaged cheese, yogurt",3,32635,0.01204073
+"eggs, fresh fruits, spreads",3,32635,0.01204073
+"bread, breakfast bakery, fresh vegetables",3,32598,0.01202708
+"fresh vegetables, instant foods, milk",3,32571,0.01201712
+"frozen appetizers sides, packaged cheese, packaged vegetables fruits",3,32540,0.01200568
+"fresh vegetables, spices seasonings, yogurt",3,32532,0.01200273
+"bread, fresh herbs, packaged vegetables fruits",3,32526,0.01200052
+"fresh vegetables, oils vinegars, soy lactosefree",3,32510,0.01199461
+"chips pretzels, other creams cheeses, packaged vegetables fruits",3,32504,0.0119924
+"chips pretzels, fresh fruits, pasta sauce",3,32490,0.01198724
+"canned meals beans, fresh fruits, fresh herbs",3,32447,0.01197137
+"fresh vegetables, frozen meals, milk",3,32441,0.01196916
+"eggs, hot dogs bacon sausage, packaged vegetables fruits",3,32438,0.01196805
+"crackers, water seltzer sparkling water, yogurt",3,32436,0.01196731
+"canned jarred vegetables, chips pretzels, fresh vegetables",3,32419,0.01196104
+"crackers, fresh vegetables, refrigerated",3,32419,0.01196104
+"fresh fruits, hot dogs bacon sausage, refrigerated",3,32391,0.01195071
+"cereal, fresh fruits, lunch meat",3,32386,0.01194886
+"fresh herbs, fresh vegetables, oils vinegars",3,32365,0.01194112
+"bread, fresh vegetables, tortillas flat bread",3,32347,0.01193448
+"fresh vegetables, packaged vegetables fruits, preserved dips spreads",3,32344,0.01193337
+"energy granola bars, fresh fruits, frozen produce",3,32322,0.01192525
+"fresh fruits, frozen meals, soy lactosefree",3,32308,0.01192009
+"condiments, packaged cheese, packaged vegetables fruits",3,32291,0.01191381
+"candy chocolate, fresh vegetables, yogurt",3,32279,0.01190939
+"canned meals beans, fresh vegetables, soup broth bouillon",3,32261,0.01190275
+"breakfast bakery, fresh fruits, soy lactosefree",3,32254,0.01190016
+"fresh fruits, milk, tea",3,32185,0.01187471
+"packaged cheese, soy lactosefree, water seltzer sparkling water",3,32164,0.01186696
+"fresh fruits, packaged vegetables fruits, salad dressing toppings",3,32160,0.01186548
+"fresh dips tapenades, fresh vegetables, lunch meat",3,32147,0.01186069
+"fresh fruits, frozen produce, juice nectars",3,32098,0.01184261
+"baking ingredients, bread, fresh fruits",3,32084,0.01183744
+"fresh herbs, fresh vegetables, other creams cheeses",3,32076,0.01183449
+"chips pretzels, milk, refrigerated",3,32075,0.01183412
+"dry pasta, eggs, fresh fruits",3,32070,0.01183228
+"fresh fruits, lunch meat, other creams cheeses",3,32070,0.01183228
+"fresh vegetables, hot cereal pancake mixes, yogurt",3,32060,0.01182859
+"frozen appetizers sides, packaged vegetables fruits, yogurt",3,32050,0.0118249
+"fresh fruits, fresh vegetables, prepared meals",3,32044,0.01182268
+"baby food formula, milk, yogurt",3,32013,0.01181125
+"milk, nuts seeds dried fruit, yogurt",3,32000,0.01180645
+"buns rolls, fresh fruits, packaged vegetables fruits",3,31995,0.0118046
+"bread, cereal, packaged cheese",3,31982,0.01179981
+"fresh vegetables, packaged vegetables fruits, salad dressing toppings",3,31971,0.01179575
+"fresh fruits, frozen breakfast, soy lactosefree",3,31908,0.01177251
+"chips pretzels, fresh fruits, tortillas flat bread",3,31907,0.01177214
+"fresh fruits, fresh herbs, refrigerated",3,31906,0.01177177
+"eggs, energy granola bars, fresh fruits",3,31883,0.01176328
+"bread, dry pasta, packaged vegetables fruits",3,31881,0.01176254
+"fresh vegetables, other creams cheeses, soy lactosefree",3,31873,0.01175959
+"fresh fruits, pasta sauce, soy lactosefree",3,31869,0.01175812
+"baby food formula, milk, packaged vegetables fruits",3,31852,0.01175184
+"fresh vegetables, juice nectars, refrigerated",3,31838,0.01174668
+"fresh vegetables, poultry counter, yogurt",3,31831,0.0117441
+"canned jarred vegetables, eggs, fresh fruits",3,31831,0.0117441
+"dry pasta, fresh vegetables, frozen produce",3,31823,0.01174115
+"chips pretzels, eggs, milk",3,31779,0.01172491
+"cream, eggs, fresh vegetables",3,31741,0.01171089
+"eggs, lunch meat, packaged cheese",3,31735,0.01170868
+"bread, chips pretzels, lunch meat",3,31732,0.01170757
+"ice cream ice, packaged vegetables fruits, soy lactosefree",3,31723,0.01170425
+"chips pretzels, other creams cheeses, packaged cheese",3,31722,0.01170388
+"crackers, packaged cheese, water seltzer sparkling water",3,31650,0.01167732
+"fresh fruits, packaged cheese, paper goods",3,31634,0.01167141
+"fresh fruits, other creams cheeses, refrigerated",3,31592,0.01165592
+"energy granola bars, fresh fruits, lunch meat",3,31590,0.01165518
+"canned meals beans, packaged vegetables fruits, soy lactosefree",3,31566,0.01164632
+"coffee, fresh fruits, packaged cheese",3,31541,0.0116371
+"chips pretzels, fresh fruits, frozen appetizers sides",3,31538,0.01163599
+"fresh vegetables, fruit vegetable snacks, yogurt",3,31426,0.01159467
+"frozen produce, lunch meat, packaged vegetables fruits",3,31378,0.01157696
+"canned meals beans, eggs, fresh fruits",3,31364,0.0115718
+"crackers, lunch meat, packaged cheese",3,31359,0.01156995
+"fresh fruits, ice cream ice, lunch meat",3,31349,0.01156626
+"canned fruit applesauce, fresh fruits, fresh vegetables",3,31312,0.01155261
+"bread, packaged vegetables fruits, soup broth bouillon",3,31307,0.01155077
+"bread, energy granola bars, packaged vegetables fruits",3,31299,0.01154781
+"doughs gelatins bake mixes, fresh fruits, fresh vegetables",3,31276,0.01153933
+"crackers, soy lactosefree, yogurt",3,31251,0.0115301
+"canned jarred vegetables, fresh vegetables, water seltzer sparkling water",3,31245,0.01152789
+"chips pretzels, juice nectars, packaged vegetables fruits",3,31243,0.01152715
+"fresh vegetables, hot dogs bacon sausage, water seltzer sparkling water",3,31235,0.0115242
+"canned meals beans, eggs, fresh vegetables",3,31231,0.01152273
+"fruit vegetable snacks, packaged vegetables fruits, yogurt",3,31205,0.01151313
+"fresh vegetables, juice nectars, water seltzer sparkling water",3,31199,0.01151092
+"candy chocolate, packaged vegetables fruits, yogurt",3,31197,0.01151018
+"butter, fresh fruits, soy lactosefree",3,31170,0.01150022
+"crackers, fresh fruits, hot dogs bacon sausage",3,31170,0.01150022
+"energy granola bars, milk, packaged cheese",3,31160,0.01149653
+"juice nectars, milk, packaged cheese",3,31153,0.01149395
+"fresh fruits, fresh vegetables, frozen vegan vegetarian",3,31148,0.0114921
+"breakfast bakery, fresh fruits, other creams cheeses",3,31140,0.01148915
+"chips pretzels, ice cream ice, packaged cheese",3,31124,0.01148325
+"dry pasta, eggs, fresh vegetables",3,31093,0.01147181
+"butter, fresh fruits, water seltzer sparkling water",3,31088,0.01146997
+"chips pretzels, lunch meat, milk",3,31080,0.01146701
+"breakfast bakery, fresh fruits, water seltzer sparkling water",3,31065,0.01146148
+"breakfast bakery, eggs, fresh fruits",3,31047,0.01145484
+"bread, chips pretzels, crackers",3,31043,0.01145336
+"fresh vegetables, grains rice dried goods, packaged cheese",3,31034,0.01145004
+"energy granola bars, fresh dips tapenades, fresh fruits",3,31034,0.01145004
+"eggs, fresh vegetables, ice cream ice",3,31032,0.0114493
+"crackers, packaged vegetables fruits, refrigerated",3,30996,0.01143602
+"frozen produce, packaged cheese, soy lactosefree",3,30990,0.01143381
+"eggs, fresh fruits, nuts seeds dried fruit",3,30975,0.01142827

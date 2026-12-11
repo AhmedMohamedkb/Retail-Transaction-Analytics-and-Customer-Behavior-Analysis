@@ -1,0 +1,3 @@
+"""Retail Transaction Analytics and Customer Behavior Analysis package."""
+
+__version__ = "1.0.0"
