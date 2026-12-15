@@ -70,7 +70,7 @@ def links_docx() -> bytes:
     # What is in this zip
     doc.add_heading("In this zip", 1)
     table(doc, [("1_Final_Report.pdf", "The technical report (IEEE format)"),
-                ("2_Project_Presentation.pptx", "The presentation (speaker notes under each slide)"),
+                ("2_Project_Presentation.pptx", "The presentation"),
                 ("3_Project_Links_and_How_to_Run.docx", "This file")], ["File", "What it is"])
 
     # Where the full project is

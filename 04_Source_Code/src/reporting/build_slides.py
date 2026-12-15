@@ -1,7 +1,7 @@
 """Build the project presentation (PowerPoint) from the results in 03_Results.
 
 The results are read from the Kaggle run, so the slides match the report and the website. The charts are normal
-PowerPoint charts (right click -> Edit Data). Each slide has speaker notes: who presents it and what to say.
+PowerPoint charts (right click -> Edit Data). The slides have no speaker notes.
 
 Run (from 04_Source_Code):  python -m src.reporting.build_slides
 Writes: 05_Documentation/Presentation/Project_Presentation.pptx
@@ -294,7 +294,6 @@ def build() -> Path:
     T = load_output_table
     cfg = load_config()
     proj, team = cfg["project"], cfg["project"]["team"]
-    a, b = team[0]["name"].split()[0], team[1]["name"].split()[0]   # first names, used in the speaker notes
     figs = resolve_path("03_Results") / "figures"
 
     man = M("pipeline_execution_manifest.json")
@@ -319,16 +318,14 @@ def build() -> Path:
     prs.core_properties.title, prs.core_properties.author = proj["title"], ""
     prs.core_properties.last_modified_by = prs.core_properties.comments = ""
 
-    def slide(title: str, notes: str, layout=light):
-        """Add a slide with a title and speaker notes."""
+    def slide(title: str, layout=light):
+        """Add a slide with a title."""
         s = prs.slides.add_slide(layout)
         s.shapes.title.text = title
-        s.notes_slide.notes_text_frame.text = notes
         return s
 
     # 1 -------------------------------------------------------------------------------------------------------- title
-    s = slide(proj["title"], f"[{a}] Good morning. We are {a} and {b}. Our project uses Apache Spark to study real online "
-              "grocery orders, and to suggest the next product while the customer is filling the cart.", dark)
+    s = slide(proj["title"], dark)
     tf = s.placeholders[1].text_frame
     lines = [f"{m['name']} ({m['id']})" for m in team] + [proj["course"] + ", MSA University", "Supervised by Dr. Rabab Nabawy"]
     tf.text = lines[0]
@@ -336,12 +333,7 @@ def build() -> Path:
         tf.add_paragraph().text = ln
 
     # 2 ------------------------------------------------------------------------------------------------------ problem
-    s = slide("What should the store suggest next?",
-              f"[{a}] Imagine a customer with strawberries, spinach and avocado in the cart. What should the store suggest?\n"
-              "The classic answer is association rules: customers who bought A also bought B.\n"
-              "The usual way is one set of rules for everybody. But people shop differently. So our question is: if we learn "
-              "separate rules for each group of customers, do we get better suggestions on their next orders?\n"
-              "It is not obvious. A group has fewer orders to learn from, and a new customer has no group.")
+    s = slide("What should the store suggest next?")
     for i, item in enumerate(("Organic\nstrawberries", "Organic baby\nspinach", "Organic Hass\navocado")):
         card(s, 0.6 + i * 2.5, 1.75, 2.2, 1.25, [item.replace("\n", " ")], WHITE if False else TINT, 18, DARK,
              MSO_ANCHOR.MIDDLE, PP_ALIGN.CENTER, name="Cart item")
@@ -357,12 +349,7 @@ def build() -> Path:
              margin=0.3, anchor=MSO_ANCHOR.MIDDLE)
 
     # 3 ------------------------------------------------------------------------------------------------------ dataset
-    s = slide(f"The data: {oi['rows'] / 1e6:.1f} million real order items",
-              f"[{a}] We use the Instacart dataset from Kaggle. It has 3.4 million orders from about 206 thousand customers.\n"
-              "It is six CSV files, about 680 megabytes. One row means one product in one order.\n"
-              "Why this dataset? Every order is a real basket, and the orders of each customer are numbered, so we can learn "
-              "from old orders and test on the last one.\n"
-              "It has limits: no prices and no calendar dates.")
+    s = slide(f"The data: {oi['rows'] / 1e6:.1f} million real order items")
     stats = [(f"{oi['rows'] / 1e6:.1f}M", "order items"), (f"{od['rows'] / 1e6:.2f}M", "orders"),
              (f"{od['customers'] / 1e3:.0f}K", "customers"), (f"{kpi['catalog_products'] / 1e3:.1f}K", "products")]
     for i, (big, small) in enumerate(stats):
@@ -375,14 +362,7 @@ def build() -> Path:
         text(s, 0.6 + i * 4.15, 3.95, 3.75, 2.5, [(head, 20, DARK, True), (body, 17, INK, False)], name=head)
 
     # 4 ----------------------------------------------------------------------------------------------------- pipeline
-    s = slide("One Spark pipeline runs everything",
-              f"[{b}] This is our pipeline. Everything heavy runs on Apache Spark.\n"
-              "Bronze is an exact copy of the raw files. Silver is the clean data. Gold is the summary tables. They are stored "
-              "with Delta Lake.\nThen Spark MLlib trains the models: K-Means and FP-Growth. At the end we test, and the website "
-              f"shows the results.\nThe full run took {hours:.1f} hours on Kaggle. To be clear: it is one machine with "
-              f"{env['cpu_cores']} cores, not a cluster. The same code can run on a cluster.\n"
-              "If asked 'why not Hadoop MapReduce?': K-Means passes over the same data many times. MapReduce writes to disk "
-              "after every step; Spark can keep the data in memory.")
+    s = slide("One Spark pipeline runs everything")
     steps = [("Bronze", "Exact copy of the raw files", "Delta Lake"), ("Silver", "Checked, typed and joined", "Spark DataFrames"),
              ("Gold", "Summary tables and EDA", "Spark SQL"), ("Models", "K-Means and FP-Growth", "Spark MLlib"),
              ("Test", "Suggestions on unseen orders", "Spark + Python"), ("Website", "Explore and try the model", "Streamlit")]
@@ -400,13 +380,7 @@ def build() -> Path:
 
     # 5 ----------------------------------------------------------------------------------------------------- cleaning
     n = lambda v: f"{v:,.0f}"
-    s = slide("Cleaning: every row is accounted for",
-              f"[{a}] We check every row: is the ID valid, does the product exist, is it repeated in the same order?\n"
-              "A bad row is not deleted. It goes to a Quarantine table with the reason.\n"
-              f"The result: {n(quality['original_bronze_row_count'])} rows in, and the same number out. Nothing was rejected, "
-              "because this public dataset is already clean. The checks still run every time.\n"
-              "The only missing value is 'days since the last order', and it is missing exactly for first orders. So we keep "
-              "it empty. We do not invent a value.")
+    s = slide("Cleaning: every row is accounted for")
     card(s, 0.6, 1.75, 3.5, 1.6, [(n(quality["original_bronze_row_count"]), 30, WHITE, True), ("raw rows (Bronze)", 16, WHITE, False)],
          DARK, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0)
     arrow(s, 4.25, 2.35, 0.45, 0.36)
@@ -426,12 +400,7 @@ def build() -> Path:
     bs = T("basket_size_distribution").sort_values("basket_size")
     cr = T("cart_position_reorder").sort_values("cart_position")
     bs30, cr15 = bs[bs["basket_size"] <= 30], cr[cr["cart_position"] <= 15]
-    s = slide("Customers start with their routine products",
-              f"[{a}] On the left: how many products are in an order. The average is {kpi['avg_basket_items']:.0f}, and "
-              f"{kpi['multi_item_order_pct']:.0f} percent of orders have two products or more. This is good for us, because "
-              "rules need products bought together.\n"
-              f"On the right: products added first are repeated purchases {cr['reorder_rate_pct'].iloc[0]:.0f} percent of the "
-              "time. This goes down for later products. So people start with their usual products, then add new things.")
+    s = slide("Customers start with their routine products")
     chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 0.6, 1.55, 5.95, 3.95, [str(v) for v in bs30["basket_size"]],
           [("Orders (thousands)", bs30["orders"] / 1e3, GREEN)], "Orders by number of products (thousands)", labels=False,
           axis=True, gap=25, x_title="Products in the order (30 or fewer shown)")
@@ -447,13 +416,7 @@ def build() -> Path:
     prof = taste["cluster_profiles"]
     key = lambda g: "share_" + re.sub(r"[^a-z0-9]+", "_", g.lower()).strip("_")
     show = ["produce", "dairy eggs", "snacks", "beverages"]
-    s = slide("Two ways to group customers with K-Means",
-              f"[{b}] We grouped customers in two ways with K-Means.\n"
-              "The first is RFM: how often they buy and how much. It tells us who is valuable.\n"
-              "The second is taste: what they buy. For each customer we take the share of every department, plus organic products.\n"
-              f"K-Means gave {rfm['selected_k']} RFM groups and {taste['selected_k']} taste groups. We chose K with the Silhouette score.\n"
-              "Taste has one more advantage: a new customer has no history, but we can guess their taste group from the cart.\n"
-              "To be honest: the Silhouette of taste is lower, so these groups overlap more.")
+    s = slide("Two ways to group customers with K-Means")
     for y, head, body, col in (
             (1.65, "RFM: how much they buy",
              f"{rfm['selected_k']} groups. Days between orders, number of orders, number of items. Silhouette {rfm['selected_k_metrics']['silhouette_score']:.2f}. "
@@ -471,15 +434,7 @@ def build() -> Path:
     ch.plots[0].overlap = 100
 
     # 8 ------------------------------------------------------------------------------------------------------- method
-    s = slide("Learn on old orders, test on the last one",
-              f"[{b}] This is how we made the test fair.\n"
-              "We mine the rules with FP-Growth from the old orders. We choose the settings, like minimum support and confidence, "
-              "on validation orders. Then we test one time only on the last order.\n"
-              "In the test we hide the last product the customer added, and ask the rules to guess it with five suggestions. If the "
-              "hidden product is one of the five, it is a hit. This is Hit at 5.\n"
-              f"We compare four methods, and also a very simple one: always suggest the most popular products.\n"
-              "To be honest: the groups were built on all training orders, including the validation ones. The test orders were "
-              "never used.")
+    s = slide("Learn on old orders, test on the last one")
     flow = [("1. Train", f"{split['train_orders'] / 1e6:.2f}M earlier orders. FP-Growth finds the rules."),
             ("2. Validate", f"{rp['tuning']['validation_baskets']:,} orders. Choose support and confidence."),
             ("3. Test once", f"{rp['test_population']['evaluated_baskets']:,} last orders, never seen before.")]
@@ -503,16 +458,7 @@ def build() -> Path:
     colors = [GREY, GREY, ORANGE, PURPLE, GREEN]
     vp = [pop(rp)["hit_rate_at_5_pct"]] + [cp[H][m] for m in order]
     vc = [pop(rc)["hit_rate_at_5_pct"]] + [cc[H][m] for m in order]
-    s = slide("Grouping by taste helps, grouping by RFM does not",
-              f"[{b}] This is our main result, for returning customers.\n"
-              f"On products: the baseline is {vp[1]:.2f} percent. Taste rules reach {vp[3]:.2f}, and the hybrid {vp[4]:.2f}. "
-              f"That is {100 * (vp[4] / vp[1] - 1):.0f} percent better than the baseline.\n"
-              f"RFM is lower on products, and about equal on aisles.\n"
-              "The numbers look small because we guess one exact product out of about 50 thousand, with five tries. Random guessing "
-              "would be about 0.01 percent.\n"
-              f"The margin of error is {tol_p:.2f} points on products and {tol_c:.2f} on aisles. So the hybrid is clearly better than "
-              "the baseline, but the hybrid and taste alone are about equal.\n"
-              "For new customers, no method was clearly better than the baseline.")
+    s = slide("Grouping by taste helps, grouping by RFM does not")
     chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 0.6, 1.55, 6.0, 3.75, cats, [("Hit@5", vp, GREEN)], "Guess the exact product: Hit@5 (%)",
           "0.00", point_colors=colors, max_value=6).category_axis.reverse_order = True
     chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 6.75, 1.55, 6.0, 3.75, cats, [("Hit@5", vc, GREEN)], "Guess the aisle: Hit@5 (%)",
@@ -524,13 +470,7 @@ def build() -> Path:
          16, INK, anchor=MSO_ANCHOR.MIDDLE)
 
     # 10 --------------------------------------------------------------------------------------------- metrics + cost
-    s = slide("Better suggestions cost more time and memory",
-              f"[{b}] Here are precision, recall and F1. There is one hidden product, so recall is the same as Hit at 5. Precision is "
-              "low by design: at most one of the five suggestions can be right.\n"
-              f"The hybrid needs two sets of rules. So mining takes {cost['hybrid']['mining_sec'] / 60:.0f} minutes instead of "
-              f"{cost['global']['mining_sec'] / 60:.0f}, and memory goes from {cost['global']['model_memory_mb']:.0f} to "
-              f"{cost['hybrid']['model_memory_mb']:.0f} megabytes. This is still small, and one cart is answered in less than two "
-              "milliseconds.")
+    s = slide("Better suggestions cost more time and memory")
     P5, R5, F5 = "Precision@5, returning (%)", "Recall@5, returning (%)", "F1@5, returning (%)"
     rows = [["Product level, returning customers", "Precision@5", "Recall@5", "F1@5", "Mining time", "Memory"],
             ["Most popular (reference)", f"{pop(rp)['precision_at_5_pct']:.2f}%", f"{pop(rp)['recall_at_5_pct']:.2f}%",
@@ -548,14 +488,7 @@ def build() -> Path:
     # 11 ------------------------------------------------------------------------------------------------- scalability
     w1, w4 = sp.loc[(100, 1)], sp.loc[(100, 4)]
     pcts = [25, 50, 100]
-    s = slide("More workers help, but one machine has limits",
-              f"[{b}] We ran the same work on 25, 50 and 100 percent of the customers, with one, two and four workers.\n"
-              f"On all the data, four workers are {w4['speedup_vs_1_worker']:.2f} times faster than one, not four times. A likely reason "
-              f"is that the machine has only {env['cpu_cores']} cores, shared with other processes.\n"
-              f"We also compared with pandas. For the steps that both can do, pandas was faster: {pdx.loc[100, 'total_sec']:.0f} seconds "
-              f"against {w4['spark_3_stage_sec']:.0f}. Our data still fits in the memory of one machine, and Spark has extra overhead.\n"
-              "So why Spark? Pandas and scikit-learn have no FP-Growth, which is our longest step, and the same Spark code can run on "
-              "many machines. We did not test a real cluster.\nEach setting was run once.")
+    s = slide("More workers help, but one machine has limits")
     chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 0.6, 1.55, 7.4, 4.9, [f"{p}% of customers" for p in pcts],
           [(f"{w} worker{'s' if w > 1 else ''}", [sp.loc[(p, w), "total_sec"] / 60 for p in pcts], c)
            for w, c in ((1, GREY), (2, ORANGE), (4, GREEN))], "Spark: time for the whole work (minutes)", "0.0", legend=True, gap=60)
@@ -569,12 +502,7 @@ def build() -> Path:
 
     # 12 --------------------------------------------------------------------------------------------------- spark SQL
     q = opt["comparison_table"]
-    s = slide(f"The same Spark query, {tim['speedup_cold_vs_baseline']:.0f} times faster",
-              f"[{b}] This is one analysis query, written four ways. All four give exactly the same answer.\n"
-              f"On the raw files it takes {q[0]['median_runtime_sec']:.0f} seconds. On the clean Silver tables, {q[1]['median_runtime_sec']:.0f}.\n"
-              f"After optimisation, {q[2]['median_runtime_sec']:.1f} seconds. Three ideas made the difference: read only the days we need, "
-              "read only the columns we need, and send the small table to every worker instead of moving the big one.\n"
-              "Each number is the median of three runs.")
+    s = slide(f"The same Spark query, {tim['speedup_cold_vs_baseline']:.0f} times faster")
     chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 0.6, 1.55, 6.9, 4.9, ["Raw files", "Clean tables", "Optimised", "Optimised + cache"],
           [("Seconds", [r["median_runtime_sec"] for r in q], GREEN)], "Time of the same query (seconds, median of 3 runs)", "0.0",
           point_colors=[GREY, GREY, GREEN, GREEN], max_value=110, gap=50).category_axis.reverse_order = True
@@ -585,15 +513,7 @@ def build() -> Path:
              anchor=MSO_ANCHOR.MIDDLE, gap=1)
 
     # 13 -------------------------------------------------------------------------------------------------------- demo
-    s = slide("Live demo: the run and the model",
-              f"[{a}] Now the live demo. Open the notebook and the website before the presentation.\n"
-              "1. Notebook: show the Kaggle notebook with its outputs: the stages and the final summary. This is the real run. We do "
-              f"not run it now, because it takes {hours:.1f} hours.\n"
-              "2. Website, Try the model: the cart has strawberries, spinach and avocado. Show the taste group and the five suggestions.\n"
-              "3. Change 'Rules to use' from Hybrid to All customers. The chance of the first suggestion goes from 46 to 41 percent.\n"
-              "4. Scroll down to 'How likely is B when A is in the cart?': whole milk and banana. 23 percent, against 15 in any order.\n"
-              "5. Main Experiment: show the final comparison.\n"
-              "If the website does not open, use the picture on this slide and explain the same steps.")
+    s = slide("Live demo: the run and the model")
     for i, (head, body) in enumerate((("Show the Kaggle run", "The notebook with its real output"), ("Fill a cart", "See its taste group and five suggestions"),
                                       ("Change the rules", "Compare hybrid with all customers"), ("Pick two products", "How likely are they together?"),
                                       ("Show the test", "The final comparison of the methods"))):
@@ -604,12 +524,7 @@ def build() -> Path:
     picture(s, figs / "website_try_the_model.png", 6.6, 1.55, 6.15, 5.2, "The Try the model page of the website with a cart and five suggestions")
 
     # 14 ------------------------------------------------------------------------------------------------- limitations
-    s = slide("What we did not cover, and what comes next",
-              f"[{a}] We want to be clear about the limits.\n"
-              "Spark ran on one machine, not a cluster. The data has no prices and no dates. We hide only the last product in each "
-              "order. And new customers are simulated: we hid ten percent of the customers from training.\n"
-              "Next, we would add each customer's own repeat purchases, because 59 percent of items are repeats. We would also run on a "
-              "real cluster, and give suggestions live with streaming.")
+    s = slide("What we did not cover, and what comes next")
     for x, head, items, fill, col in (
             (0.6, "Limits", ["One machine with 4 cores, not a real cluster", "No prices and no calendar dates", "Only the last product of an order is hidden",
                              "New customers are simulated (10% held out)", "Each scalability setting was run once"], TINT, INK),
@@ -618,11 +533,7 @@ def build() -> Path:
         card(s, x, 1.7, 5.9, 3.95, [(head, 24, DARK if col == INK else WHITE, True)] + [(t, 18, col, False) for t in items], fill, margin=0.4, gap=12)
 
     # 15 -------------------------------------------------------------------------------------------------- conclusion
-    s = slide("Group customers by what they buy, not only by how much",
-              f"[{a}] To conclude. Rules learned inside taste groups, together with the general rules, gave better suggestions on orders "
-              f"the model had never seen: {vp[4]:.2f} percent against {vp[1]:.2f}. Grouping by RFM did not help.\n"
-              "The whole work runs on Spark and Delta Lake, and every number can be reproduced from the notebooks.\n"
-              "Thank you. We are happy to take your questions.", dark)
+    s = slide("Group customers by what they buy, not only by how much", dark)
     place(s.shapes.title, 0.9, 0.9, 11.5, 1.7)
     sub = s.placeholders[1]
     sub._element.getparent().remove(sub._element)
@@ -633,9 +544,7 @@ def build() -> Path:
     text(s, 0.9, 5.75, 11.5, 0.6, "Thank you. Questions?", 24, WHITE, True)
 
     # 16 ------------------------------------------------------------------------------------------------------ backup
-    s = slide("Backup: proof of the Spark run",
-              "Backup slide, only if asked for evidence. This is the Spark UI of our Kaggle run, opened from the saved event logs: "
-              "2,069 jobs, 2,784 stages and 428,211 tasks, with no failed tasks.")
+    s = slide("Backup: proof of the Spark run")
     picture(s, figs / "spark_ui" / "spark_ui_executors.png", 0.6, 1.55, 12.1, 4.55, "Spark UI executors page of the Kaggle run")
     text(s, 0.6, 6.3, 11.2, 0.5, "Spark UI of the full Kaggle run: 428,211 tasks, 0 failed, 192 GiB read, 4 cores.", 16, INK)
 
