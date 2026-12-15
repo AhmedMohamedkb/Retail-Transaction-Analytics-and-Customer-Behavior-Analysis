@@ -31,6 +31,7 @@ In this zip
 Full project (code, results, notebooks with the Kaggle run, documents, ready-to-run environment)
   Google Drive: {DRIVE_LINK}
   GitHub (code): {GITHUB_LINK}
+  Website demo video: 09_Demo_Video/Website_Demo.mp4 in the Drive folder
 
 How to run on any Windows PC (nothing to install, no Internet needed)
   1. Download the project from the Drive folder and unzip it to a short path, e.g. C:\\CS455_Project

@@ -51,7 +51,8 @@ The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run
     utils/               config, Spark session, Delta/Parquet table helpers, run environment
   website/             Streamlit website: app.py + views/ (8 pages, incl. "Try the model") + components/
   tests/               pytest tests on small synthetic data
-  tools/               make_kaggle_zip.py, build_explorer_index.py, build_python_environment.py
+  tools/               make_kaggle_zip.py, build_explorer_index.py, build_python_environment.py,
+                       make_submission.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
 05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint)
 06_Related_Work/     literature review, project guidelines, verified_references.md (checked IEEE list)
@@ -59,6 +60,7 @@ The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip
 08_Python_Environment/  Python 3.13 + packages, Java 17, Hadoop winutils, Delta Lake jars (made by
                      tools/build_python_environment.py; about 1.2 GB, so it is shared on Google Drive, not GitHub)
+09_Demo_Video/       Website_Demo.mp4: a short video tour of the website (shared on Google Drive, not GitHub)
 ```
 
 ## Method
