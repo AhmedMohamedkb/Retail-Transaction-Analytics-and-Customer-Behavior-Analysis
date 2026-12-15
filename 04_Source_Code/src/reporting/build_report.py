@@ -141,10 +141,13 @@ class Citations:
     """Turns [@key] and [@a,@b] in the text into IEEE numbers [1], [2] in order of first use."""
 
     def __init__(self):
+        """Start with no references used."""
         self.order: List[str] = []
 
     def __call__(self, text: str) -> str:
+        """Replace every [@key] in the text with its IEEE number."""
         def one(m):
+            """Numbers of the keys in one [@...] group, e.g. [@a,@b] -> [1], [2]."""
             out = []
             for key in re.findall(r"@([a-z0-9]+)", m.group(0)):
                 if key not in REFS:
@@ -160,6 +163,7 @@ class Citations:
 # The report
 # =====================================================================================================================
 def build() -> Path:
+    """Fill the IEEE template with the project text, tables and figures, and save the Word report."""
     cfg = load_config()
     proj = cfg.get("project", {})
     team = proj.get("team") or []
@@ -499,6 +503,7 @@ def build() -> Path:
 
     # ================================================================== VIII.A Analytical results
     def cost_row(m):
+        """Mining time and model memory of one method, as text."""
         c = cost[m]
         return f"{c['mining_sec']:,.0f}", f"{c['model_memory_mb']:.1f}"
     rows = [["Most popular (reference)", f"{pop_p['returning_customers']['hit_rate_at_5_pct']:.2f}",
@@ -784,6 +789,7 @@ def _top_rules(rules: pd.DataFrame, lookup: pd.DataFrame, k: int = 2) -> Dict[st
     one = rules[rules["antecedent_str"].str.count(",") == 0]       # one product → one product: easy to read
 
     def pick(df: pd.DataFrame) -> List[List[str]]:
+        """Keep rules whose two products were not listed yet (A->B and B->A count once)."""
         out, seen = [], set()
         for row in df.itertuples(index=False):
             pair = frozenset((row.antecedent_str, row.consequent_str))

@@ -12,6 +12,7 @@ from src.utils.table_io import write_table
 
 def ensure_dir(path: Union[str, Path]) -> Path:
     """Create the folder if it does not exist and return it."""
+    # Turn a project path into a full path
     p = resolve_path(str(path))
     p.mkdir(parents=True, exist_ok=True)
     return p
@@ -19,6 +20,7 @@ def ensure_dir(path: Union[str, Path]) -> Path:
 
 def save_json_metrics(data: Union[Dict[str, Any], List[Any]], filename: str, subdir: str = "03_Results/metrics") -> Path:
     """Save a dictionary or list of metrics as formatted JSON."""
+    # Write the JSON into 03_Results/metrics
     out_dir = ensure_dir(subdir)
     out_path = out_dir / filename
     with open(out_path, "w", encoding="utf-8") as f:
@@ -28,6 +30,7 @@ def save_json_metrics(data: Union[Dict[str, Any], List[Any]], filename: str, sub
 
 def load_json_metrics(filename: str, subdir: str = "03_Results/metrics") -> Any:
     """Load a JSON metrics file if it exists, otherwise return None."""
+    # Path of the JSON file
     target = resolve_path(subdir) / filename
     if not target.exists():
         return None
@@ -51,9 +54,11 @@ def export_gold_dataframe(
         gold_path = ensure_dir(gold_dir) / table_name
         write_table(spark_df, gold_path)                      # full table in the Lakehouse
 
+    # Small copy for the website
     out_tables_dir = ensure_dir(tables_dir)
     limited_df = spark_df.limit(max_export_rows)              # safety cap on the number of rows
     rows = limited_df.collect()
+    # Spark rows -> pandas table
     columns = spark_df.columns
     pdf = pd.DataFrame([r.asDict(recursive=True) for r in rows], columns=columns)
 
@@ -64,6 +69,7 @@ def export_gold_dataframe(
                 lambda x: ", ".join(str(i) for i in x) if isinstance(x, (list, tuple, set)) else x
             )
 
+    # Save as CSV and Parquet
     csv_path = out_tables_dir / f"{table_name}.csv"
     pq_path = out_tables_dir / f"{table_name}.parquet"
     if write_csv:

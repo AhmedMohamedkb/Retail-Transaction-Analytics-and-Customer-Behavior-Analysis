@@ -11,6 +11,7 @@ from website.components.data_loader import metric
 BLUE, ORANGE, GREEN, AMBER, PINK, PURPLE, RED = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6", "#e34948"
 NAVY, INK, INK_2, MUTED, LINE, BG = "#0f1f3d", "#0b0b0b", "#4a4a46", "#7c7b75", "#e6e7ec", "#f5f6f9"
 
+# The stylesheet of the whole site (fonts, colours, cards, boxes)
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -116,12 +117,14 @@ def _html(s: str) -> None:
 # ---------------------------------------------------------------------------
 def page_header(eyebrow: str, title: str, lead: str) -> None:
     """Page title with a small label above and a short introduction below."""
+    # Title block, then the warning if the results are not the full run
     _html(f"<div class='page-head'><div class='eyebrow'>{eyebrow}</div><h1>{title}</h1><p>{lead}</p></div>")
     scope_banner()
 
 
 def hero(eyebrow: str, title: str, lead: str, chips: Iterable[str] = ()) -> None:
     """Large title block of the home page with small chips."""
+    # Small rounded labels under the title
     chip_html = "".join(f"<span class='chip'>{escape(c)}</span>" for c in chips)
     _html(f"<div class='hero'><div class='eyebrow'>{eyebrow}</div><h1>{title}</h1><p>{lead}</p>"
           f"<div class='chips'>{chip_html}</div></div>")
@@ -130,6 +133,7 @@ def hero(eyebrow: str, title: str, lead: str, chips: Iterable[str] = ()) -> None
 
 def section(num: int, title: str, caption: str = "") -> None:
     """Numbered section title with an optional caption."""
+    # Number in a dark square, then the title
     _html(f"<div class='sec'><div class='num'>{num}</div><div class='tt'>{title}</div></div>")
     if caption:
         _html(f"<div class='sec-cap'>{caption}</div>")
@@ -137,8 +141,10 @@ def section(num: int, title: str, caption: str = "") -> None:
 
 def kpis(items: Sequence[Tuple], cols: Optional[int] = None) -> None:
     """items: (label, value, sub[, color]). A color adds a colored top border."""
+    # One column per card unless a number of columns is given
     cols = cols or len(items)
     cards = []
+    # Build the HTML of each card
     for it in items:
         label, value, sub = it[0], it[1], it[2] if len(it) > 2 else ""
         color = it[3] if len(it) > 3 else None
@@ -146,13 +152,16 @@ def kpis(items: Sequence[Tuple], cols: Optional[int] = None) -> None:
         style = f" style='--c:{color}'" if color else ""
         cards.append(f"<div class='{cls}'{style}><div class='l'>{label}</div><div class='v'>{value}</div>"
                      f"<div class='s'>{sub}</div></div>")
+    # Put the cards in a grid
     _html(f"<div class='kpis' style='grid-template-columns:repeat({cols},minmax(0,1fr))'>{''.join(cards)}</div>")
 
 
 def cards(items: Sequence[Tuple], cols: Optional[int] = None) -> None:
     """items: (title, body[, dot color])."""
+    # One column per card unless a number of columns is given
     cols = cols or len(items)
     html = []
+    # Each card: optional coloured dot, title and text
     for it in items:
         dot = f"<span class='dot' style='background:{it[2]}'></span>" if len(it) > 2 and it[2] else ""
         html.append(f"<div class='card'><div class='h'>{dot}{it[0]}</div><div class='b'>{it[1]}</div></div>")
@@ -167,6 +176,7 @@ def callout(text: str, kind: str = "info") -> None:
 def flow(steps: Sequence[Tuple[str, str, str]]) -> None:
     """steps: (small label, name, description) joined by arrows."""
     parts = []
+    # One box per step with an arrow between boxes
     for i, (k, name, d) in enumerate(steps):
         if i:
             parts.append("<div class='ar'>→</div>")
@@ -186,6 +196,7 @@ def note(text: str) -> None:
 
 def scope_banner() -> None:
     """Warn when the results are not from the full Kaggle run."""
+    # The run summary says which mode the pipeline ran in
     manifest = metric("pipeline_execution_manifest.json")
     mode = manifest.get("execution_mode")
     if manifest and mode != "full":
@@ -203,6 +214,7 @@ def require(*items: Optional[object]) -> bool:
             return bool(i.empty)
         return len(i) == 0
 
+    # If anything is missing, show how to get the results
     if any(missing(i) for i in items):
         callout("This part has no results yet. Run <code>02_Notebooks/1_Instacart_Full_Pipeline_Kaggle.ipynb</code> on Kaggle, "
                 "then unzip its <code>instacart_results.zip</code> into the project's <code>03_Results</code> folder.", "warn")
@@ -256,6 +268,7 @@ def short(x) -> str:
         v = float(x)
     except (TypeError, ValueError):
         return "–"
+    # Use B, M or K for billions, millions and thousands
     for div, suf in ((1e9, "B"), (1e6, "M"), (1e3, "K")):
         if abs(v) >= div:
             return f"{v / div:.1f}{suf}" if v / div >= 100 else f"{v / div:.2f}{suf}"

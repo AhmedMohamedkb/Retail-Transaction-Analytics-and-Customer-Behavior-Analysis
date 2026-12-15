@@ -11,12 +11,25 @@ about 3.4 million real online grocery orders (33.8 million order items) from abo
 rules mined on *all customers together* (global FP-Growth)? Two kinds of segments are compared: RFM-style segments
 (customer value) and taste segments (what customers buy).
 
+## Quick start on any Windows PC (nothing to install)
+
+The folder `08_Python_Environment` contains everything the project needs: Python 3.13 with the packages, Java 17,
+Spark 4.0 + Delta Lake, and the Hadoop helpers for Windows. No Internet connection is needed.
+
+1. Unzip the project to a short path, e.g. `C:\CS455_Project` (Windows Explorer cannot unzip very long paths).
+2. Double-click **`3_Open_Website.bat`**: the dashboard opens in the browser (http://localhost:8501).
+3. Optional: double-click **`4_Run_Tests.bat`** to run the 32 automated tests (Spark, Delta Lake, models, website).
+
+The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run" below. Its results are already in
+`03_Results`, and the Spark event logs of that run are in `07_Exports/instacart_spark_event_logs.zip`.
+
 ## Project structure
 
 ```text
-1_Install_Requirements.bat    installs Python packages, Java 17 and Hadoop winutils (run once)
+1_Install_Requirements.bat    only for a PC WITHOUT 08_Python_Environment: installs packages, Java 17, winutils
 2_Make_Kaggle_Code_Zip.bat    packs the code into 07_Exports/retail_project_code.zip
 3_Open_Website.bat            opens the website (http://localhost:8501)
+4_Run_Tests.bat               runs the 32 automated tests
 
 01_Dataset/          dataset description + local copy (instacart_dataset_kaggle.zip, raw/ CSV files)
 02_Notebooks/        1_Instacart_Full_Pipeline_Kaggle.ipynb: runs everything on Kaggle (with the outputs of our run)
@@ -38,12 +51,14 @@ rules mined on *all customers together* (global FP-Growth)? Two kinds of segment
     utils/               config, Spark session, Delta/Parquet table helpers, run environment
   website/             Streamlit website: app.py + views/ (8 pages, incl. "Try the model") + components/
   tests/               pytest tests on small synthetic data
-  tools/               make_kaggle_zip.py, build_explorer_index.py
+  tools/               make_kaggle_zip.py, build_explorer_index.py, build_python_environment.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
 05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint)
 06_Related_Work/     literature review, project guidelines, verified_references.md (checked IEEE list)
 07_Exports/          retail_project_code.zip (upload to Kaggle) + the Kaggle outputs: instacart_results.zip,
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip
+08_Python_Environment/  Python 3.13 + packages, Java 17, Hadoop winutils, Delta Lake jars (made by
+                     tools/build_python_environment.py; about 1.2 GB, so it is shared on Google Drive, not GitHub)
 ```
 
 ## Method

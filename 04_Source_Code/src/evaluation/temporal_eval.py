@@ -21,6 +21,7 @@ def is_new_customer(pct: float) -> F.Column:
 
 def split_by_customer_history(items: DataFrame, new_customer_pct: float = 10) -> Tuple[DataFrame, DataFrame, Dict[str, Any]]:
     """Return (training order items, test order items, numbers that describe the split)."""
+    # Rule that marks the held-out (new) customers
     held_out = is_new_customer(new_customer_pct)
     train = items.filter((F.col("eval_set") == "prior") & ~held_out)        # earlier orders of known customers
     test = items.filter(F.col("eval_set") == "train").withColumn("is_new_customer", held_out)   # last orders
@@ -31,6 +32,7 @@ def split_by_customer_history(items: DataFrame, new_customer_pct: float = 10) ->
     s = test.agg(F.count("*").alias("items"), F.countDistinct("order_id").alias("orders"),
                  F.countDistinct(F.when(F.col("is_new_customer"), F.col("customer_id"))).alias("new"),
                  F.countDistinct(F.when(~F.col("is_new_customer"), F.col("customer_id"))).alias("returning")).first()
+    # Numbers that describe the split (saved in the run summary)
     total = max(int(t["items"] or 0) + int(s["items"] or 0), 1)
     info = {
         "split_rule": "training = earlier orders of each customer; test = each customer's last order",
@@ -45,4 +47,5 @@ def split_by_customer_history(items: DataFrame, new_customer_pct: float = 10) ->
         "train_share_pct": round(int(t["items"] or 0) * 100.0 / total, 2),
         "test_share_pct": round(int(s["items"] or 0) * 100.0 / total, 2),
     }
+    # The flag was only needed for the counts above
     return train, test.drop("is_new_customer"), info

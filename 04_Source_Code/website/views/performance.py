@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+# Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import pandas as pd
@@ -11,19 +12,23 @@ from website.components.charts import CONFIG, plot_runtime_bars
 from website.components.data_loader import metric
 from website.components.ui import callout, cards, how_to_read, kpis, n, page_header, require, section
 
+# Page title and short explanation
 page_header(
     "Results",
     "Spark Performance",
     "One real analysis query, written four ways. All four return exactly the same answer; only how Spark computes it changes.",
 )
 
+# Read the optimization report
 rep = metric("spark_optimization_report.json")
 if require(rep):
+    # Timings and machine details
     t, env = rep.get("timings", {}), rep.get("computing_environment", {})
     callout("<b>The query:</b> items and reordered items per department and day of the week, for orders placed on "
             f"days 0 and 1 ({n(rep.get('dataset_scale', {}).get('rows_in_window'))} of "
             f"{n(rep.get('dataset_scale', {}).get('bronze_rows'))} order items).", "info")
 
+    # Speed-ups: total, from storage, from join + AQE, with cache
     kpis([
         ("Total speed-up", f"{t.get('speedup_cold_vs_baseline', 0):.0f}×", "baseline ÷ optimized (no cache)"),
         ("From the Lakehouse", f"{t.get('speedup_lakehouse_storage_only', 0):.1f}×",
@@ -34,8 +39,10 @@ if require(rep):
     ])
 
     section(1, "Query time for each version")
+    # Bar chart of the median time of each query version
     variants = rep.get("comparison_table", [])
     if variants:
+        # Short names for the four versions
         short_names = {"1.": "1 · Baseline (raw Bronze)", "1b.": "2 · Silver table, no tuning",
                        "2.": "3 · Optimized", "3.": "4 · Optimized + cache"}
         names = [next((lbl for pre, lbl in short_names.items() if v["query_variant"].startswith(pre + " ")),
@@ -44,11 +51,13 @@ if require(rep):
         with st.container(border=True):
             st.plotly_chart(plot_runtime_bars(names, secs), use_container_width=True, config=CONFIG)
 
+        # All versions must return the same rows
         ok = rep.get("result_correctness", {}).get("exact_equivalence_verified")
         callout(f"{'✔' if ok else '✖'} <b>All versions return identical results</b> "
                 f"({n(rep.get('result_correctness', {}).get('output_row_count'))} result rows compared).",
                 "good" if ok else "warn")
 
+        # Table with the details of each version
         st.dataframe(
             pd.DataFrame(variants).reindex(columns=["query_variant", "input_rows_scanned", "median_runtime_sec",
                                                     "join_strategy", "partition_pruning", "column_pruning",
@@ -61,6 +70,7 @@ if require(rep):
         )
 
     section(2, "What each optimization does")
+    # One card per optimization
     cards([
         ("Partition pruning", "The Silver order items are stored in one folder per day of the week, so a query about "
          "days 0 and 1 only opens 2 of the 7 folders."),
@@ -69,6 +79,7 @@ if require(rep):
         ("AQE + cache", "Adaptive Query Execution adjusts the plan while running; cache keeps the filtered data in memory."),
     ], cols=4)
 
+    # The physical plans printed by Spark (hidden until clicked)
     plans = rep.get("physical_plans", {})
     with st.expander("Spark query plans (explain())"):
         p1, p2 = st.columns(2)
@@ -81,18 +92,23 @@ if require(rep):
                f"{env.get('default_parallelism', '–')} cores, median of {t.get('n_repeats', '–')} runs. One machine, so "
                "the speed-up comes from reading less data and avoiding shuffles, not from adding computers.")
 
+# Read the scalability report
 scal = metric("scalability_report.json")
 section(3, "Scalability: more data, more workers",
         "The same workload (clean → aggregate → K-Means → FP-Growth) on 25 %, 50 % and 100 % of the customers with "
         "1, 2 and 4 Spark workers, and a single-machine pandas + scikit-learn version as the baseline.")
 if require(scal):
+    # All runs, and only the Spark runs
     sdf = pd.DataFrame(scal.get("results", []))
     spark_df = sdf[sdf["engine"] == "Spark"].copy()
+    # The visitor chooses the data size
     pick_pct = st.segmented_control("Data size", sorted(sdf["data_pct"].unique()), default=int(sdf["data_pct"].max()),
                                     format_func=lambda p: f"{p} % of customers")
     pick_pct = pick_pct or int(sdf["data_pct"].max())
+    # Spark runs and the pandas run for the chosen data size
     one = spark_df[spark_df["data_pct"] == pick_pct].sort_values("workers")
     pandas_row = sdf[(sdf["engine"] != "Spark") & (sdf["data_pct"] == pick_pct)]
+    # Headline numbers for the chosen data size
     if not one.empty:
         first, best = one.iloc[0], one.iloc[-1]          # fewest and most workers for this data size
         cards_ = [("Rows processed", n(best["rows"]), f"{pick_pct} % of customers"),
@@ -115,12 +131,14 @@ if require(scal):
     like_for_like = view.startswith("First")
     import plotly.graph_objects as go
     from website.components.charts import SERIES, _style
+    # One line per number of workers
     fig = go.Figure()
     y_col = "spark_3_stage_sec" if like_for_like else "total_sec"
     for i, w in enumerate(sorted(spark_df["workers"].unique())):
         d = spark_df[spark_df["workers"] == w].sort_values("data_pct")
         fig.add_trace(go.Scatter(x=d["data_pct"], y=d[y_col], mode="lines+markers", name=f"Spark, {w} worker(s)",
                                  line=dict(color=SERIES[[0, 2, 6][i % 3]], width=2), marker=dict(size=9)))
+    # Dashed pandas line (only in the like-for-like view)
     pdf = sdf[sdf["engine"] != "Spark"].sort_values("data_pct")
     if like_for_like and not pdf.empty:
         fig.add_trace(go.Scatter(x=pdf["data_pct"], y=pdf["total_sec"], mode="lines+markers",
@@ -138,11 +156,14 @@ if require(scal):
         st.plotly_chart(fig, use_container_width=True, config=CONFIG)
 
     # What the numbers say, written from the results (largest data size, 1 vs most workers)
+    # 1 worker vs most workers on all customers
     full = spark_df[spark_df["data_pct"] == spark_df["data_pct"].max()].sort_values("workers")
     pand = pdf.set_index("data_pct")
     if len(full) >= 2 and not pand.empty:
         w1, wn = full.iloc[0], full.iloc[-1]
+        # Speed-up of each stage
         stage_gain = {s: w1[f"{s}_sec"] / wn[f"{s}_sec"] for s in ("clean", "cluster", "rules") if wn[f"{s}_sec"]}
+        # pandas peak memory for 25, 50 and 100 %
         mem = " → ".join(f"{g:.1f}" for g in pand["peak_memory_gb"])
         callout(
             f"<b>What this shows.</b> With {int(wn['workers'])} workers instead of 1, the whole workload on all "
@@ -157,6 +178,7 @@ if require(scal):
             "given more machines (not tested here). Each configuration was run once. pandas and scikit-learn "
             "also have no FP-Growth: the rules stage needed Spark MLlib.", "info")
 
+    # Table of every run
     show = sdf[["engine", "data_pct", "workers", "rows", "clean_sec", "analyse_sec", "cluster_sec", "rules_sec",
                 "total_sec", "speedup_vs_1_worker", "peak_memory_gb"]]
     st.dataframe(show, hide_index=True, use_container_width=True, column_config={
@@ -171,6 +193,7 @@ if require(scal):
         "peak_memory_gb": st.column_config.NumberColumn("Peak memory", format="%.2f GB")})
     st.caption(scal.get("note", ""))
 
+# Help box
 how_to_read(
     "- **Speed-up** = baseline time ÷ new time. 10× means ten times faster.\n"
     "- **Scalability**: with more workers the same data should take less time; the gain stops growing when the "

@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+# Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import pandas as pd
@@ -12,6 +13,7 @@ from website.components.data_loader import filter_association_rules, item_name_m
 from website.components.findings import report
 from website.components.ui import callout, cards, how_to_read, kpis, n, page_header, pct, require, section, short
 
+# Page title and short explanation
 page_header(
     "Models",
     "Bought Together",
@@ -20,6 +22,7 @@ page_header(
     "(RFM segments and taste segments).",
 )
 
+# What support, confidence and lift mean
 cards([
     ("Support", "% of all baskets that contain both A and B. <i>How common is it?</i>"),
     ("Confidence", "Of the baskets with A, the % that also have B. <i>How reliable is it?</i>"),
@@ -27,11 +30,13 @@ cards([
 ], cols=3)
 st.write("")
 
+# The visitor chooses products or aisles
 level_label = st.segmented_control("Item level", ["Products", "Aisles"], default="Products",
                                    help="A product is one item (Banana). Aisles (fresh fruits, yogurt, ...) group products, so they repeat more.")
 level = "category" if level_label == "Aisles" else "product"
 suffix = "_category" if level == "category" else ""
 
+# Read the basket report and the three rule tables of the chosen level
 baskets = metric(f"basket_construction_report{suffix}.json")
 global_rules = table(f"global_association_rules{suffix}")
 rfm_rules = table(f"rfm_association_rules{suffix}")
@@ -40,7 +45,9 @@ rep = report(suffix)
 
 section(1, "Baskets and rules", "A basket = one Instacart order. Only orders with 2 or more items can show what is "
         "bought together. Rules are learned on training orders only.")
+# Only draw this part when the results exist
 if require(baskets, global_rules):
+    # How many baskets and rules there are
     kpis([
         ("Baskets (training)", short(baskets.get("total_baskets")), "training orders"),
         ("Baskets with 2+ items", short(baskets.get("multi_item_baskets")),
@@ -49,6 +56,7 @@ if require(baskets, global_rules):
         ("RFM-segment rules", n(0 if rfm_rules is None else len(rfm_rules)), "mined inside each RFM segment"),
         ("Taste-segment rules", n(0 if taste_rules is None else len(taste_rules)), "mined inside each taste segment"),
     ])
+    # The thresholds chosen on the validation orders, written as a sentence
     chosen = rep.get("chosen_settings", {})
     if chosen:
         g, r, t = chosen.get("global", {}), chosen.get("rfm", {}), chosen.get("taste", {})
@@ -61,6 +69,7 @@ if require(baskets, global_rules):
             "info",
         )
 
+    # product id -> product name (aisles already have names)
     names = item_name_map() if level == "product" else {}
 
     def prepare(df: pd.DataFrame) -> pd.DataFrame:
@@ -73,37 +82,46 @@ if require(baskets, global_rules):
         out["rule_text"] = out["antecedent_text"] + "  →  " + out["consequent_text"]
         return out
 
+    # All three rule sets in one table, with the set each rule comes from
     all_rules = pd.concat([prepare(global_rules).assign(rule_set="Global (all buyers)"),
                            prepare(taste_rules).assign(rule_set="Per taste segment"),
                            prepare(rfm_rules).assign(rule_set="Per RFM segment")], ignore_index=True)
 
     # ------------------------------------------------------------ explorer
     section(2, "Explore the rules")
+    # Filters: rule set, segment, minimum confidence, minimum lift, product
     f1, f2 = st.columns(2)
     f3, f4, f5 = st.columns([1, 1, 2])
     rule_set = f1.selectbox("Rule set", ["Global (all buyers)", "Per taste segment", "Per RFM segment"])
+    # Segment filter only makes sense for segment rules
     per_segment = rule_set != "Global (all buyers)"
     subset = all_rules[all_rules["rule_set"] == rule_set]
     seg_options = (["All segments"] + sorted(subset["segment_name"].dropna().astype(str).unique().tolist())
                    if per_segment else ["All segments"])
     segment = f2.selectbox("Customer segment", seg_options, disabled=not per_segment)
+    # Minimum confidence and minimum lift chosen by the visitor
     min_conf = f3.slider("Min confidence", 0.0, 1.0, 0.0, 0.05)
     min_lift = f4.number_input("Min lift", min_value=0.0, value=1.0, step=0.5)
     # Only the products / aisles that appear in this rule set can be chosen, so every choice has rules
     seg_rules = subset if segment == "All segments" else subset[subset["segment_name"] == segment]
     ids = sorted({p.strip() for s in pd.concat([seg_rules["antecedent_str"], seg_rules["consequent_str"]])
                   for p in str(s).split(",") if p.strip()})
+    # Readable names for the product list, sorted A to Z
     label = (lambda i: names.get(i, f"product #{i}")) if level == "product" else (lambda i: i)
     by_label = dict(sorted(((label(i), i) for i in ids), key=lambda kv: kv[0].lower()))
     pick = f5.selectbox("Product" if level == "product" else "Aisle", ["Any"] + list(by_label),
                         help="Show only the rules that contain this item (on either side). Type to jump in the list.")
+    # The id (or aisle name) of the chosen item, or no filter
     item = None if pick == "Any" else by_label[pick]
 
+    # The 300 most reliable rules that pass the filters
     shown = filter_association_rules(subset, segment_name=segment, min_confidence=min_conf, min_lift=min_lift,
                                      item=item, sort_by="confidence", top_n=300)
+    # No rule passes the filters
     if shown.empty:
         st.info("No rule matches these filters. Lower the minimum confidence / lift or choose another item.")
     else:
+        # Columns of the rules table (support and confidence shown in %)
         cols = ["antecedent_text", "consequent_text", "cooccurrence_count", "support", "confidence", "lift"]
         if per_segment:
             cols = ["segment_name"] + cols
@@ -125,12 +143,14 @@ if require(baskets, global_rules):
                                              min_lift=min_lift, item=item, top_n=10**9))
         st.caption(f"{n(total)} rules match; " + (f"the {len(shown)} most reliable are shown" if total > len(shown)
                                                   else "all shown") + " (highest confidence first).")
+        # Two charts: support vs confidence, and a network of the strongest rules
         left, right = st.columns(2, gap="large")
         with left.container(border=True):
             st.plotly_chart(plot_rules_scatter(shown), use_container_width=True, config=CONFIG)
         with right.container(border=True):
             st.plotly_chart(plot_rule_network_graph(shown, top_n=15), use_container_width=True, config=CONFIG)
 
+    # How many rules were found in each segment (hidden until clicked)
     seg_summary = rep.get("mining_summary", {}).get("taste", []) + rep.get("mining_summary", {}).get("rfm", [])
     if seg_summary:
         with st.expander("Rules found in each segment"):
@@ -144,6 +164,7 @@ if require(baskets, global_rules):
             )
             st.caption("Segments with too few baskets would be skipped, because rules from tiny samples are unreliable.")
 
+# Help box
 how_to_read(
     "- A **basket** = one Instacart order (a real receipt), about 10 products on average.\n"
     "- Products are very specific, so each product pair is rarer. Aisles repeat "

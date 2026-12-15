@@ -27,6 +27,7 @@ def write_table(
     mode: str = "overwrite",
 ) -> str:
     """Write a DataFrame as a Delta table (or Parquet if Delta is not enabled). Returns the format used."""
+    # Delta when the session supports it, otherwise Parquet
     fmt = "delta" if _delta_enabled(df.sparkSession) else "parquet"
     writer = df.write.format(fmt).mode(mode)
     if fmt == "delta" and mode == "overwrite":
@@ -34,11 +35,13 @@ def write_table(
         writer = writer.option("overwriteSchema", "true")
     if partition_by:                                          # one sub-folder per value of these columns
         writer = writer.partitionBy(*partition_by)
+    # Write the files
     writer.save(str(path))
     return fmt
 
 
 def read_table(spark: SparkSession, path: Union[str, Path]) -> DataFrame:
     """Read a Delta or Parquet table folder."""
+    # Pick the reader from the folder contents
     fmt = "delta" if is_delta_table(path) else "parquet"
     return spark.read.format(fmt).load(str(path))

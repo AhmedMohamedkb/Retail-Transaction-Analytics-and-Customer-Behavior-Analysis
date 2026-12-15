@@ -26,6 +26,7 @@ def get_project_root() -> Path:
 
 def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     """Load YAML configuration from 04_Source_Code/config/settings.yaml or a custom path."""
+    # Use the given file, or config/settings.yaml
     target = Path(config_path) if config_path else get_code_root() / "config" / "settings.yaml"
     if not target.exists():
         raise FileNotFoundError(f"Configuration file not found: {target}")
@@ -36,6 +37,7 @@ def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
 
 def resolve_path(relative_or_abs: str) -> Path:
     """Resolve a path relative to the project folder (e.g. '03_Results/tables') if not already absolute."""
+    # Absolute paths are used as they are
     p = Path(relative_or_abs)
     if p.is_absolute():
         return p
@@ -51,12 +53,15 @@ def get_active_mode_config(cfg: Optional[Dict[str, Any]] = None, mode_override: 
     """Return the settings of the execution mode to run ("full" or "sample"), plus its name."""
     if cfg is None:
         cfg = load_config()
+    # The 'execution' part of settings.yaml
     exec_cfg = cfg.get("execution", {})
     # priority: the mode passed in, then the EXECUTION_MODE environment variable, then settings.yaml
     mode_name = mode_override or os.environ.get("EXECUTION_MODE") or exec_cfg.get("active_mode", "full")
+    # Stop with a clear message if the mode does not exist
     modes = exec_cfg.get("modes", {})
     if mode_name not in modes:
         raise ValueError(f"Unsupported execution mode '{mode_name}'. Available modes: {list(modes.keys())}")
+    # Copy the mode settings and add the mode name
     result = dict(modes[mode_name])
     result["mode_name"] = mode_name
     return result

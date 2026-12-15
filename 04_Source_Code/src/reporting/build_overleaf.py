@@ -96,6 +96,7 @@ class Tex:
     """Turns Word paragraphs into LaTeX."""
 
     def __init__(self, keys: List[str]):
+        """keys: the citation keys in the order of the reference numbers."""
         self.keys = keys                                   # reference number -> citation key
         self.open_quote = False
 
@@ -111,6 +112,7 @@ class Tex:
         return "".join(out)
 
     def text(self, s: str) -> str:
+        """Convert one Word paragraph to LaTeX: plain text, bold/italic parts and citations."""
         out, pos = [], 0
         for m in TOKEN.finditer(s):
             out.append(self.plain(s[pos:m.start()]))
@@ -195,6 +197,7 @@ def table(tex: Tex, tbl, number: str, title: str, note: str) -> List[str]:
 
 
 def build() -> Path:
+    """Convert the Word report into main.tex, copy the figures and zip the Overleaf project."""
     proj = load_config()["project"]
     word = resolve_path(WORD_DIR) / "Final_Report.docx"
     if not word.exists():
@@ -225,6 +228,7 @@ def build() -> Path:
     wide: List[str] = []                                   # Figs. 8-10, placed together after the checklist
 
     def close_list():
+        """End the open bullet list, if there is one."""
         nonlocal in_list
         if in_list:
             doc.extend([r"\end{itemize}", ""])

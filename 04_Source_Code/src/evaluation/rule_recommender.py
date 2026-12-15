@@ -119,6 +119,7 @@ class RuleIndex:
     """
 
     def __init__(self, ranked_rules: List[Dict[str, Any]]):
+        """Store the ranked rules under one item of their 'if' part, for fast lookup."""
         self.rules = ranked_rules
         self.by_item: Dict[str, List[int]] = {}               # item -> positions of the rules stored under it
         for pos, r in enumerate(ranked_rules):
@@ -154,6 +155,7 @@ class TasteAssigner:
     """
 
     def __init__(self, centroids: Sequence[Sequence[float]], groups: Sequence[str]):
+        """Store the K-Means centres and the department order of the features."""
         self.centroids = np.asarray(centroids, dtype=float)
         self.groups = list(groups)
         self.pos = {g: i for i, g in enumerate(self.groups)}   # department -> position in the feature vector
@@ -193,6 +195,7 @@ class _Tally:
     F1@K = 2·P·R / (P + R) per basket. All are averaged over every eligible basket."""
 
     def __init__(self) -> None:
+        """Start all counters at zero."""
         self.covered = 0                                      # baskets where at least one suggestion was made
         self.hits = {k: 0 for k in K_VALUES}
         self.prec = self.rec = self.f1 = 0.0

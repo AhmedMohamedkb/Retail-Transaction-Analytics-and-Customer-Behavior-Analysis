@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+# Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import pandas as pd
@@ -13,12 +14,14 @@ from website.components.ui import (
     AMBER, GREEN, RED, callout, cards, how_to_read, kpis, n, page_header, pct, require, section, short,
 )
 
+# Page title and short explanation
 page_header(
     "Data",
     "Data & Cleaning",
     "Where the data comes from, what was wrong with it, how it was cleaned with Spark, and how it is stored as Delta Lake tables.",
 )
 
+# Read the result files: raw data audit, cleaning report, Delta Lake checks, run summary
 audit = metric("dataset_audit_report.json")
 quality = metric("data_quality_report.json")
 delta = metric("delta_reliability_report.json")
@@ -29,6 +32,7 @@ section(1, "The dataset",
         "Instacart Market Basket Analysis, public on "
         "<a href='https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis'>Kaggle</a>. "
         "Real online grocery orders of about 200 thousand Instacart customers, in six files.")
+# One card per group of files
 cards([
     ("order_products (prior + train)", "About <b>33.8 million rows</b>. One row = one product in one order, with its "
      "position in the cart and whether the customer had bought it before (reordered)."),
@@ -38,6 +42,7 @@ cards([
      "21 departments (produce, dairy eggs, snacks, ...)."),
 ], cols=3)
 st.write("")
+# Left: the main columns; right: why this dataset was chosen
 left, right = st.columns([1.25, 1], gap="large")
 with left:
     st.dataframe(
@@ -60,6 +65,7 @@ with right:
          "(Banana, Whole Milk), and every customer's orders are numbered in time, so we can learn on earlier orders "
          "and test on the last one."),
     ], cols=1)
+    # How many orders went to training and to the test
     split = manifest.get("chronological_split", {})
     if split:
         st.write("")
@@ -70,18 +76,22 @@ with right:
 
 # ---------------------------------------------------------------- audit
 section(2, "What the raw data looks like", "Checked on the Bronze tables, before any cleaning.")
+# Only draw this part when the audit exists
 if require(audit):
     it, od, b = audit.get("order_items", {}), audit.get("orders", {}), audit.get("basket_suitability", {})
+    # Size of the raw data
     kpis([
         ("Raw order items", short(it.get("rows")), f"{short(it.get('distinct_products'))} different products"),
         ("Orders", short(od.get("rows")), f"{short(od.get('customers'))} customers"),
         ("Orders with 2+ products", pct(b.get("multi_item_share_pct")), f"{b.get('avg_items', 0):.1f} products on average"),
         ("Reordered items", pct(it.get("reorder_rate_pct")), "bought before by the same customer"),
     ])
+    # Instacart's own prior/train/test labels
     sets = od.get("eval_sets", {})
     if sets:
         st.caption("Instacart's own split of the orders: " + ", ".join(f"**{k}** {n(v)}" for k, v in sets.items())
                    + ". “test” orders have no products (they were Kaggle's hidden answers), so they are not used.")
+    # Chart of the columns that have missing values
     miss = audit.get("missing_value_percentages", {})
     mdf = pd.DataFrame([(k, v) for k, v in miss.items() if v > 0], columns=["Column", "Missing (%)"])
     with st.container(border=True):
@@ -96,7 +106,9 @@ if require(audit):
 # ---------------------------------------------------------------- cleaning
 section(3, "Cleaning: from raw rows to clean order items",
         "Every raw order item ends up in exactly one place: kept as a clean Silver row, or moved to Quarantine with a reason.")
+# Only draw this part when the cleaning report exists
 if require(quality):
+    # Row counts before and after cleaning
     raw = int(quality.get("original_bronze_row_count", 0))
     rej = int(quality.get("rejected_quarantine_row_count", 0))
     clean = int(quality.get("clean_silver_row_count", 0))
@@ -107,10 +119,12 @@ if require(quality):
         ("Clean rows (Silver)", short(clean), f"{n(clean)} rows ({pct(quality.get('retention_rate_pct'), 2)})", GREEN),
         ("Clean orders", short(tables.get("baskets")), f"{short(tables.get('customers'))} customers"),
     ])
+    # Check that raw rows = clean rows + rejected rows
     ok = quality.get("reconciliation_passed")
     callout(f"{'✔' if ok else '✖'} <b>Row check {'passed' if ok else 'FAILED'}:</b> {n(raw)} raw = {n(clean)} clean + "
             f"{n(rej)} rejected. No row is lost without a reason.", "good" if ok else "warn")
 
+    # Left: why rows were rejected; right: what was checked and kept
     c1, c2 = st.columns(2, gap="large")
     with c1.container(border=True):
         st.markdown("**Why rows were rejected**")
@@ -134,6 +148,7 @@ if require(quality):
 # ---------------------------------------------------------------- lakehouse
 section(4, "Storage: the Lakehouse (Bronze → Silver → Gold)",
         "The Medallion architecture from Lab 6. Every layer is a Delta Lake table: Parquet files plus a transaction log.")
+# One card per storage layer
 cards([
     ("Bronze", "The raw files as text, plus file name and load time. The two order-product files become one table.", "#a0703c"),
     ("Silver", "Typed and checked. Each order item carries its order (customer, day, hour) and product (name, aisle, "
@@ -145,6 +160,7 @@ cards([
 st.write("")
 with st.container(border=True):
     st.markdown("**Delta Lake reliability checks**")
+    # Table of the four Delta Lake checks and their results
     if delta.get("delta_enabled"):
         se, ev, tt = delta.get("schema_enforcement", {}), delta.get("schema_evolution", {}), delta.get("time_travel_and_restore", {})
         st.dataframe(pd.DataFrame([
@@ -164,6 +180,7 @@ with st.container(border=True):
 
 # ---------------------------------------------------------------- limitations
 section(5, "Limitations of the data")
+# What the data does not have
 cards([
     ("No prices", "Instacart did not publish prices, so customer value is measured in items, not money "
      "(the M of RFM = number of items)."),
@@ -173,6 +190,7 @@ cards([
      "training completely."),
 ], cols=3)
 
+# Help box
 how_to_read(
     "- **Bronze / Silver / Gold** are the storage layers of the Medallion architecture (Lab 6).\n"
     "- **Delta Lake** adds safety on top of Parquet files: it blocks writes with the wrong columns and keeps old "

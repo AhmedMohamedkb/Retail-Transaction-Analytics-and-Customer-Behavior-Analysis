@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+# Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st
@@ -10,6 +11,7 @@ from website.components.charts import CONFIG, SERIES, columns, heatmap, ranked_b
 from website.components.data_loader import filter_retail_items, metric, table
 from website.components.ui import how_to_read, kpis, n, page_header, pct, require, section, short
 
+# Page title and short explanation
 page_header(
     "Data",
     "Retail Insights",
@@ -17,6 +19,7 @@ page_header(
     "with Spark SQL on the clean Silver order items. One item = one product in one order.",
 )
 
+# Read the summary files and the Gold tables made with Spark SQL
 kpi = metric("retail_kpi_summary.json")
 behavior = metric("customer_behavior_summary.json")
 dow_hour = table("orders_by_dow_hour")
@@ -28,6 +31,7 @@ cart = table("cart_position_reorder")
 gaps = table("days_between_orders")
 tiers = table("customer_activity_distribution")
 
+# Four headline numbers
 if kpi:
     kpis([
         ("Items ordered", short(kpi.get("total_items")), f"in {short(kpi.get('total_orders'))} orders"),
@@ -38,16 +42,19 @@ if kpi:
 
 # ---------------------------------------------------------------- when
 section(1, "When do people order?")
+# Heatmap of orders per day and hour, and the busiest times as a sentence
 if require(dow_hour):
     with st.container(border=True):
         st.plotly_chart(heatmap(dow_hour, "order_hour_of_day", "order_dow", "orders",
                                 "Orders per day of the week and hour", {d: f"Day {d}" for d in range(7)}),
                         use_container_width=True, config=CONFIG)
+    # Total orders per day and per hour
     by_day = dow_hour.groupby("order_dow")["orders"].sum()
     by_hour = dow_hour.groupby("order_hour_of_day")["orders"].sum()
     top_days = by_day.sort_values(ascending=False).index[:2].tolist()
     st.caption(f"Busiest days: **{int(top_days[0])}** and **{int(top_days[-1])}**; busiest hour: **{int(by_hour.idxmax())}:00**. "
                "Instacart does not say which weekday is day 0.")
+# Chart of the days between orders
 if gaps is not None and not gaps.empty:
     with st.container(border=True):
         st.plotly_chart(columns(gaps, "days_since_prior_order", "orders", "Days since the customer's previous order",
@@ -58,6 +65,7 @@ if gaps is not None and not gaps.empty:
 
 # ---------------------------------------------------------------- what
 section(2, "What do they buy?")
+# Top departments and aisles
 if require(departments, products):
     c1, c2 = st.columns(2, gap="large")
     with c1.container(border=True):
@@ -67,6 +75,7 @@ if require(departments, products):
         st.plotly_chart(ranked_bars(aisles, "aisle", "items", "Top aisles (items)", top_n=12, color=SERIES[6]),
                         use_container_width=True, config=CONFIG)
 
+    # Table of the most ordered products with department and aisle filters
     st.markdown("**Most ordered products**")
     f1, f2, f3 = st.columns([1, 1.4, 0.8])
     dept = f1.selectbox("Department", ["All departments"] + sorted(products["department"].dropna().astype(str).unique()))
@@ -74,6 +83,7 @@ if require(departments, products):
     in_dept = products if dept == "All departments" else products[products["department"] == dept]
     aisle = f2.selectbox("Aisle", ["All aisles"] + sorted(in_dept["aisle"].dropna().astype(str).unique()))
     top_n = f3.slider("How many", 5, 50, 15)
+    # Apply the filters and keep the top N products
     prod = filter_retail_items(products.sort_values("items", ascending=False), department=dept, aisle=aisle, top_n=top_n)
     if prod.empty:
         st.info("No product matches these filters.")
@@ -91,6 +101,7 @@ if require(departments, products):
 
 # ---------------------------------------------------------------- baskets
 section(3, "How full are the baskets, and what is bought again?")
+# Basket sizes and reorder share by cart position
 c1, c2 = st.columns(2, gap="large")
 if basket_sizes is not None and not basket_sizes.empty:
     with c1.container(border=True):
@@ -101,12 +112,14 @@ if cart is not None and not cart.empty:
         st.plotly_chart(columns(cart, "cart_position", "reorder_rate_pct", "Reordered share by position in the cart",
                                 x_title="Position in the cart (30 = 30+)", value_format=".0f", suffix="%",
                                 color=SERIES[2]), use_container_width=True, config=CONFIG)
+# Compare the first cart position with position 10 or later
 if cart is not None and not cart.empty:
     c = cart.set_index("cart_position")["reorder_rate_pct"]
     first, later = float(c.get(1, 0)), float(c[c.index >= 10].mean()) if (c.index >= 10).any() else float("nan")
     if later == later:
         st.caption(f"Items put in the cart first are reordered {first:.0f}% of the time, items at position 10 or later "
                    f"{later:.0f}%.")
+# Reordered share of every department
 if departments is not None and not departments.empty:
     with st.container(border=True):
         d = departments.sort_values("reorder_rate_pct", ascending=False)
@@ -116,6 +129,7 @@ if departments is not None and not departments.empty:
 
 # ---------------------------------------------------------------- customers
 section(4, "Customers")
+# Headline numbers about customers
 if require(behavior):
     kpis([
         ("Customers", short(behavior.get("active_customers")), "with at least one order"),
@@ -124,6 +138,7 @@ if require(behavior):
         ("Items per customer", f"{behavior.get('avg_items_per_customer', 0):.0f}", "over all their orders"),
         ("20+ orders", short(behavior.get("customers_20_plus_orders")), "very loyal customers"),
     ])
+# Customers grouped by how many orders they placed
 if tiers is not None and not tiers.empty:
     t = tiers.rename(columns={
         "activity_tier": "Orders", "customer_count": "Customers", "avg_items": "Avg items",
@@ -134,14 +149,17 @@ if tiers is not None and not tiers.empty:
                                 "Total items": st.column_config.NumberColumn(format="localized")})
 
 # ---------------------------------------------------------------- EDA statistics
+# Descriptive statistics and correlations computed with Spark
 stats, corr = table("eda_descriptive_statistics"), table("eda_correlations")
 section(5, "Descriptive statistics and correlations",
         "Computed with Spark on every order and every customer: the spread of each feature and which features move "
         "together.")
 if require(stats, corr):
+    # One row per order or one row per customer
     level = st.segmented_control("Level", ["order", "customer"], default="customer",
                                  format_func=lambda s: "One row per order" if s == "order" else "One row per customer")
     level = level or "customer"
+    # Table of mean, spread and quartiles of each feature
     s = stats[stats["level"] == level].drop(columns=["level"])
     st.dataframe(s, hide_index=True, use_container_width=True, column_config={
         "feature": "Feature", "meaning": st.column_config.TextColumn("Meaning", width="medium"),
@@ -156,16 +174,20 @@ if require(stats, corr):
             "items": "Items bought", "avg_basket_items": "Avg basket size", "distinct_products": "Different products",
             "reorder_rate_pct": "Reorder rate", "organic_share_pct": "Organic share",
             "avg_days_between_orders": "Days between orders"}
+    # The correlation pairs of the chosen level, with readable names
     c = corr[corr["level"] == level].copy()
     c["feature_a"], c["feature_b"] = c["feature_a"].map(lambda f: nice.get(f, f)), c["feature_b"].map(lambda f: nice.get(f, f))
+    # List of features, in first-seen order
     feats = list(dict.fromkeys(list(c["feature_a"]) + list(c["feature_b"])))
     import numpy as np
     import plotly.graph_objects as go
     from website.components.charts import _style
+    # Square correlation matrix (1 on the diagonal)
     m = np.eye(len(feats))
     for r in c.itertuples(index=False):
         i, j = feats.index(r.feature_a), feats.index(r.feature_b)
         m[i, j] = m[j, i] = r.pearson if r.pearson is not None else np.nan
+    # Heatmap: blue = rise together, red = opposite
     fig = go.Figure(go.Heatmap(z=m, x=feats, y=feats, zmin=-1, zmax=1, xgap=2, ygap=2,
                                colorscale=[[0, "#d6604d"], [0.5, "#f2f2ef"], [1, "#2a78d6"]],
                                text=np.round(m, 2), texttemplate="%{text}", colorbar=dict(thickness=10),
@@ -174,10 +196,12 @@ if require(stats, corr):
     fig.update_yaxes(autorange="reversed")
     with st.container(border=True):
         st.plotly_chart(fig, use_container_width=True, config=CONFIG)
+    # The three strongest correlations as a sentence
     top = c.dropna(subset=["pearson"]).assign(a=lambda d: d["pearson"].abs()).sort_values("a", ascending=False).head(3)
     st.caption("Strongest relationships: " + "; ".join(
         f"{r.feature_a} and {r.feature_b} (r = {r.pearson:+.2f})" for r in top.itertuples()) + ".")
 
+# Help box
 how_to_read(
     "- **Item** = one product in one order. Instacart has no quantity and no prices, so volumes are counted in items.\n"
     "- **Reordered** = the customer had bought this product in an earlier order.\n"

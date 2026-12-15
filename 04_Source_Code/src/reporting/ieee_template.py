@@ -72,6 +72,7 @@ class IEEETemplate:
     """The template document plus helpers to write into it in the template's own style."""
 
     def __init__(self, template_path: Path):
+        """Open the template and start the table and figure counters at zero."""
         self.doc = Document(str(template_path))
         self.body = self.doc.element.body
         self.table_no = 0          # tables and figures are numbered in order of appearance (IEEE rule)
@@ -110,6 +111,7 @@ class IEEETemplate:
         raise KeyError(f"Template paragraph not found: {starts_with!r}")
 
     def _copy(self, starts_with: str):
+        """A copy of a template paragraph, used as a model for a new one."""
         return copy.deepcopy(self.find(starts_with))
 
     def tables_after(self, el) -> List:
@@ -124,6 +126,7 @@ class IEEETemplate:
 
     @staticmethod
     def remove(el) -> None:
+        """Delete an element from the document."""
         el.getparent().remove(el)
 
     # ----------------------------------------------------------------------------------------------- runs
@@ -203,9 +206,11 @@ class IEEETemplate:
             anchor.addprevious(el)
 
     def paragraphs(self, texts: Sequence[str], kind: str = "body") -> List:
+        """Add several paragraphs of the same kind (empty ones are skipped)."""
         return [self.par(kind, t) for t in texts if t]
 
     def bullets(self, texts: Sequence[str]) -> List:
+        """Add a bullet list (empty items are skipped)."""
         return [self.par("bullet", t) for t in texts if t]
 
     def equation(self, formula: str) -> List:
@@ -394,6 +399,7 @@ class IEEETemplate:
         return elements
 
     def save(self, path: Path) -> None:
+        """Clear the personal metadata, tidy the layout and save the file."""
         path.parent.mkdir(parents=True, exist_ok=True)
         self.doc.core_properties.author = ""                  # no personal metadata in the file
         self.doc.core_properties.last_modified_by = ""

@@ -103,6 +103,7 @@ def prepare_layouts(prs):
 
 
 def place(shape, x, y, w, h) -> None:
+    """Set the position and size of a shape, in inches."""
     shape.left, shape.top, shape.width, shape.height = Inches(x), Inches(y), Inches(w), Inches(h)
 
 
@@ -138,6 +139,7 @@ def text(slide, x, y, w, h, paras: Sequence, size=16, color=INK, bold=False, ali
 
 
 def fill_text(tf, paras, size, color, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP, gap=6, margin=0.0):
+    """Write one or more paragraphs into a text frame with the given size, colour and alignment."""
     tf.word_wrap, tf.vertical_anchor = True, anchor
     tf.margin_left = tf.margin_right = Inches(margin)
     tf.margin_top = tf.margin_bottom = Inches(margin / 2)
@@ -169,6 +171,7 @@ def card(slide, x, y, w, h, paras, fill=TINT, size=16, color=INK, anchor=MSO_ANC
 
 
 def arrow(slide, x, y, w=0.36, h=0.3, color=ORANGE):
+    """Draw a small orange arrow (used between the steps of a flow)."""
     s = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x), Inches(y), Inches(w), Inches(h))
     s.name = "Arrow"
     s.fill.solid()
@@ -286,6 +289,7 @@ def table(slide, x, y, widths, rows: List[List[str]], size=15, row_h=0.46, highl
 # The slides
 # ---------------------------------------------------------------------------------------------------------------------
 def build() -> Path:
+    """Build the presentation from the results and the settings, and return its path."""
     M = lambda name: load_output_metric(name) or {}
     T = load_output_table
     cfg = load_config()
@@ -311,9 +315,12 @@ def build() -> Path:
     prs = Presentation()
     apply_theme(prs)
     dark, light = prepare_layouts(prs)
+    # File properties: the title only, no personal or tool metadata
     prs.core_properties.title, prs.core_properties.author = proj["title"], ""
+    prs.core_properties.last_modified_by = prs.core_properties.comments = ""
 
     def slide(title: str, notes: str, layout=light):
+        """Add a slide with a title and speaker notes."""
         s = prs.slides.add_slide(layout)
         s.shapes.title.text = title
         s.notes_slide.notes_text_frame.text = notes

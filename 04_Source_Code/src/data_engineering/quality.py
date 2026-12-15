@@ -15,6 +15,7 @@ def generate_data_quality_report(
     save_outputs: bool = True,
 ) -> Dict[str, Any]:
     """Raise ValueError if rows went missing or Silver breaks an integrity rule; otherwise save the report."""
+    # Row counts from the cleaning step
     bronze_rows = int(transform_stats["bronze_row_count"])
     silver_rows = int(transform_stats["silver_clean_row_count"])
     quarantine_rows = int(transform_stats["quarantine_rejected_row_count"])
@@ -27,6 +28,7 @@ def generate_data_quality_report(
         quarantine_df.groupBy("reject_reason").agg(F.count("*").alias("rejected_count"))
         .orderBy(F.col("rejected_count").desc())
     )
+    # As a dictionary: reason -> rows
     reasons = {r["reject_reason"]: int(r["rejected_count"]) for r in reasons_df.collect()}
 
     # Integrity of the clean order items (one pass)
@@ -40,6 +42,7 @@ def generate_data_quality_report(
     ).first().asDict()
     # the same product twice in the same order must not survive cleaning
     duplicates_left = items.groupBy("order_id", "product_id").count().filter(F.col("count") > 1).count()
+    # Stop the pipeline if the clean data breaks a rule
     if int(s["critical_nulls"] or 0) or duplicates_left:
         raise ValueError("Silver order items contain critical NULLs or duplicate products in an order.")
 
@@ -51,6 +54,7 @@ def generate_data_quality_report(
         F.sum(F.when(F.col("is_organic"), 1).otherwise(0)).alias("organic"),
     ).first().asDict()
 
+    # Everything in one report
     report = {
         "original_bronze_row_count": bronze_rows,
         "clean_silver_row_count": silver_rows,
@@ -86,6 +90,7 @@ def generate_data_quality_report(
             "Instacart's own 'missing' department/aisle is kept as a real category; nothing is dropped for it.",
         ],
     }
+    # Save the report and the reject summary
     if save_outputs:
         save_json_metrics(report, "data_quality_report.json")
         export_gold_dataframe(reasons_df, "quarantine_rejection_summary", save_parquet_gold=False)

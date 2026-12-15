@@ -56,7 +56,9 @@ def _ensure_python_env() -> None:
     """Ensure PySpark worker processes use the real Python binary (resolving WindowsApps aliases)."""
     exe = sys.executable
     if os.name == "nt":
-        real_candidate = Path(os.__file__).resolve().parents[1] / "python.exe"
+        # abspath, not resolve(): resolve() would turn a temporary drive letter back into the long path, and Spark's
+        # Windows scripts fail on paths with spaces or brackets
+        real_candidate = Path(os.path.abspath(os.__file__)).parents[1] / "python.exe"
         # Microsoft Store Python lives in "C:\Program Files\WindowsApps", which other programs (Java/Spark)
         # are not allowed to execute; there the user-level alias in sys.executable is the one that works.
         if real_candidate.exists() and "\\Program Files\\WindowsApps\\" not in str(real_candidate):
@@ -129,7 +131,12 @@ def get_spark_session(
             .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
             .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         )
-        builder = configure_spark_with_delta_pip(builder)
+        jar_dir = os.environ.get("DELTA_JARS_DIR")            # set by the .bat files: jars in 08_Python_Environment
+        jars = sorted(Path(jar_dir).glob("*.jar")) if jar_dir and Path(jar_dir).is_dir() else []
+        if jars:                                              # use the bundled jars: no Internet needed
+            builder = builder.config("spark.jars", ",".join(str(j) for j in jars))
+        else:
+            builder = configure_spark_with_delta_pip(builder)
 
     spark = builder.getOrCreate()                             # start Spark (or reuse the running session)
     # apply the SQL settings again: a reused session keeps its old values otherwise

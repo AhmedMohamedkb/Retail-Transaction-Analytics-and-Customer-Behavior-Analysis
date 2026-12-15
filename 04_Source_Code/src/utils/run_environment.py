@@ -8,17 +8,21 @@ from typing import Any, Dict
 
 def describe_environment(spark, cfg: Dict[str, Any]) -> Dict[str, Any]:
     """Versions, CPU cores, memory and Spark settings of this run."""
+    # The settings Spark was started with
     conf = spark.sparkContext.getConf()
+    # Total memory of the machine (psutil may be missing)
     try:
         import psutil
         ram_gb = round(psutil.virtual_memory().total / 1e9, 1)
     except ImportError:
         ram_gb = None
+    # Installed Delta Lake version
     try:
         from importlib.metadata import version
         delta_version = version("delta-spark")
     except Exception:
         delta_version = None
+    # Everything the report's reproducibility checklist asks for
     return {
         "python": sys.version.split()[0],
         "platform": platform.platform(),

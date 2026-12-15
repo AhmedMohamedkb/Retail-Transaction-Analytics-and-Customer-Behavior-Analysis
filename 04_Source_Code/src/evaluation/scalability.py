@@ -41,6 +41,7 @@ FP_MIN_SUPPORT = 0.02
 class PeakMemory:
     """Measures the highest memory used by this process and its child processes while a block runs."""
     def __init__(self, interval: float = 0.2):
+        """interval: how often (in seconds) the memory is read."""
         import psutil
         self._proc, self._interval = psutil.Process(), interval
         self.peak = 0

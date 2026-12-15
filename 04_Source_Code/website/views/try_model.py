@@ -3,6 +3,7 @@ and check the chance of any two products in the same order."""
 
 import sys
 from pathlib import Path
+# Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import pandas as pd
@@ -14,6 +15,7 @@ from website.components.data_loader import _results_root, metric, table
 from website.components.explorer import CoOccurrence, cart_taste_segment, hybrid, prepare_rules, suggest
 from website.components.ui import callout, how_to_read, kpis, n, note, page_header, section
 
+# Page title and short explanation
 page_header(
     "Try it",
     "Try the model",
@@ -42,6 +44,7 @@ def load_rules():
     }
 
 
+# Load the data; stop with a message if it is missing
 co = load_counts()
 taste_rep = metric("taste_segmentation_report.json")
 if co is None or not taste_rep:
@@ -50,10 +53,12 @@ if co is None or not taste_rep:
             "warn")
     st.stop()
 
+# Lookup tables: taste segment names and product names
 rules = load_rules()
 products = co.products
 SEG_NAMES = {int(p["segment_id"]): str(p["segment_name"]).split(": ", 1)[-1] for p in taste_rep["cluster_profiles"]}
 label_of = dict(zip(products["product_id"].astype(int), products["product_name"].astype(str)))
+# Only the 15,000 most-ordered products are offered in the lists
 choices = products.head(15000)   # most-ordered products first (covers every product that has a rule)
 
 
@@ -66,13 +71,16 @@ def pick(label: str, key: str, default: str = "", multi: bool = False, defaults=
     return st.selectbox(label, names, index=names.index(default) if default in names else 0, key=key)
 
 
+# product name -> product id
 name_to_id = dict(zip(choices["product_name"], choices["product_id"].astype(int)))
+# Format a fraction as a percentage
 pct = lambda x: f"{100 * x:.1f}%"
 
 # =====================================================================================================================
 section(1, "Your cart → what the model suggests next",
         "Choose a few products. The cart is placed in a taste segment from what is in it (like a new customer), "
         "then the rules learned on the training orders suggest the next product.")
+# Left: the cart; right: which rules to use
 c1, c2 = st.columns([2, 1], gap="large")
 with c1:
     cart_names = pick("Products in the cart", "cart", multi=True,
@@ -82,18 +90,22 @@ with c2:
                                        "All customers (global)"], index=0,
                       help="Hybrid had the highest Hit@5 in the main experiment (taste segments alone were about as good).")
 
+# Turn the chosen names into product ids
 cart_ids = [name_to_id[nm] for nm in cart_names]
 if not cart_ids:
     note("Add at least one product to the cart.")
 else:
+    # Find the taste segment of the cart, like for a new customer
     seg = cart_taste_segment(cart_ids, products, taste_rep["centroids"], taste_rep["groups"])
     cart = [str(i) for i in cart_ids]
+    # Get up to 5 suggestions from the chosen rules
     if method.startswith("Hybrid"):
         rec = hybrid(cart, rules["taste"], rules["global"], seg)
     elif method.startswith("Taste"):
         rec = suggest(cart, rules["taste"], segment_id=seg).assign(source="taste segment")
     else:
         rec = suggest(cart, rules["global"]).assign(source="all customers")
+    # Show the segment and how many suggestions were found
     kpis([("Taste segment of this cart", SEG_NAMES.get(seg, "–"), "from the departments and organic share of the cart",
            METHOD_COLORS["taste"]),
           ("Suggestions found", f"{len(rec)} of 5", "rules whose 'if' part is all in the cart")])
@@ -101,6 +113,7 @@ else:
         callout("No learned rule fits this cart. Rules need a product (or pair) bought together in at least "
                 f"{co.info.get('min_orders_together', 150)} training orders; try more common products.", "info")
     else:
+        # One table row per suggestion, with the rule behind it
         rows = []
         for i, r in enumerate(rec.itertuples(index=False), 1):
             because = " + ".join(label_of.get(int(x), x) for x in sorted(r.ant_set))
@@ -116,6 +129,7 @@ else:
                                                                           help="Lift: chance with the cart ÷ chance in any order."),
             "Orders seen together": st.column_config.NumberColumn(format="%d"),
         })
+        # Explain the first suggestion in plain words
         top = rec.iloc[0]
         callout(f"<b>Reading the first line:</b> in the training orders that had "
                 f"{' + '.join(label_of.get(int(x), x) for x in sorted(top.ant_set))}, "
@@ -129,6 +143,7 @@ else:
 # =====================================================================================================================
 section(2, "What is bought with …?",
         "Pick one product: the products that are most often in the same order, counted on every training order.")
+# Choose a product, a customer group and the sort order
 c1, c2, c3 = st.columns([2, 1.2, 1], gap="medium")
 with c1:
     a_name = pick("Product", "comp_a", default="Organic Whole Milk")
@@ -137,15 +152,19 @@ with c2:
                            key="comp_seg")
 with c3:
     sort_opt = st.radio("Order by", ["Chance", "Times more likely"], key="comp_sort")
+# None = all customers, otherwise the taste segment number
 seg_sel = None if seg_opt == "All customers" else int(seg_opt.split(":")[0].split()[1])
+# Products most often in the same order as the chosen one
 comp = co.companions(name_to_id[a_name], seg_sel, min_together=int(co.info.get("min_orders_together", 150)),
                      sort_by="p_b_given_a" if sort_opt == "Chance" else "lift")
+# How many training orders have the chosen product
 n_a = len(co.orders_of(name_to_id[a_name], seg_sel))
 kpis([("Training orders with this product", n(n_a), seg_opt),
       ("Share of all orders", pct(n_a / max(co.total_orders(seg_sel), 1)), "how common the product is")])
 if comp.empty:
     note("No product appears often enough together with this one.")
 else:
+    # Bar chart and table of the companion products
     comp["label"] = comp["product_name"]
     with st.container(border=True):
         value_col = "p_b_given_a" if sort_opt == "Chance" else "lift"
@@ -170,26 +189,31 @@ else:
 section(3, "How likely is B when A is in the cart?",
         "Pick any two products. The chance is measured on every training order, for all customers and inside each "
         "taste segment.")
+# Choose product A and product B
 c1, c2 = st.columns(2, gap="large")
 with c1:
     pa = pick("If the cart has (A)", "pair_a", default="Organic Whole Milk")
 with c2:
     pb = pick("… how likely is (B)", "pair_b", default="Banana")
+# Product ids of A and B
 ida, idb = name_to_id[pa], name_to_id[pb]
 if ida == idb:
     note("Choose two different products.")
 else:
+    # Chance of B with A, chance of B alone, and lift, for all customers
     overall = co.pair(ida, idb)
     kpis([("Chance of B when A is in the cart", pct(overall["p_b_given_a"]), "P(B | A), confidence", SERIES[0]),
           ("Chance of B in any order", pct(overall["p_b"]), "P(B), how common B is", "#9a9a93"),
           ("Times more likely", f"×{overall['lift']:.2f}", "lift > 1: bought together more than by chance", SERIES[2]),
           ("Orders with both", n(overall["n_ab"]), f"of {n(overall['n_a'])} orders with A")])
+    # Say in words if they are bought together more or less than by chance
     verdict = ("more often than by chance" if overall["lift"] > 1.05 else
                "less often than by chance" if overall["lift"] < 0.95 else "about as often as by chance")
     callout(f"Of every 100 orders with <b>{pa}</b>, about <b>{100 * overall['p_b_given_a']:.0f}</b> also have "
             f"<b>{pb}</b>, against {100 * overall['p_b']:.0f} in an average order: they are bought together "
             f"<b>{verdict}</b>. The other way round, {100 * overall['p_a_given_b']:.0f} of every 100 orders with {pb} "
             f"have {pa}.", "info")
+    # The same numbers inside every taste segment
     rows = [{"Customers": "All customers", **overall}]
     for sid, nm in SEG_NAMES.items():
         rows.append({"Customers": f"Taste {sid}: {nm}", **co.pair(ida, idb, sid)})
@@ -206,6 +230,7 @@ else:
     note("The same pair can be much more (or less) likely inside one taste segment: this is why the project mines "
          "rules per segment. Segments with few orders with A give less reliable percentages.")
 
+# Help box
 how_to_read(
     "- **Chance (confidence)**: of the training orders that contain A, the share that also contain B.\n"
     "- **Chance in any order (support of B)**: how common B is in general.\n"

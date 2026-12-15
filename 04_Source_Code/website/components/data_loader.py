@@ -26,8 +26,10 @@ PAGES = [
     ("experiment.py", "Main Experiment", ":material/science:", "Results"),
     ("performance.py", "Spark Performance", ":material/speed:", "Results"),
 ]
+# Page titles only
 REQUIRED_PAGES = [p[1] for p in PAGES]
 
+# Result files the site needs; the site counts as 'ready' only when all of them exist
 EXPECTED_TABLES = [
     "orders_by_dow_hour", "department_performance", "aisle_performance", "product_performance",
     "basket_size_distribution", "cart_position_reorder", "days_between_orders", "customer_activity_distribution",
@@ -60,7 +62,9 @@ def get_metrics_dir(custom_dir: Optional[str] = None) -> Path:
 
 def check_outputs_status(tables_dir: Optional[str] = None, metrics_dir: Optional[str] = None) -> Dict[str, Any]:
     """Which result files exist? `ready` is True only when every expected file is there."""
+    # Folders to look in
     tdir, mdir = get_tables_dir(tables_dir), get_metrics_dir(metrics_dir)
+    # Tables and metric files that are there
     tables = [t for t in EXPECTED_TABLES if (tdir / f"{t}.parquet").exists() or (tdir / f"{t}.csv").exists()]
     metrics = [m for m in EXPECTED_METRICS if (mdir / m).exists()]
     return {
@@ -73,7 +77,8 @@ def check_outputs_status(tables_dir: Optional[str] = None, metrics_dir: Optional
 
 
 def load_output_table(table_name: str, tables_dir: Optional[str] = None) -> Optional[pd.DataFrame]:
-    """Load outputs/tables/<name>.parquet (or .csv). Returns None if it does not exist."""
+    """Load 03_Results/tables/<name>.parquet (or .csv). Returns None if it does not exist."""
+    # Prefer Parquet, fall back to CSV
     tdir = get_tables_dir(tables_dir)
     pq, csv = tdir / f"{table_name}.parquet", tdir / f"{table_name}.csv"
     if pq.exists():
@@ -84,10 +89,12 @@ def load_output_table(table_name: str, tables_dir: Optional[str] = None) -> Opti
 
 
 def load_output_metric(filename: str, metrics_dir: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    """Load outputs/metrics/<filename>. Returns None if it does not exist."""
+    """Load 03_Results/metrics/<filename>. Returns None if it does not exist."""
+    # Path of the JSON file
     target = get_metrics_dir(metrics_dir) / filename
     if not target.exists():
         return None
+    # Read and parse the JSON
     with open(target, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -110,6 +117,7 @@ def metric(name: str) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 def item_label(product_name: Any, product_id: Any) -> str:
     """Readable product name, or 'product #id' when the name is missing."""
+    # Clean the name; use 'product #id' when it is empty or 'Unknown'
     name = str(product_name).strip() if product_name is not None else ""
     return name if name and name != "Unknown" else f"product #{product_id}"
 
@@ -117,6 +125,7 @@ def item_label(product_name: Any, product_id: Any) -> str:
 @st.cache_data(show_spinner=False)
 def item_name_map() -> Dict[str, str]:
     """product_id -> product name, using 03_Results/tables/rule_item_lookup."""
+    # Small table written by the pipeline: product_id, product_name
     lookup = load_output_table("rule_item_lookup")
     if lookup is None or lookup.empty:
         return {}
@@ -125,8 +134,10 @@ def item_name_map() -> Dict[str, str]:
 
 def items_to_text(items: Any, level: str, names: Dict[str, str]) -> str:
     """Turn '24852, 13176' (or a list) into readable names. Aisle items are already names."""
+    # Accept a list or a comma-separated text
     parts = items if isinstance(items, (list, tuple)) else str(items).split(",")
     out = []
+    # Aisle names stay as they are; product ids become names
     for p in parts:
         p = str(p).strip()
         if not p:
@@ -148,6 +159,7 @@ def filter_retail_items(
     """Top products filtered by department, aisle (chosen from a list) and a minimum number of times ordered."""
     if df is None or df.empty:
         return pd.DataFrame()
+    # Apply each filter only when it is set
     out = df.copy()
     if department and department != "All departments" and "department" in out.columns:
         out = out[out["department"] == department]
@@ -155,6 +167,7 @@ def filter_retail_items(
         out = out[out["aisle"] == aisle]
     if min_items > 0 and "items" in out.columns:
         out = out[out["items"] >= int(min_items)]
+    # Keep the first top_n rows
     return out.head(int(top_n)).reset_index(drop=True)
 
 def filter_association_rules(
@@ -172,13 +185,16 @@ def filter_association_rules(
     item is a product id or an aisle name; a rule is kept when that exact item is on either side of it."""
     if df is None or df.empty:
         return pd.DataFrame()
+    # Segment filter, then the three thresholds
     out = df.copy()
     if segment_name and segment_name != "All segments" and "segment_name" in out.columns:
         out = out[out["segment_name"] == segment_name]
     out = out[(out["support"] >= min_support) & (out["confidence"] >= min_confidence) & (out["lift"] >= min_lift)]
+    # Keep rules that have the item on the 'if' side or the 'then' side
     if item:
         has = lambda s: str(item) in [p.strip() for p in str(s).split(",")]   # exact item, not part of a word
         out = out[out["antecedent_str"].map(has) | out["consequent_str"].map(has)]
+    # Strongest rules first
     if sort_by in out.columns:
         out = out.sort_values(by=sort_by, ascending=False)
     return out.head(int(top_n)).reset_index(drop=True)

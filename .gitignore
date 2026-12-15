@@ -29,3 +29,6 @@ Thumbs.db
 
 # Private notes
 05_Documentation/Presentation/Discussion_Preparation.docx
+
+# Bundled Python, Java and Spark (about 1.2 GB; shared on Google Drive, not on GitHub)
+08_Python_Environment/

@@ -12,6 +12,7 @@ from src.segmentation.rfm import compute_customer_rfm, fit_rfm_scaling_pipeline
 def test_gold_retail_totals(spark, silver_data):
     """The headline numbers of the synthetic data are exactly right."""
     silver, _, _ = silver_data
+    # Gold summary of the test data
     kpi = run_retail_analytics(spark, silver, save_outputs=False)["kpi_summary"]
     assert kpi["total_items"] == 16
     assert kpi["total_orders"] == 8
@@ -21,6 +22,7 @@ def test_gold_retail_totals(spark, silver_data):
     assert kpi["multi_item_order_pct"] == pytest.approx(87.5)      # 7 of 8 orders have 2+ products
     assert kpi["top_product"] in ("Banana", "Organic Strawberries")
 
+    # Customer summary
     behavior = build_customer_activity(spark, silver, save_outputs=False)["summary"]
     assert behavior["active_customers"] == 3
     assert behavior["median_orders_per_customer"] == 3
@@ -30,8 +32,10 @@ def test_eda_statistics_and_correlations(spark, silver_data):
     """EDA gives statistics for every feature and valid correlations."""
     from src.analytics.eda import CUSTOMER_FEATURES, ORDER_FEATURES, run_eda
     silver, _, _ = silver_data
+    # EDA on the test data
     cust = build_customer_activity(spark, silver, save_outputs=False)["customer_activity_df"]
     eda = run_eda(spark, silver, cust, save_outputs=False)
+    # Statistics keyed by (level, feature)
     stats = {(s["level"], s["feature"]): s for s in eda["descriptive_statistics"]}
     assert len(stats) == len(ORDER_FEATURES) + len(CUSTOMER_FEATURES)
     size = stats[("order", "items_in_order")]
@@ -43,10 +47,12 @@ def test_eda_statistics_and_correlations(spark, silver_data):
 def test_split_and_rfm_values(spark, silver_data):
     """Earlier orders are training, the last order is test; R, F, M are exact."""
     silver, _, _ = silver_data
+    # Split without new customers: last orders are the test
     train, test, info = split_by_customer_history(silver["order_items"], new_customer_pct=0)
     assert info["train_items"] == 12 and info["test_items"] == 4
     assert info["train_orders"] == 6 and info["test_orders"] == 2
 
+    # R, F and M of each customer from the training orders
     rfm, _ = compute_customer_rfm(train, save_outputs=False)
     r = {row["customer_id"]: row.asDict() for row in rfm.collect()}
     assert set(r) == {"1", "2", "3"}
@@ -55,6 +61,7 @@ def test_split_and_rfm_values(spark, silver_data):
     assert r["1"]["monetary_value"] == 7.0        # 2 + 3 + 2 items
     assert r["3"]["recency_days"] == 30.0         # a single order: no gap yet -> longest gap (30)
 
+    # Scaling adds the feature vector for K-Means
     scaled, _ = fit_rfm_scaling_pipeline(rfm, use_log1p=True)
     assert "scaled_features" in scaled.columns and scaled.count() == 3
 
@@ -65,11 +72,13 @@ def test_split_and_rfm_values(spark, silver_data):
 
 def test_segment_names_are_relative_to_other_segments():
     """Segment names come from comparing segments with each other."""
+    # Three segments with clearly different R, F and M
     profiles = [
         {"segment_id": 0, "customer_count": 500, "avg_recency": 25.0, "avg_frequency": 4.0, "avg_monetary": 30.0},
         {"segment_id": 1, "customer_count": 100, "avg_recency": 6.0, "avg_frequency": 40.0, "avg_monetary": 400.0},
         {"segment_id": 2, "customer_count": 400, "avg_recency": 9.0, "avg_frequency": 6.0, "avg_monetary": 50.0},
     ]
+    # Each segment gets the name that fits it
     labels = assign_descriptive_cluster_labels(profiles)
     assert labels[1].endswith("Loyal Big Buyers")
     assert labels[0].endswith("Occasional Shoppers")

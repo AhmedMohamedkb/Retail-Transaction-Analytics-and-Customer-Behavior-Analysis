@@ -3,6 +3,7 @@ Tuned on the training orders, tested once on each customer's last order."""
 
 import sys
 from pathlib import Path
+# Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import pandas as pd
@@ -15,16 +16,19 @@ from website.components.ui import (
     callout, cards, flow, how_to_read, kpis, n, note, page_header, pct, periods, require, section, tags,
 )
 
+# Page title and short explanation
 page_header(
     "Results",
     "Main Experiment",
     "Do “bought together” rules learned inside customer segments work better on future data than rules learned on "
     "all customers? Four methods are compared on the same test orders.",
 )
+# Names of the training and test periods
 per = periods()
 
 # ---------------------------------------------------------------- protocol
 section(1, "The four methods and the test protocol")
+# One card per method
 cards([
     ("Global rules (baseline)", "One set of rules mined on all training baskets. Every customer gets the same rules.",
      METHOD_COLORS["global"]),
@@ -36,26 +40,31 @@ cards([
      "global rules fill the rest.", METHOD_COLORS["hybrid"]),
 ], cols=2)
 st.write("")
+# The four steps of the protocol
 flow([
     ("Step 1 · training", "Fit", "earlier training orders: FP-Growth mined once"),
     ("Step 2 · training", "Validate", "each customer's last training order: score every setting, keep the best per method"),
     ("Step 3 · training", "Final rules", "mine again on all training orders with the chosen settings"),
     ("Step 4 · test", "Test once", "each customer's last order: never used before; same orders for all methods"),
 ])
+# Why the comparison is fair
 callout("<b>Why this is fair:</b> the test orders are used only once, at the end. Thresholds are chosen on training data, "
         "and every method gets its own best setting from the same grid, so no method is helped by hand-picked numbers. "
         "Segment rules may also use <b>shrinkage</b> (rules seen in few baskets lean towards the global estimate); "
         "whether it helps is decided by the same validation.", "info")
 
+# The visitor chooses products or aisles
 level_label = st.segmented_control("Item level", ["Products", "Aisles"], default="Products",
                                    help="A product is one item (Banana). Aisles (fresh fruits, yogurt, ...) group "
                                         "products, so they repeat more.")
 suffix = "_category" if level_label == "Aisles" else ""
 level_name = "Aisle level" if suffix else "Product level"
 
+# Read the experiment report of the chosen level
 rep = report(suffix)
 comp = comparison(suffix)
 
+# Only draw this part when the results exist
 if require(rep, comp):
     tuning = rep.get("tuning", {})
     chosen = rep.get("chosen_settings", {})
@@ -67,12 +76,14 @@ if require(rep, comp):
             f"threshold is an exact subset of those rules. {n(grid_size.get('global'))} settings were scored for the "
             f"global rules and {n(grid_size.get('segment_methods'))} for each segment method (with shrinkage), on "
             f"{n(tuning.get('validation_baskets'))} validation orders (each customer's last training order).")
+    # Chart: validation Hit@5 for every support, and the chosen setting
     grid = table(f"rule_tuning_results{suffix}")
     with st.container(border=True):
         if grid is not None and not grid.empty:
             st.plotly_chart(plot_tuning(grid, {m: chosen[m]["min_support"] for m in ("global", "rfm", "taste") if m in chosen},
                                         level_name), use_container_width=True, config=CONFIG)
             st.caption("Each point = the best confidence / shrinkage for that support. Big dot = chosen setting.")
+    # Table of the chosen settings per method
     rows = []
     for m in ("global", "rfm", "taste"):
         c, best = chosen.get(m, {}), tuning.get(m, {})
@@ -86,6 +97,7 @@ if require(rep, comp):
     st.caption("Chosen settings. The hybrid method reuses the taste and global settings: no extra tuning.")
 
     # ------------------------------------------------------------ final test
+    # How many test orders were evaluated
     pop = rep.get("test_population", {})
     section(3, "Step 4: the final test on each customer's last order",
             "Next item: in each test order with 2+ products we hide the product that was added to the cart last, ask "
@@ -98,23 +110,28 @@ if require(rep, comp):
         ("New customers", n(pop.get("new_customer_baskets")),
          f"{pct(pop.get('new_customer_share_pct'))} · no training history"),
     ])
+    # The answer, written from the numbers
     text = headline(suffix)
     if text:
         callout(text, "info")
 
+    # Colour legend of the methods
     tags([(METHOD_NAMES[m], METHOD_COLORS[m]) for m in METHOD_ORDER])
+    # Chart: coverage and Hit@1/3/5 of returning customers
     keys = [("Coverage, returning (%)", "Coverage"), ("Hit@1, returning (%)", "Hit@1"),
             ("Hit@3, returning (%)", "Hit@3"), ("Hit@5, returning (%)", "Hit@5")]
     c1, c2 = st.columns([1.6, 1], gap="medium")
     with c1.container(border=True):
         st.plotly_chart(plot_methods([lbl for _, lbl in keys], {m: [comp[k][m] for k, _ in keys] for m in METHODS},
                                      "Returning customers"), use_container_width=True, config=CONFIG)
+    # Chart: Hit@5 of new customers and of all customers
     keys_new = [("Hit@5, new customers (%)", "New customers"), ("Hit@5, all customers (%)", "All customers")]
     with c2.container(border=True):
         st.plotly_chart(plot_methods([lbl for _, lbl in keys_new],
                                      {m: [comp[k][m] for k, _ in keys_new] for m in METHODS}, "Hit@5"),
                         use_container_width=True, config=CONFIG)
     note("Percent of test baskets; higher is better. New customers have no RFM segment, so RFM rules score 0 for them.")
+    # Reference point: suggesting the most popular items
     pb = popularity(suffix)
     if pb:
         st.markdown("**Reference point: most popular items, no rules**")
@@ -131,6 +148,7 @@ if require(rep, comp):
         st.caption("Every basket gets the items found in the most training baskets, skipping items already in the "
                    "cart. Same test baskets and same hidden item as the rules. Rules must beat this to be useful.")
 
+    # Time and memory of each method
     cost = rep.get("cost")
     if cost:
         st.markdown("**What each method costs**")
@@ -142,10 +160,12 @@ if require(rep, comp):
         st.caption(cost.get("note", ""))
 
     st.markdown("**All measures**")
+    # Table of all measures, with the best method (or ≈ when within the margin of error)
     fmt_pct = lambda v: f"{v:.2f}%"
     table_rows = []
     for row in rep.get("comparison_table", []):
         name = row["metric"]
+        # Each kind of measure gets its own number format
         if name == "Rules":
             f, best = (lambda v: f"{v:,.0f}"), "—"
         elif "lift" in name.lower():
@@ -155,6 +175,7 @@ if require(rep, comp):
         else:
             # "still valid" uses every rule; hit and coverage carry a margin of error from the number of baskets
             f, best = fmt_pct, winner(row, tol=0.0 if "valid" in name else noise_margin(suffix, name))
+        # One row per measure
         table_rows.append({"Measure": name.replace(" (%)", ""), **{METHOD_NAMES[m]: f(row[m]) for m in METHOD_ORDER},
                            "Best": best, "Meaning": row.get("meaning", "")})
     st.dataframe(pd.DataFrame(table_rows), hide_index=True, use_container_width=True,
@@ -163,21 +184,25 @@ if require(rep, comp):
                "the test orders, which the rules never saw. “≈” = the difference is within the margin of error.")
 
     # ------------------------------------------------------------ per segment
+    # Results of each segment's rules on that segment's customers
     per_seg = rep.get("per_segment", [])
     if per_seg:
         section(4, "Segment rules, segment by segment",
                 "Each segment's rules tested on the test baskets of that segment's returning customers.")
         ps = pd.DataFrame(per_seg)
+        # Short segment names
         ps["segment_name"] = ps["segment_name"].astype(str).str.split(": ", n=1).str[-1]
         cfg_cols = {"segment_name": "Segment", "rules_count": "Rules", "test_baskets_count": "Test baskets",
                     "rule_stability_pct": st.column_config.NumberColumn("Still valid", format="%.1f%%"),
                     "test_basket_coverage_pct": st.column_config.NumberColumn("Coverage", format="%.1f%%"),
                     "hit_rate_at_5_pct": st.column_config.NumberColumn("Hit@5", format="%.2f%%")}
+        # One table for taste segments and one for RFM segments
         for fam, title in (("taste", "Taste segments"), ("rfm", "RFM segments")):
             st.markdown(f"**{title}**")
             st.dataframe(ps[ps["segmentation"] == fam].reindex(columns=list(cfg_cols)), hide_index=True,
                          use_container_width=True, column_config=cfg_cols)
 
+# Help box
 how_to_read(
     "- **Coverage**: % of test baskets where at least one rule can make a suggestion.\n"
     "- **Hit@K**: % of test baskets where a hidden product was in the rules' top-K suggestions.\n"

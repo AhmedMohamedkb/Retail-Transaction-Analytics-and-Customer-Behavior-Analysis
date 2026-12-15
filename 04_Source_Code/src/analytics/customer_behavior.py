@@ -14,6 +14,7 @@ def build_customer_activity(
     save_outputs: bool = True,
 ) -> Dict[str, Any]:
     """One row per customer, a summary over all customers, and customers grouped by number of orders."""
+    # Give the clean order items a name so Spark SQL can query them
     silver["order_items"].createOrReplaceTempView("silver_order_items")
     # one row per customer
     cust = spark.sql("""
@@ -67,4 +68,5 @@ def build_customer_activity(
         export_gold_dataframe(tiers, "customer_activity_distribution", save_parquet_gold=False)
         save_json_metrics(summary, "customer_behavior_summary.json")
 
+    # The customer table is reused by the EDA and the segmentation
     return {"customer_activity_df": cust, "customer_activity_distribution_df": tiers, "summary": summary}
