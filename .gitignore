@@ -33,5 +33,5 @@ Thumbs.db
 # Bundled Python, Java and Spark (about 1.2 GB; shared on Google Drive, not on GitHub)
 08_Python_Environment/
 
-# Demo video (over GitHub's 100 MB limit; shared on Google Drive)
-09_Demo_Video/*.mp4
+# Website video (shared on Google Drive)
+09_Website_Video/*.mp4

@@ -32,11 +32,12 @@ for i, (file, title, icon, group) in enumerate(PAGES):
 # Build the side menu
 nav = st.navigation(groups)
 
-# Project name at the top of the side menu
+# Project name and the team (name · student ID) at the top of the side menu
 with st.sidebar:
     st.markdown(
         "<div class='side-brand'><div class='t'>Retail Transaction Analytics</div>"
-        "<div class='s'>Big Data Analytics (CS455) · MSA University</div></div>",
+        "<div class='s'>Ahmed Mohamed Mostafa · 234465</div>"
+        "<div class='s'>Yousseif Tamer · 221313</div></div>",
         unsafe_allow_html=True,
     )
 

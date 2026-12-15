@@ -82,11 +82,10 @@ if require(rep):
     # The physical plans printed by Spark (hidden until clicked)
     plans = rep.get("physical_plans", {})
     with st.expander("Spark query plans (explain())"):
-        p1, p2 = st.columns(2)
-        p1.markdown("**Baseline**")
-        p1.code(plans.get("baseline_physical_plan", "–"), language="text")
-        p2.markdown("**Optimized**")
-        p2.code(plans.get("optimized_physical_plan", "–"), language="text")
+        # One plan per tab, full width, long lines wrapped so nothing is cut off
+        t1, t2 = st.tabs(["Baseline", "Optimized"])
+        t1.code(plans.get("baseline_physical_plan", "–"), language="text", wrap_lines=True)
+        t2.code(plans.get("optimized_physical_plan", "–"), language="text", wrap_lines=True)
 
     st.caption(f"Environment: Spark {env.get('spark_version', '–')}, master `{env.get('master', '–')}`, "
                f"{env.get('default_parallelism', '–')} cores, median of {t.get('n_repeats', '–')} runs. One machine, so "

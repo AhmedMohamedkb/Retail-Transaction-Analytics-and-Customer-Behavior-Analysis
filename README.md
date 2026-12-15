@@ -60,7 +60,7 @@ The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip
 08_Python_Environment/  Python 3.13 + packages, Java 17, Hadoop winutils, Delta Lake jars (made by
                      tools/build_python_environment.py; about 1.2 GB, so it is shared on Google Drive, not GitHub)
-09_Demo_Video/       Website_Demo.mp4: a short video tour of the website (shared on Google Drive, not GitHub)
+09_Website_Video/    Final_Website_Tour.mp4: a full video tour of the website, every page and control (Google Drive)
 ```
 
 ## Method
