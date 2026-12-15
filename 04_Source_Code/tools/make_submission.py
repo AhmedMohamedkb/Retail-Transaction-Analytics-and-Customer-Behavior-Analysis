@@ -1,7 +1,7 @@
 """Make the two submission zips, in a folder next to the project (..\\Submission).
 
 1. CS455_Big_Data_Analytics_E-Learning_Submission.zip (must stay under 20 MB, uploaded on e-learning):
-   the report (PDF), the presentation and a Word file with the links and how to run the project.
+   the report (PDF), the presentation, a Word file with the links and how to run the project, and the references.
 2. CS455_Big_Data_Analytics_Full_Project.zip (uploaded on Google Drive): the whole project folder, without the git
    history, the unzipped CSV files (the dataset zip is kept) and Python caches.
 
@@ -71,7 +71,9 @@ def links_docx() -> bytes:
     doc.add_heading("In this zip", 1)
     table(doc, [("1_Final_Report.pdf", "The technical report (IEEE format)"),
                 ("2_Project_Presentation.pptx", "The presentation"),
-                ("3_Project_Links_and_How_to_Run.docx", "This file")], ["File", "What it is"])
+                ("3_Project_Links_and_How_to_Run.docx", "This file"),
+                ("4_References_2024-2026.docx", "The 19 references of the report, with a link to each paper")],
+          ["File", "What it is"])
 
     # Where the full project is
     doc.add_heading("Full project", 1)
@@ -106,6 +108,7 @@ def elearning_zip() -> Path:
         z.write(ROOT / "05_Documentation/Report/Overleaf_Version/overleaf_report.pdf", "1_Final_Report.pdf")
         z.write(ROOT / "05_Documentation/Presentation/Project_Presentation.pptx", "2_Project_Presentation.pptx")
         z.writestr("3_Project_Links_and_How_to_Run.docx", links_docx())
+        z.write(ROOT / "06_Related_Work/References_2024-2026.docx", "4_References_2024-2026.docx")
     # Check the upload limit
     size = path.stat().st_size / 1e6
     print(f"{path.name}: {size:.1f} MB")
