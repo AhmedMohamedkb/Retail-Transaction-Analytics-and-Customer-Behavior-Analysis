@@ -31,7 +31,7 @@ The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run
 3_Open_Website.bat            opens the website (http://localhost:8501)
 4_Run_Tests.bat               runs the 32 automated tests
 
-01_Dataset/          dataset description + local copy (instacart_dataset_kaggle.zip, raw/ CSV files)
+01_Dataset/          local copy of the dataset (instacart_dataset_kaggle.zip, raw/ CSV files)
 02_Notebooks/        1_Instacart_Full_Pipeline_Kaggle.ipynb: runs everything on Kaggle (with the outputs of our run)
                      2_Instacart_Scalability_Kaggle.ipynb: data size x number of workers + pandas baseline
 03_Results/          tables/, metrics/ written by the pipeline (unzipped from 07_Exports/instacart_results.zip)
@@ -54,7 +54,8 @@ The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run
   tools/               make_kaggle_zip.py, build_explorer_index.py, build_python_environment.py,
                        make_submission.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
-05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint)
+05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint), built from 03_Results by
+                     python -m src.reporting.build_report / build_overleaf / build_slides (from 04_Source_Code)
 06_Related_Work/     References_2024-2026.docx: the 19 references of the report (papers from 2024-2026, DOI links)
 07_Exports/          retail_project_code.zip (upload to Kaggle) + the Kaggle outputs: instacart_results.zip,
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip
