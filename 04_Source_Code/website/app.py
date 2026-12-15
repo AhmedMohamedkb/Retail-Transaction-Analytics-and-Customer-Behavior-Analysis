@@ -19,7 +19,7 @@ from website.components.data_loader import PAGES, metric
 from website.components.ui import apply_theme, periods, short
 
 # Browser tab title and icon; wide layout uses the whole screen
-st.set_page_config(page_title="Retail Big Data Analytics", page_icon=":material/shopping_cart:", layout="wide")
+st.set_page_config(page_title="Retail Transaction Analytics", page_icon=":material/shopping_cart:", layout="wide")
 # Our fonts and colours (CSS)
 apply_theme()
 
@@ -32,12 +32,11 @@ for i, (file, title, icon, group) in enumerate(PAGES):
 # Build the side menu
 nav = st.navigation(groups)
 
-# Project name and the team (name · student ID) at the top of the side menu
+# Project name at the top of the side menu
 with st.sidebar:
     st.markdown(
         "<div class='side-brand'><div class='t'>Retail Transaction Analytics</div>"
-        "<div class='s'>Ahmed Mohamed Mostafa · 234465</div>"
-        "<div class='s'>Yousseif Tamer · 221313</div></div>",
+        "<div class='s'>and Customer Behavior Analysis</div></div>",
         unsafe_allow_html=True,
     )
 

@@ -19,7 +19,7 @@ per = periods()
 
 # Big title box at the top of the page
 hero(
-    "CS455 Big Data Analytics · Course project",
+    "Instacart market basket analysis",
     "Retail Transaction Analytics and Customer Behavior Analysis",
     "About 3.4 million real Instacart grocery orders (33.8 million order items) processed with Apache Spark. "
     "We group customers by how they shop and by what they like, find which products are bought together, and "
