@@ -55,7 +55,7 @@ The full pipeline itself runs on Kaggle (8.4 hours on all data): see "How to run
                        make_submission.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
 05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint)
-06_Related_Work/     literature review, project guidelines, verified_references.md (checked IEEE list)
+06_Related_Work/     References_2024-2026.docx: the 19 references of the report (papers from 2024-2026, DOI links)
 07_Exports/          retail_project_code.zip (upload to Kaggle) + the Kaggle outputs: instacart_results.zip,
                      instacart_spark_event_logs.zip, instacart_scalability_results.zip
 08_Python_Environment/  Python 3.13 + packages, Java 17, Hadoop winutils, Delta Lake jars (made by
