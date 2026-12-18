@@ -35,7 +35,7 @@ execution:
   max_runtime_min: 660   # Kaggle stops notebooks after 12 h: a rule level that would not finish in time is skipped
   modes:
     full:
-      description: "MAIN RESULTS: all customers. Segments and rules learned on earlier orders, tested on each customer's last order."
+      description: "MAIN RESULTS: all customers. Segments and rules learned on earlier baskets, tested on each customer's last basket."
       customer_sample_pct: null
       new_customer_pct: 10      # held-out customers (by hash of user id) = new customers in the test
     sample:
