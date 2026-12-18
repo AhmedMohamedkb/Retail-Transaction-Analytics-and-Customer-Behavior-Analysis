@@ -201,7 +201,7 @@ def scope_banner() -> None:
     mode = manifest.get("execution_mode")
     if manifest and mode != "full":
         callout(f"<b>These results come from the <code>{mode}</code> run, not the full run on all customers.</b> "
-                "Run the Kaggle notebook and unzip its <code>instacart_results.zip</code> into <code>03_Results</code>.", "warn")
+                "Run the Kaggle notebook and unzip its <code>hm_results.zip</code> into <code>03_Results</code>.", "warn")
 
 
 def require(*items: Optional[object]) -> bool:
@@ -216,8 +216,8 @@ def require(*items: Optional[object]) -> bool:
 
     # If anything is missing, show how to get the results
     if any(missing(i) for i in items):
-        callout("This part has no results yet. Run <code>02_Notebooks/1_Instacart_Full_Pipeline_Kaggle.ipynb</code> on Kaggle, "
-                "then unzip its <code>instacart_results.zip</code> into the project's <code>03_Results</code> folder.", "warn")
+        callout("This part has no results yet. Run <code>02_Notebooks/1_HM_Full_Pipeline_Kaggle.ipynb</code> on Kaggle, "
+                "then unzip its <code>hm_results.zip</code> into the project's <code>03_Results</code> folder.", "warn")
         return False
     return True
 
@@ -251,8 +251,31 @@ def value(x, digits: int = 3) -> str:
 
 
 def periods() -> dict:
-    """How training and test are split (Instacart has no calendar dates, only the order of each customer's orders)."""
-    return {"train": "each customer's earlier orders", "test": "each customer's last order"}
+    """How training and test are split (a basket = one customer's purchases on one day)."""
+    return {"train": "each customer's earlier baskets", "test": "each customer's last basket"}
+
+
+def photo_path(article_code) -> Optional[str]:
+    """Path of the small product photo saved by the Kaggle run (03_Results/images/<code>.jpg), or None."""
+    from website.components.data_loader import get_tables_dir
+    if article_code is None or str(article_code) in ("", "nan", "None"):
+        return None
+    code = str(article_code).split(".")[0].zfill(10)          # 10 digits with the leading zero
+    p = get_tables_dir().parent / "images" / f"{code}.jpg"
+    return str(p) if p.exists() else None
+
+
+def photo_strip(rows: Sequence[Tuple], height_px: int = 120) -> None:
+    """A row of product photos with captions. rows: (article_code, caption)."""
+    shown = [(photo_path(code), cap) for code, cap in rows]
+    shown = [(p, cap) for p, cap in shown if p]
+    if not shown:
+        return
+    cols = st.columns(len(shown))
+    for col, (p, cap) in zip(cols, shown):
+        with col:
+            st.image(p, width=height_px)
+            st.caption(cap)
 
 def pct(x, digits: int = 1) -> str:
     """Number with a % sign."""

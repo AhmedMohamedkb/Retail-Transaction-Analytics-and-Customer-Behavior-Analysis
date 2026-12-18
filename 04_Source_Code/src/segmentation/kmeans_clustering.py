@@ -98,26 +98,26 @@ def assign_descriptive_cluster_labels(profiles: List[Dict[str, Any]]) -> Dict[in
     mean = {k: sum(float(p[k]) * float(p["customer_count"]) for p in profiles) / total
             for k in ("avg_recency", "avg_frequency", "avg_monetary")}
     top_value_id = int(max(profiles, key=lambda p: (p["avg_monetary"], p["avg_frequency"]))["segment_id"])
-    most_lapsed_id = int(max(profiles, key=lambda p: p["avg_recency"])["segment_id"])   # longest gaps
+    most_lapsed_id = int(max(profiles, key=lambda p: p["avg_recency"])["segment_id"])   # longest since last buy
 
     label_map: Dict[int, str] = {}
     used_names = set()
     for prof in sorted(profiles, key=lambda p: p["avg_monetary"], reverse=True):
         cid = int(prof["segment_id"])
-        recent = float(prof["avg_recency"]) < mean["avg_recency"]      # comes back sooner than average
-        frequent = float(prof["avg_frequency"]) > mean["avg_frequency"]   # more orders than average
+        recent = float(prof["avg_recency"]) < mean["avg_recency"]      # bought more recently than average
+        frequent = float(prof["avg_frequency"]) > mean["avg_frequency"]   # more shopping days than average
 
-        # recency = average days between orders, so "recent" means the customer comes back sooner than average
+        # recency = days since the customer's last purchase, so "recent" means a customer who is still active
         if cid == top_value_id:
-            base = "Loyal Big Buyers" if frequent else "Big-Basket Shoppers"
+            base = "Loyal Big Spenders" if frequent else "Big-Basket Spenders"
         elif cid == most_lapsed_id:
-            base = "Occasional Shoppers"
+            base = "Lapsed Customers"
         elif recent and frequent:
             base = "Regular Shoppers"
         elif recent:
-            base = "Quick Returners"
+            base = "New or Recent Shoppers"
         else:
-            base = "Monthly Shoppers"
+            base = "Occasional Shoppers"
 
         if base in used_names:                                # two segments with the same name: add the id
             base = f"{base} {cid}"
@@ -297,9 +297,9 @@ def run_kmeans_segmentation_experiments(
         "k_sweep_results": k_sweep_results,
         "cluster_profiles": [r.asDict() for r in enriched_profile_df.collect()],
         "methodology_notes": [
-            "RFM computed on training orders only (each customer's earlier orders), so the test orders are never seen.",
-            "R = average days between orders (lower = comes back sooner), F = number of orders, "
-            "M = number of items (Instacart has no prices).",
+            "RFM computed on training baskets only (each customer's earlier baskets), so the test baskets are never seen.",
+            "R = days from the customer's last training basket to the last day of the training data (lower = more "
+            "recent), F = number of baskets (shopping days), M = money spent (H&M's scaled prices).",
             "Log1p transformation and Spark StandardScaler fitted only on training customers.",
             "K selection rule: among K >= 3 whose smallest segment holds at least 1.5% of buyers, pick the highest Silhouette (ties: lower Davies-Bouldin).",
             f"Selected K={selected_k} with Silhouette={best_k_entry['silhouette_score']} and DBI={best_k_entry['davies_bouldin_index']}.",

@@ -1,12 +1,12 @@
 """Spark MLlib FP-Growth: global rules (all customers) and segment rules (inside each customer segment).
 
-A rule "A -> B" means: orders that contain A often also contain B.
-    support    = share of orders that contain A and B
+A rule "A -> B" means: baskets that contain A often also contain B.
+    support    = share of baskets that contain A and B
     confidence = P(B | A) = support(A and B) / support(A)
     lift       = confidence / support(B)          (> 1: bought together more than by chance)
     leverage   = support(A and B) - support(A) * support(B)
 
-Performance notes (important on 3 million baskets):
+Performance notes (important on millions of baskets):
 - The input baskets and the frequent itemsets are cached. Without this, every count() / collect() on the rules
   re-runs the whole FP-Growth mining.
 - Rules mined at a LOW min_support contain every rule of a higher min_support (same counts, same confidence),
@@ -51,6 +51,11 @@ RULES_SCHEMA = StructType([
 RULE_COLUMNS = [f.name for f in RULES_SCHEMA.fields]
 
 
+def empty_rules(spark: SparkSession) -> DataFrame:
+    """An empty rules table built inside Spark (no Python data, so no Python worker is ever needed to read it)."""
+    return spark.range(0).select(*[F.lit(None).cast(f.dataType).alias(f.name) for f in RULES_SCHEMA.fields])
+
+
 def compute_exact_association_metrics(support_ab: float, support_a: float, support_b: float) -> Dict[str, float]:
     """Support(A U B), Confidence = Support(A U B) / Support(A), Lift = Confidence / Support(B),
     Leverage = Support(A U B) - Support(A) * Support(B)."""
@@ -89,7 +94,7 @@ def mine_fpgrowth_rules(
     """
     items_df = baskets_df.select("items").persist()           # FP-Growth reads the baskets several times
     total_baskets = int(items_df.count())
-    empty = spark.createDataFrame([], schema=RULES_SCHEMA)
+    empty = empty_rules(spark)
     base_summary = {
         "segment_id": -1 if segment_id is None else int(segment_id),
         "segment_name": segment_name,
@@ -192,7 +197,7 @@ def mine_segment_rules(
     seg_baskets.unpersist()
 
     if not parts:                                             # no segment produced rules
-        return spark.createDataFrame([], schema=RULES_SCHEMA), summaries
+        return empty_rules(spark), summaries
     combined = parts[0]                                       # stack the rules of all segments in one table
     for p in parts[1:]:
         combined = combined.unionByName(p)

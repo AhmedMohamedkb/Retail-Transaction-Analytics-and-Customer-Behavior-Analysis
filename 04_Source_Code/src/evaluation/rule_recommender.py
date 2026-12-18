@@ -149,28 +149,27 @@ class RuleIndex:
 class TasteAssigner:
     """Places a basket in the nearest taste segment using only its visible items (for new customers).
 
-    Features = share of the visible items in each department + share of organic items, the same features the
-    taste K-Means used for training customers.
-    item_info: item -> (set of departments, organic share between 0 and 1).
+    Features = share of the visible items in each section, the same features the taste K-Means used for training
+    customers.
+    item_info: item -> set of sections (a product type can be sold in several sections).
     """
 
     def __init__(self, centroids: Sequence[Sequence[float]], groups: Sequence[str]):
-        """Store the K-Means centres and the department order of the features."""
+        """Store the K-Means centres and the section order of the features."""
         self.centroids = np.asarray(centroids, dtype=float)
         self.groups = list(groups)
-        self.pos = {g: i for i, g in enumerate(self.groups)}   # department -> position in the feature vector
+        self.pos = {g: i for i, g in enumerate(self.groups)}   # section -> position in the feature vector
 
     def assign(self, visible: Set[str], item_info: Dict[str, Any]) -> Optional[int]:
-        """Taste segment id of the cart, or None for an empty cart."""
-        vec = np.zeros(len(self.groups) + 1, dtype=float)
+        """Taste segment id of the basket, or None for an empty basket."""
+        vec = np.zeros(len(self.groups), dtype=float)
         n = 0
         for it in visible:
-            gs, organic = item_info.get(it) or ((), 0.0)
+            gs = item_info.get(it) or ()
             n += 1
-            for g in gs:                                      # an aisle can belong to several departments
+            for g in gs:                                      # split the item evenly over its sections
                 if g in self.pos:
                     vec[self.pos[g]] += 1.0 / len(gs)
-            vec[-1] += organic
         if n == 0:
             return None
         vec /= n                                              # counts -> shares

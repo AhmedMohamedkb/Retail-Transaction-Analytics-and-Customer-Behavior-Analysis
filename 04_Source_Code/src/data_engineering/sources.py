@@ -1,14 +1,16 @@
-"""Find and read the Instacart CSV files as raw text.
+"""Find and read the H&M files as raw text.
 
-Files: orders, order_products (prior + train, read into ONE table with a `source_set` column), products, aisles,
-departments. Plain CSV files are read directly; zipped copies (orders.csv.zip, ...) are unzipped once into a
-temporary folder. Everything is read as text first, so a malformed value can never be silently dropped while
-reading; types are checked later in the Silver step.
+H&M Personalized Fashion Recommendations (Kaggle competition data, 34.56 GB):
+    transactions_train.csv   one row per article bought: t_dat, customer_id, article_id, price, sales_channel_id
+    articles.csv             one row per article: name, product type, section, colour, ... (25 columns)
+    customers.csv            one row per customer: age, club member status, fashion news, ...
+    images/                  about 105,000 product photos (images/<first 3 digits>/<article_id>.jpg)
+
+Everything is read as text first, so a malformed value can never be silently dropped while reading; types are
+checked later in the Silver step.
 """
 
-import os                      # environment variables (DATA_DIR, DATA_UNZIP_DIR)
-import tempfile                # the system temporary folder (for unzipped files)
-import zipfile                 # to open .zip copies of the CSV files
+import os                      # environment variable DATA_DIR
 from pathlib import Path       # file and folder paths
 from typing import Any, Dict, List, Optional   # type hints only
 
@@ -18,82 +20,70 @@ from pyspark.sql.types import StringType, StructField, StructType
 
 from src.utils.config import get_active_mode_config, load_config, resolve_path
 
-# The columns of every source file, in the order they appear in the CSV header
+# The columns of every CSV file, in the order they appear in the header
 COLUMNS = {
-    "orders": ["order_id", "user_id", "eval_set", "order_number", "order_dow", "order_hour_of_day",
-               "days_since_prior_order"],
-    "order_products": ["order_id", "product_id", "add_to_cart_order", "reordered"],
-    "products": ["product_id", "product_name", "aisle_id", "department_id"],
-    "aisles": ["aisle_id", "aisle"],
-    "departments": ["department_id", "department"],
+    "transactions": ["t_dat", "customer_id", "article_id", "price", "sales_channel_id"],
+    "articles": ["article_id", "product_code", "prod_name", "product_type_no", "product_type_name",
+                 "product_group_name", "graphical_appearance_no", "graphical_appearance_name", "colour_group_code",
+                 "colour_group_name", "perceived_colour_value_id", "perceived_colour_value_name",
+                 "perceived_colour_master_id", "perceived_colour_master_name", "department_no", "department_name",
+                 "index_code", "index_name", "index_group_no", "index_group_name", "section_no", "section_name",
+                 "garment_group_no", "garment_group_name", "detail_desc"],
+    "customers": ["customer_id", "FN", "Active", "club_member_status", "fashion_news_frequency", "age",
+                  "postal_code"],
 }
-# The five sources, in a fixed order
+# The three tables, in a fixed order
 SOURCES = tuple(COLUMNS)
 
 
 def _schema(name: str) -> StructType:
-    """Spark schema of one source where every column is text (nothing is converted while reading)."""
+    """Spark schema of one file where every column is text (nothing is converted while reading)."""
     return StructType([StructField(c, StringType(), True) for c in COLUMNS[name]])
 
 
-def _wanted(cfg: Dict[str, Any]) -> Dict[str, List[str]]:
-    """File names of each source, taken from settings.yaml (order_products has two files)."""
+def _wanted(cfg: Dict[str, Any]) -> Dict[str, str]:
+    """File name of each table, taken from settings.yaml."""
     d = cfg["dataset"]
-    return {"orders": [d["orders_file"]], "order_products": list(d["order_products_files"]),
-            "products": [d["products_file"]], "aisles": [d["aisles_file"]], "departments": [d["departments_file"]]}
+    return {"transactions": d["transactions_file"], "articles": d["articles_file"], "customers": d["customers_file"]}
 
 
-def _unzip_if_needed(base: Path, names: List[str]) -> Optional[Path]:
-    """Return the folder that holds the plain CSV files.
-
-    If `base` already has them, return `base`. If it only has name.csv.zip copies, unzip them once into a temporary
-    folder and return that folder. If neither is there, return None."""
-    if all((base / n).exists() for n in names):          # all plain CSV files are present
-        return base
-    if not all((base / f"{n}.zip").exists() for n in names):   # neither CSV nor zip copies: not this folder
-        return None
-    out = Path(os.environ.get("DATA_UNZIP_DIR", Path(tempfile.gettempdir()) / "instacart_raw"))
-    out.mkdir(parents=True, exist_ok=True)                # create the target folder if needed
-    for n in names:
-        if not (out / n).exists():                        # unzip each file only once
-            with zipfile.ZipFile(base / f"{n}.zip") as z:
-                member = next(m for m in z.namelist() if m.endswith(n))   # the CSV inside the zip
-                with z.open(member) as src, open(out / n, "wb") as dst:
-                    while chunk := src.read(1 << 24):     # copy in 16 MB pieces (low memory use)
-                        dst.write(chunk)
-    return out
+def _folder_size_mb(folder: Path) -> float:
+    """Total size of all files in a folder (and its sub-folders), in MB."""
+    return round(sum(f.stat().st_size for f in folder.rglob("*") if f.is_file()) / (1024 * 1024), 1)
 
 
-def discover_dataset_files(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, List[Dict[str, Any]]]:
+def discover_dataset_files(cfg: Optional[Dict[str, Any]] = None, measure_images: bool = False) -> Dict[str, Any]:
     """Locate the files: first DATA_DIR (if set), then Kaggle inputs (/kaggle/input/...), then 01_Dataset/raw.
 
-    Returns {source: [{filename, path, size_mb}, ...]} or {} when the files are not found."""
+    Returns {table: {filename, path, size_mb}, ..., "images": {path, size_mb or None}} or {} when not found.
+    Measuring the image folder walks 105,000 files, so it is only done when measure_images is True."""
     cfg = cfg or load_config()
     wanted = _wanted(cfg)
-    all_names = [n for names in wanted.values() for n in names]   # the six file names
 
     candidates: List[Path] = []                            # folders to look in, in order of preference
     if os.environ.get("DATA_DIR"):
         candidates.append(Path(os.environ["DATA_DIR"]))
     kaggle_root = Path("/kaggle/input")
-    if kaggle_root.exists():                               # on Kaggle: any input folder that contains orders.csv
-        for pattern in ("orders.csv", "orders.csv.zip"):
-            candidates += [hit.parent for hit in sorted(kaggle_root.rglob(pattern))]
+    if kaggle_root.exists():                               # on Kaggle: any input folder that holds the transactions
+        candidates += [hit.parent for hit in sorted(kaggle_root.rglob(wanted["transactions"]))]
     candidates.append(resolve_path(cfg.get("paths", {}).get("local_raw_dir", "01_Dataset/raw")))
 
     for base in candidates:
-        folder = _unzip_if_needed(base, all_names)
-        if folder is None:                                 # files not in this folder: try the next one
+        if not all((base / n).exists() for n in wanted.values()):   # files not in this folder: try the next one
             continue
-        return {                                           # first folder that has every file wins
-            k: [{"filename": n, "path": str((folder / n).resolve()),
-                 "size_mb": round((folder / n).stat().st_size / (1024 * 1024), 2)} for n in names]
-            for k, names in wanted.items()
+        out: Dict[str, Any] = {
+            k: {"filename": n, "path": str((base / n).resolve()),
+                "size_mb": round((base / n).stat().st_size / (1024 * 1024), 2)}
+            for k, n in wanted.items()
         }
+        images = base / cfg["dataset"].get("images_dir", "images")
+        out["images"] = {"path": str(images.resolve()) if images.exists() else None,
+                         "size_mb": _folder_size_mb(images) if (measure_images and images.exists()) else None}
+        return out
     return {}
 
 
-def sample_bucket(col: str = "user_id") -> F.Column:
+def sample_bucket(col: str = "customer_id") -> F.Column:
     """A number from 0 to 99 for each customer, used to take a fixed sample of customers.
 
     The hash is salted with 'sample' so it is independent of the hash that picks the held-out new customers
@@ -101,8 +91,8 @@ def sample_bucket(col: str = "user_id") -> F.Column:
     return F.pmod(F.xxhash64(F.lit("sample"), F.trim(F.col(col))), F.lit(100))
 
 
-def sample_filter(df: DataFrame, pct: Optional[float], col: str = "user_id") -> DataFrame:
-    """Keep pct % of the customers. Whole customers are kept, so every kept customer keeps all their orders."""
+def sample_filter(df: DataFrame, pct: Optional[float], col: str = "customer_id") -> DataFrame:
+    """Keep pct % of the customers. Whole customers are kept, so every kept customer keeps all their purchases."""
     if not pct:                                            # no sample: keep everything
         return df
     return df.filter(sample_bucket(col) < F.lit(int(pct)))
@@ -114,7 +104,7 @@ def read_raw_sources(
     mode_override: Optional[str] = None,
     sources: Optional[Dict[str, DataFrame]] = None,
 ) -> Dict[str, DataFrame]:
-    """Return {orders, order_products, products, aisles, departments} as raw text DataFrames.
+    """Return {transactions, articles, customers} as raw text DataFrames.
 
     Each row also records which file it came from. `sources` lets the tests pass small in-memory tables instead of
     files."""
@@ -127,34 +117,23 @@ def read_raw_sources(
         files = discover_dataset_files(cfg)
         if not files:
             raise FileNotFoundError(
-                "Instacart files not found. On Kaggle, add the dataset 'psparks/instacart-market-basket-analysis' "
-                "as notebook input (or put the six CSV files in <project>/01_Dataset/raw)."
+                "H&M files not found. On Kaggle, add the competition data 'h-and-m-personalized-fashion-"
+                "recommendations' as notebook input (or put the three CSV files in <project>/01_Dataset/raw)."
             )
         for k in SOURCES:
-            parts = []
-            for f in files[k]:
-                # header=True: first line is the header; quote/escape handle commas inside product names
-                df = spark.read.csv(f["path"], header=True, schema=_schema(k), quote='"', escape='"')
-                df = df.withColumn("_source_file", F.lit(f["filename"]))   # remember the file of every row
-                if k == "order_products":
-                    # prior file = earlier orders, train file = each customer's last order
-                    df = df.withColumn("source_set", F.lit("train" if "train" in f["filename"] else "prior"))
-                parts.append(df)
-            # order_products has two files: stack them into one table
-            raw[k] = parts[0] if len(parts) == 1 else parts[0].unionByName(parts[1])
+            # header=True: first line is the header; quote/escape handle commas inside product descriptions;
+            # multiLine: a product description can contain a line break inside its quotes
+            df = spark.read.csv(files[k]["path"], header=True, schema=_schema(k), quote='"', escape='"',
+                                multiLine=(k == "articles"))
+            raw[k] = df.withColumn("_source_file", F.lit(files[k]["filename"]))   # remember the file of every row
     else:                                                  # tests: small tables given in memory
         for k in SOURCES:
             df = sources[k]
             for c in df.columns:
                 df = df.withColumn(c, F.col(c).cast("string"))   # same as the files: everything as text
-            if k == "order_products" and "source_set" not in df.columns:
-                df = df.withColumn("source_set", F.lit("prior"))
             raw[k] = df.withColumn("_source_file", F.lit(f"in_memory_{k}.csv"))
 
     if pct:                                                # sample mode: keep pct % of the customers
-        raw["orders"] = sample_filter(raw["orders"], pct)
-        kept = raw["orders"].select(F.trim(F.col("order_id")).alias("_oid")).distinct()
-        # keep only the order items of the kept orders (left_semi = filter, no columns added)
-        raw["order_products"] = raw["order_products"].join(
-            kept, F.trim(F.col("order_id")) == F.col("_oid"), "left_semi")
+        raw["transactions"] = sample_filter(raw["transactions"], pct)
+        raw["customers"] = sample_filter(raw["customers"], pct)
     return raw

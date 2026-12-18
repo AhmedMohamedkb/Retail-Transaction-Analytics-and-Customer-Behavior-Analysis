@@ -1,4 +1,4 @@
-"""Pytest fixtures: one shared SparkSession and a tiny synthetic Instacart-style dataset with known answers."""
+"""Pytest fixtures: one shared SparkSession and a tiny synthetic H&M-style dataset with known answers."""
 
 import sys
 from pathlib import Path
@@ -13,15 +13,17 @@ if str(ROOT_DIR) not in sys.path:
 
 from src.utils.spark_session import get_spark_session
 
-# Product ids used in the test data
-BANANA, STRAWBERRIES, MILK, CHIPS = "1", "2", "3", "4"
+# Customer ids (hexadecimal, like H&M's) and article ids used in the test data
+U1, U2, U3 = "aaaaaaa1", "bbbbbbb2", "ccccccc3"
+TOP, SKIRT, TEE, SOCKS = "100", "200", "300", "400"
+PRICE = {TOP: "0.02", SKIRT: "0.03", TEE: "0.015", SOCKS: "0.01"}
 
 
 @pytest.fixture(scope="session")
 def spark():
     """One Spark session shared by all tests (4 shuffle partitions: tiny data)."""
     # Start Spark once, give it to every test, then delete its temporary files
-    session = get_spark_session(app_name="Instacart-Unit-Tests", shuffle_partitions=4, adaptive_enabled=True)
+    session = get_spark_session(app_name="HM-Unit-Tests", shuffle_partitions=4, adaptive_enabled=True)
     yield session
     import shutil
     shutil.rmtree(Path.cwd() / "artifacts", ignore_errors=True)
@@ -30,60 +32,66 @@ def spark():
 @pytest.fixture
 def synthetic_sources(spark):
     """
-    Products: 1 Banana (produce), 2 Organic Strawberries (produce, organic), 3 Milk (dairy eggs), 4 Chips (snacks).
+    Articles: 100 Strap top (Vest top, Ladieswear), 200 Denim skirt (Skirt, Ladieswear),
+              300 Basic tee (T-shirt, Menswear), 400 Sport socks (Socks, Sport).
 
-    Orders (customer: order number -> items; prior = training, train = each customer's last order = test):
-      u1: #1 o1 {1, 2}   #2 o2 {1, 2, 3}   #3 o3 {3, 4}   #4 o4 {1, 2}  (test, Strawberries added last)
-      u2: #1 o5 {1, 2}   #2 o6 {1, 2}      #3 o7 {1, 2}   (test)
-      u3: #1 o8 {4}      #2 o9 (Kaggle "test" order: no items)
-      o10 has day of week 9 -> invalid order (no items)
-    22 order-item rows -> 16 clean (Silver) + 6 rejected (Quarantine, one per reason).
+    Baskets = one customer's purchases on one day (training = earlier days, test = each customer's last day):
+      u1: 2019-01-06 {100, 200}   2019-01-13 {100, 200, 300 x2}   2019-01-18 {300, 400}   2019-01-24 {100, 200} (test)
+      u2: 2019-02-03 {100, 200}   2019-02-13 {100, 200}   2019-02-16 {100, 200} (test)          (online)
+      u3: 2019-03-05 {400}        (one basket only: training data, no test basket)
+    17 good rows (the second 300 on 2019-01-13 is a second piece: quantity 2) -> 16 order lines.
+    7 bad rows, one per reject reason -> 24 raw rows. One customer row has an invalid id.
     """
-    # orders: order_id, user_id, eval_set, order_number, day of week, hour, days since prior order
-    orders = [
-        ("1", "1", "prior", "1", "0", "10", ""), ("2", "1", "prior", "2", "1", "11", "7.0"),
-        ("3", "1", "prior", "3", "2", "9", "5.0"), ("4", "1", "train", "4", "0", "10", "6.0"),
-        ("5", "2", "prior", "1", "3", "15", ""), ("6", "2", "prior", "2", "3", "16", "10.0"),
-        ("7", "2", "train", "3", "4", "8", "3.0"),
-        ("8", "3", "prior", "1", "5", "12", ""), ("9", "3", "test", "2", "6", "13", "30.0"),
-        ("10", "3", "prior", "3", "9", "13", "2.0"),          # invalid day of week
+    good = [
+        (U1, "2019-01-06", TOP, "1"), (U1, "2019-01-06", SKIRT, "1"),
+        (U1, "2019-01-13", TOP, "1"), (U1, "2019-01-13", SKIRT, "1"), (U1, "2019-01-13", TEE, "1"),
+        (U1, "2019-01-13", TEE, "1"),                      # second piece of the same tee -> quantity 2
+        (U1, "2019-01-18", TEE, "1"), (U1, "2019-01-18", SOCKS, "1"),
+        (U1, "2019-01-24", TOP, "1"), (U1, "2019-01-24", SKIRT, "1"),
+        (U2, "2019-02-03", TOP, "2"), (U2, "2019-02-03", SKIRT, "2"),
+        (U2, "2019-02-13", TOP, "2"), (U2, "2019-02-13", SKIRT, "2"),
+        (U2, "2019-02-16", TOP, "2"), (U2, "2019-02-16", SKIRT, "2"),
+        (U3, "2019-03-05", SOCKS, "1"),
     ]
-    # order items: order_id, product_id, cart position, reordered, source file
-    items = [
-        ("1", "1", "1", "0", "prior"), ("1", "2", "2", "0", "prior"),
-        ("2", "1", "1", "1", "prior"), ("2", "2", "2", "1", "prior"), ("2", "3", "3", "0", "prior"),
-        ("3", "3", "1", "1", "prior"), ("3", "4", "2", "0", "prior"),
-        ("4", "1", "1", "1", "train"), ("4", "2", "2", "1", "train"),
-        ("5", "1", "1", "0", "prior"), ("5", "2", "2", "0", "prior"),
-        ("6", "1", "1", "1", "prior"), ("6", "2", "2", "1", "prior"),
-        ("7", "1", "1", "1", "train"), ("7", "2", "2", "0", "train"),
-        ("8", "4", "1", "0", "prior"),
-        # one rejected row per reason
-        ("abc", "1", "1", "0", "prior"),     # invalid_id
-        ("1", "3", "0", "0", "prior"),       # invalid_cart_position
-        ("1", "4", "3", "2", "prior"),       # invalid_reordered_flag
-        ("999", "1", "1", "0", "prior"),     # unknown_order
-        ("1", "999", "3", "0", "prior"),     # unknown_product
-        ("1", "1", "5", "0", "prior"),       # duplicate_item (Banana is already in order 1)
+    tx = [(d, c, a, PRICE[a], ch) for c, d, a, ch in good] + [
+        ("not a date", U1, TOP, "0.02", "1"),             # invalid_date
+        ("2019-01-06", "XYZ!", TOP, "0.02", "1"),          # invalid_customer_id
+        ("2019-01-06", U1, "abc", "0.02", "1"),            # invalid_article_id
+        ("2019-01-07", U1, TOP, "0", "1"),                 # invalid_price
+        ("2019-01-08", U1, TOP, "0.02", "3"),              # invalid_sales_channel
+        ("2019-01-06", U1, "999", "0.02", "1"),            # unknown_article
+        ("2019-01-06", "ddddddd4", TOP, "0.02", "1"),      # unknown_customer
     ]
-    # products, aisles and departments
-    products = [("1", "Banana", "24", "4"), ("2", "Organic Strawberries", "24", "4"),
-                ("3", "Whole Milk", "84", "16"), ("4", "Potato Chips", "107", "19")]
-    aisles = [("24", "fresh fruits"), ("84", "milk"), ("107", "chips pretzels")]
-    departments = [("4", "produce"), ("16", "dairy eggs"), ("19", "snacks")]
     from src.data_engineering.sources import COLUMNS
+    blank = [""] * 25
+
+    def article(aid, name, ptype, group, colour, index, garment):
+        """One articles.csv row with the columns the project uses filled in."""
+        row = dict(zip(COLUMNS["articles"], blank))
+        row.update(article_id=aid, prod_name=name, product_type_name=ptype, product_group_name=group,
+                   colour_group_name=colour, index_name=index, index_group_name=index.split()[0],
+                   garment_group_name=garment, section_name=index, detail_desc=f"{name} description")
+        return row
+
+    articles =[article(TOP, "Strap top", "Vest top", "Garment Upper body", "Black", "Ladieswear", "Jersey Basic"),
+                article(SKIRT, "Denim skirt", "Skirt", "Garment Lower body", "Blue", "Ladieswear", "Skirts"),
+                article(TEE, "Basic tee", "T-shirt", "Garment Upper body", "White", "Menswear", "Jersey Basic"),
+                article(SOCKS, "Sport socks", "Socks", "Socks & Tights", "Grey", "Sport", "Socks and Tights")]
+    customers = [(U1, "1.0", "1.0", "ACTIVE", "Regularly", "25", "p1"),
+                 (U2, "", "", "ACTIVE", "NONE", "40", "p2"),
+                 (U3, "", "", "PRE-CREATE", "None", "", "p3"),     # no age
+                 ("not-hex", "", "", "ACTIVE", "NONE", "30", "p4")]  # invalid customer id
 
     def frame(rows, cols):
         """Build a Spark DataFrame from a list of rows (all values kept as text)."""
-        return spark.createDataFrame(pd.DataFrame(rows, columns=cols).astype(object))
+        df = pd.DataFrame(rows, columns=cols) if not isinstance(rows[0], dict) else pd.DataFrame(rows)[cols]
+        return spark.createDataFrame(df.astype(object))
 
-    # The five tables in the same shape as the real CSV files
+    # The three tables in the same shape as the real CSV files
     return {
-        "orders": frame(orders, COLUMNS["orders"]),
-        "order_products": frame(items, COLUMNS["order_products"] + ["source_set"]),
-        "products": frame(products, COLUMNS["products"]),
-        "aisles": frame(aisles, COLUMNS["aisles"]),
-        "departments": frame(departments, COLUMNS["departments"]),
+        "transactions": frame(tx, COLUMNS["transactions"]),
+        "articles": frame(articles, COLUMNS["articles"]),
+        "customers": frame(customers, COLUMNS["customers"]),
     }
 
 

@@ -1,4 +1,4 @@
-"""Bought Together: FP-Growth rules (Spark MLlib), global and per segment, learned on the training orders."""
+"""Bought Together: FP-Growth rules (Spark MLlib), global and per segment, learned on the training baskets."""
 
 import sys
 from pathlib import Path
@@ -11,7 +11,9 @@ import streamlit as st
 from website.components.charts import CONFIG, plot_rule_network_graph, plot_rules_scatter
 from website.components.data_loader import filter_association_rules, item_name_map, items_to_text, metric, table
 from website.components.findings import report
-from website.components.ui import callout, cards, how_to_read, kpis, n, page_header, pct, require, section, short
+from website.components.ui import (
+    callout, cards, how_to_read, kpis, n, page_header, pct, photo_strip, require, section, short,
+)
 
 # Page title and short explanation
 page_header(
@@ -30,10 +32,11 @@ cards([
 ], cols=3)
 st.write("")
 
-# The visitor chooses products or aisles
-level_label = st.segmented_control("Item level", ["Products", "Aisles"], default="Products",
-                                   help="A product is one item (Banana). Aisles (fresh fruits, yogurt, ...) group products, so they repeat more.")
-level = "category" if level_label == "Aisles" else "product"
+# The visitor chooses articles or product types
+level_label = st.segmented_control("Item level", ["Articles", "Product types"], default="Articles",
+                                   help="An article is one product in one colour (e.g. a black strap top). Product "
+                                        "types (Trousers, Sweater, ...) group articles, so they repeat more.")
+level = "category" if level_label == "Product types" else "product"
 suffix = "_category" if level == "category" else ""
 
 # Read the basket report and the three rule tables of the chosen level
@@ -43,13 +46,13 @@ rfm_rules = table(f"rfm_association_rules{suffix}")
 taste_rules = table(f"taste_association_rules{suffix}")
 rep = report(suffix)
 
-section(1, "Baskets and rules", "A basket = one Instacart order. Only orders with 2 or more items can show what is "
-        "bought together. Rules are learned on training orders only.")
+section(1, "Baskets and rules", "A basket = one customer's purchases on one day. Only baskets with 2 or more items "
+        "can show what is bought together. Rules are learned on training baskets only.")
 # Only draw this part when the results exist
 if require(baskets, global_rules):
     # How many baskets and rules there are
     kpis([
-        ("Baskets (training)", short(baskets.get("total_baskets")), "training orders"),
+        ("Baskets (training)", short(baskets.get("total_baskets")), "training baskets"),
         ("Baskets with 2+ items", short(baskets.get("multi_item_baskets")),
          f"{pct(baskets.get('multi_item_share_pct'))} of all baskets"),
         ("Global rules", n(len(global_rules)), "mined on all training baskets"),
@@ -61,7 +64,7 @@ if require(baskets, global_rules):
     if chosen:
         g, r, t = chosen.get("global", {}), chosen.get("rfm", {}), chosen.get("taste", {})
         callout(
-            f"<b>Thresholds were not picked by hand.</b> They were tuned on each customer's last training order (see Main Experiment): "
+            f"<b>Thresholds were not picked by hand.</b> They were tuned on each customer's last training basket (see Main Experiment): "
             f"global rules use min support {g.get('min_support')} and min confidence {g.get('min_confidence')}; "
             f"RFM-segment rules {r.get('min_support')} and {r.get('min_confidence')}; "
             f"taste-segment rules {t.get('min_support')} and {t.get('min_confidence')}. "
@@ -69,11 +72,11 @@ if require(baskets, global_rules):
             "info",
         )
 
-    # product id -> product name (aisles already have names)
+    # article id -> article name (product types already have names)
     names = item_name_map() if level == "product" else {}
 
     def prepare(df: pd.DataFrame) -> pd.DataFrame:
-        """Add readable product names to a rules table (cached)."""
+        """Add readable article names to a rules table."""
         if df is None or df.empty:
             return pd.DataFrame()
         out = df.copy()
@@ -89,7 +92,7 @@ if require(baskets, global_rules):
 
     # ------------------------------------------------------------ explorer
     section(2, "Explore the rules")
-    # Filters: rule set, segment, minimum confidence, minimum lift, product
+    # Filters: rule set, segment, minimum confidence, minimum lift, article
     f1, f2 = st.columns(2)
     f3, f4, f5 = st.columns([1, 1, 2])
     rule_set = f1.selectbox("Rule set", ["Global (all buyers)", "Per taste segment", "Per RFM segment"])
@@ -102,16 +105,16 @@ if require(baskets, global_rules):
     # Minimum confidence and minimum lift chosen by the visitor
     min_conf = f3.slider("Min confidence", 0.0, 1.0, 0.0, 0.05)
     min_lift = f4.number_input("Min lift", min_value=0.0, value=1.0, step=0.5)
-    # Only the products / aisles that appear in this rule set can be chosen, so every choice has rules
+    # Only the articles / product types that appear in this rule set can be chosen, so every choice has rules
     seg_rules = subset if segment == "All segments" else subset[subset["segment_name"] == segment]
     ids = sorted({p.strip() for s in pd.concat([seg_rules["antecedent_str"], seg_rules["consequent_str"]])
                   for p in str(s).split(",") if p.strip()})
-    # Readable names for the product list, sorted A to Z
-    label = (lambda i: names.get(i, f"product #{i}")) if level == "product" else (lambda i: i)
+    # Readable names for the item list, sorted A to Z
+    label = (lambda i: names.get(i, f"article #{i}")) if level == "product" else (lambda i: i)
     by_label = dict(sorted(((label(i), i) for i in ids), key=lambda kv: kv[0].lower()))
-    pick = f5.selectbox("Product" if level == "product" else "Aisle", ["Any"] + list(by_label),
+    pick = f5.selectbox("Article" if level == "product" else "Product type", ["Any"] + list(by_label),
                         help="Show only the rules that contain this item (on either side). Type to jump in the list.")
-    # The id (or aisle name) of the chosen item, or no filter
+    # The id (or product-type name) of the chosen item, or no filter
     item = None if pick == "Any" else by_label[pick]
 
     # The 300 most reliable rules that pass the filters
@@ -121,6 +124,15 @@ if require(baskets, global_rules):
     if shown.empty:
         st.info("No rule matches these filters. Lower the minimum confidence / lift or choose another item.")
     else:
+        # Photos: the chosen article and the articles its strongest rules lead to
+        if level == "product" and item is not None:
+            lookup = table("rule_item_lookup")
+            if lookup is not None and "article_code" in lookup.columns:
+                code = dict(zip(lookup["product_id"].astype(str), lookup["article_code"]))
+                partners = [c for c in shown["consequent_str"].astype(str).str.split(",").str[0].str.strip()
+                            if c != str(item)]
+                strip = [str(item)] + list(dict.fromkeys(partners))[:5]
+                photo_strip([(code.get(i), ("Chosen: " if i == str(item) else "→ ") + names.get(i, i)) for i in strip])
         # Columns of the rules table (support and confidence shown in %)
         cols = ["antecedent_text", "consequent_text", "cooccurrence_count", "support", "confidence", "lift"]
         if per_segment:
@@ -166,8 +178,8 @@ if require(baskets, global_rules):
 
 # Help box
 how_to_read(
-    "- A **basket** = one Instacart order (a real receipt), about 10 products on average.\n"
-    "- Products are very specific, so each product pair is rarer. Aisles repeat "
+    "- A **basket** = everything one customer bought on one day.\n"
+    "- Articles are very specific (one product in one colour), so each article pair is rarer. Product types repeat "
     "much more, which is why the experiment is run at both levels.\n"
     "- High lift with very low support can be luck. That is why every rule must appear in a minimum number of baskets."
 )

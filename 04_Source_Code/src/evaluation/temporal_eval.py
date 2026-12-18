@@ -1,11 +1,11 @@
 """Train / test split that follows time inside each customer's history.
 
-Instacart has no calendar dates, but every customer's orders are numbered 1, 2, 3, ... in the order they were
-placed. So:
-    training = every customer's earlier orders (Instacart's "prior" set)
-    test     = every customer's LAST order (Instacart's "train" set), which is always later than their training orders
-A fixed share of customers (by hash of the customer id) is held out completely: none of their orders is used for
-training, so in the test they behave like NEW customers (cold start). An order is never split in two.
+Every customer's baskets (one per shopping day) are numbered 1, 2, 3, ... by date. So:
+    training = every customer's earlier baskets (eval_set "prior")
+    test     = every customer's LAST basket (eval_set "train"), which is always later than their training baskets.
+               Only customers with 2 or more baskets have a test basket; one-time buyers are training data only.
+A fixed share of customers (by hash of the customer id) is held out completely: none of their baskets is used for
+training, so in the test they behave like NEW customers (cold start). A basket is never split in two.
 """
 
 from typing import Any, Dict, Tuple
@@ -35,7 +35,7 @@ def split_by_customer_history(items: DataFrame, new_customer_pct: float = 10) ->
     # Numbers that describe the split (saved in the run summary)
     total = max(int(t["items"] or 0) + int(s["items"] or 0), 1)
     info = {
-        "split_rule": "training = earlier orders of each customer; test = each customer's last order",
+        "split_rule": "training = earlier baskets of each customer; test = each customer's last basket",
         "new_customer_pct": new_customer_pct,
         "train_items": int(t["items"] or 0),
         "train_orders": int(t["orders"] or 0),

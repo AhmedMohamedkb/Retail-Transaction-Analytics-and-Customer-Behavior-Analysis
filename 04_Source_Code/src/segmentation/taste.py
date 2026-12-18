@@ -1,13 +1,13 @@
 """Taste segments: group customers by WHAT they buy (Spark MLlib K-Means).
 
-RFM-style segments describe customer value (how often, how much). They do not say what a customer likes, so two
-customers in the same RFM segment can fill their carts with completely different products. Taste segments use:
+RFM segments describe customer value (how recently, how often, how much). They do not say what a customer likes,
+so two customers in the same RFM segment can fill their baskets with completely different clothes. Taste segments
+use:
 
-    share of the customer's items in each department (produce, dairy eggs, snacks, beverages, babies, ...)
-    share of the customer's items that are organic
+    share of the customer's items in each H&M section (Ladieswear, Divided, Menswear, Sport, Baby, Children, ...)
 
 All features are shares between 0 and 1, so they are already on the same scale (no scaler is needed) and the
-K-Means centroids can be read directly ("45% produce, 60% organic").
+K-Means centroids can be read directly ("70% Ladieswear, 20% Divided").
 
 Because the features only describe items, a NEW customer (no training orders) can be placed in a taste segment
 from the items in their current basket: see TasteAssigner in src/evaluation/rule_recommender.py.
@@ -29,22 +29,21 @@ from src.utils.io_helpers import export_gold_dataframe, save_json_metrics
 
 
 def feature_name(group: str) -> str:
-    """Column name for a department, e.g. 'dairy eggs' -> 'share_dairy_eggs'."""
+    """Column name for a section, e.g. 'Baby Sizes 50-98' -> 'share_baby_sizes_50_98'."""
     return "share_" + re.sub(r"[^a-z0-9]+", "_", group.lower()).strip("_")
 
 
 def compute_taste_features(train_items: DataFrame, groups: List[str]) -> DataFrame:
-    """One row per training customer: share of items per department and share of organic items."""
-    aggs = [F.count("*").alias("total_units"),
-            F.avg(F.when(F.col("is_organic"), 1.0).otherwise(0.0)).alias("organic_share")]
+    """One row per training customer: share of items in each section."""
+    aggs = [F.count("*").alias("total_units")]
     for g in groups:
-        # average of 1/0 = share of the customer's items that are in department g
+        # average of 1/0 = share of the customer's items that are in section g
         aggs.append(F.avg(F.when(F.col("department") == g, 1.0).otherwise(0.0)).alias(feature_name(g)))
     return train_items.groupBy("customer_id").agg(*aggs)
 
 
 def name_taste_segments(profiles: List[Dict[str, Any]], groups: List[str]) -> Dict[int, str]:
-    """Readable names from the centroids: main department(s) + 'organic' when most items are organic."""
+    """Readable names from the centroids: the main section(s) of each segment."""
     names: Dict[int, str] = {}
     used = set()
     for p in sorted(profiles, key=lambda r: -r["customer_count"]):   # biggest segment named first
@@ -53,15 +52,15 @@ def name_taste_segments(profiles: List[Dict[str, Any]], groups: List[str]) -> Di
         shares = sorted(((float(p[feature_name(g)]), g) for g in groups), reverse=True)
         (s1, g1), (s2, g2) = shares[0], shares[1]
         g1, g2 = g1.title(), g2.title()
-        if s1 >= 0.45:                                        # one department dominates
-            base = f"{g1} lovers"
-        elif s1 + s2 >= 0.55:                                 # two departments together dominate
+        if s1 >= 0.6:                                         # one section dominates
+            base = f"{g1} shoppers"
+        elif s1 + s2 >= 0.6:                                  # two sections together dominate
             base = f"{g1} + {g2}"
-        elif s1 >= 0.25:                                      # one department leads
+        elif s1 >= 0.3:                                       # one section leads
             base = f"Mostly {g1}"
         else:                                                 # no clear leader
-            base = "Mixed baskets"
-        name = f"{base}, organic" if float(p["organic_share"]) >= 0.4 else base
+            base = "Mixed sections"
+        name = base
         if name in used:                                      # keep names unique
             name = f"{name} ({sid})"
         used.add(name)
@@ -83,10 +82,10 @@ def run_taste_segmentation(
     seed = int(cfg.get("project", {}).get("random_seed", 42))
     max_iter = int(seg_cfg.get("max_iter", 50))
 
-    # Departments in order of volume (the feature order is fixed by the data, not by hand)
+    # Sections in order of volume (the feature order is fixed by the data, not by hand)
     groups = [r["department"] for r in
               train_items.groupBy("department").count().orderBy(F.col("count").desc(), "department").collect()]
-    feature_cols = [feature_name(g) for g in groups] + ["organic_share"]
+    feature_cols = [feature_name(g) for g in groups]
     feats = compute_taste_features(train_items, groups)
     # all features of a customer in one vector column (what K-Means needs)
     data = VectorAssembler(inputCols=feature_cols, outputCol="features").transform(feats).cache()
@@ -157,7 +156,7 @@ def run_taste_segmentation(
         "centroids": centroids,
         "cluster_profiles": profiles,
         "methodology_notes": [
-            "Features: share of the customer's training items in each department, and share of organic items.",
+            "Features: share of the customer's training items in each H&M section (index).",
             "All features are shares between 0 and 1, so no scaling is applied and centroids are directly readable.",
             f"K selection rule: among K >= 3 whose smallest segment holds at least {min_share}% of customers, "
             "pick the highest Silhouette (ties: lower Davies-Bouldin).",

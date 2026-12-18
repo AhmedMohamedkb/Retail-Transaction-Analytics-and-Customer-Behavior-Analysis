@@ -49,11 +49,13 @@ def run_delta_reliability_checks(
     demo_path = str(resolve_path("01_Dataset/lakehouse/delta_demo/silver_sample"))
     cols = ["order_id", "customer_id", "product_id", "product_name", "department", "reordered"]
     order = ["order_id", "product_id"]
-    n_produce = sample_rows // 3   # make sure the "mistaken delete" of produce removes something
+    # the section with the most order lines is the one "deleted by mistake" below
+    target = silver_df.groupBy("department").count().orderBy(F.col("count").desc(), "department").first()["department"]
+    n_target = sample_rows // 3   # make sure the "mistaken delete" removes something
     sample = (
-        silver_df.filter(F.col("department") == "produce").select(*cols).orderBy(*order).limit(n_produce)
+        silver_df.filter(F.col("department") == target).select(*cols).orderBy(*order).limit(n_target)
         .unionByName(
-            silver_df.filter(F.col("department") != "produce").select(*cols).orderBy(*order).limit(sample_rows - n_produce)
+            silver_df.filter(F.col("department") != target).select(*cols).orderBy(*order).limit(sample_rows - n_target)
         )
     )
     sample.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(demo_path)
@@ -76,7 +78,7 @@ def run_delta_reliability_checks(
     # 4. A mistake (delete every produce item), then time travel and restore
     table = DeltaTable.forPath(spark, demo_path)
     version_before_delete = int(table.history(1).collect()[0]["version"])   # latest version before the mistake
-    table.delete(F.col("department") == "produce")
+    table.delete(F.col("department") == target)
     count_after_delete = spark.read.format("delta").load(demo_path).count()
     count_time_travel = (                                     # read the table as it was before the delete
         spark.read.format("delta").option("versionAsOf", version_before_delete).load(demo_path).count()
@@ -99,7 +101,7 @@ def run_delta_reliability_checks(
         },
         "time_travel_and_restore": {
             "version_before_mistake": version_before_delete,
-            "mistake": "deleted every item of the produce department",
+            "mistake": f"deleted every order line of the {target} section",
             "rows_after_mistaken_delete": int(count_after_delete),
             "rows_read_with_versionAsOf": int(count_time_travel),
             "rows_after_restore": int(count_after_restore),

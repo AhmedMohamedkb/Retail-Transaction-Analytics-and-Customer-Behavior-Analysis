@@ -1,6 +1,6 @@
 """Run the whole project pipeline from the command line.
 
-Usage (from the 04_Source_Code folder; normally run by 02_Notebooks/1_Instacart_Full_Pipeline_Kaggle.ipynb on Kaggle):
+Usage (from the 04_Source_Code folder; normally run by 02_Notebooks/1_HM_Full_Pipeline_Kaggle.ipynb on Kaggle):
     python -m src.run_pipeline --mode full      # main results: all customers
     python -m src.run_pipeline --mode sample    # quick check: 10% of customers
 
@@ -27,7 +27,7 @@ def main() -> None:
     """Read the --mode option, check the input files, start Spark and run the pipeline."""
     cfg = load_config()
     # command-line option --mode (full / sample)
-    parser = argparse.ArgumentParser(description="Run the Instacart retail Big Data pipeline")
+    parser = argparse.ArgumentParser(description="Run the H&M retail Big Data pipeline")
     parser.add_argument("--mode", type=str, default=None, choices=list(cfg["execution"]["modes"].keys()),
                         help="Which mode to run (defaults to active_mode in config/settings.yaml)")
     args = parser.parse_args()
@@ -37,18 +37,21 @@ def main() -> None:
     files = discover_dataset_files(cfg)
     if not files:
         raise FileNotFoundError(
-            "Instacart files not found. On Kaggle, add the dataset 'psparks/instacart-market-basket-analysis' "
-            "as notebook input (or put the six CSV files in <project>/01_Dataset/raw)."
+            "H&M files not found. On Kaggle, add the competition data 'h-and-m-personalized-fashion-"
+            "recommendations' as notebook input (or put the three CSV files in <project>/01_Dataset/raw)."
         )
-    prior = next(f for f in files["order_products"] if "prior" in f["filename"])
-    if prior["size_mb"] < 300:
-        # The full order_products__prior.csv is about 550 MB; a small file means a partial copy was found by mistake.
-        raise RuntimeError(f"{prior['path']} is too small to be the full order_products__prior.csv file.")
+    if files["transactions"]["size_mb"] < 3000:
+        # The full transactions_train.csv is about 3.3 GB; a small file means a partial copy was found by mistake.
+        raise RuntimeError(f"{files['transactions']['path']} is too small to be the full transactions file.")
+    if not files["images"]["path"]:
+        print("Warning: no images folder found next to the CSV files; the photo checks will be skipped.")
 
     spark = get_spark_session(cfg=cfg)
     # first log line: mode, Spark version and the size of every input file
     print(f"Mode: {mode_cfg['mode_name']} | Spark {spark.version} | "
-          + ", ".join(f"{f['filename']} ({f['size_mb']:.0f} MB)" for fs in files.values() for f in fs))
+          + ", ".join(f"{files[k]['filename']} ({files[k]['size_mb']:.0f} MB)"
+                      for k in ("transactions", "articles", "customers"))
+          + f" | images: {files['images']['path']}")
     results = run_full_analytics_pipeline(spark=spark, cfg=cfg, mode_override=mode_cfg["mode_name"])
     print("Pipeline finished.")
     print(json.dumps(results["manifest"], indent=2, default=str))   # the run summary at the end of the log

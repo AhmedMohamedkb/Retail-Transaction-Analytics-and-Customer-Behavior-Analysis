@@ -1,9 +1,10 @@
 """Baskets for "bought together" analysis.
 
-A basket = one Instacart order (a real receipt). Items are the distinct values of `item_col` in the order:
-product_id (product level) or aisle (aisle level). FP-Growth needs unique items, so collect_set is used.
-Each basket also keeps the item that was added to the cart LAST: the test hides it and asks the rules to guess it
-from the rest of the cart ("what will the customer add next?").
+A basket = one customer's purchases on one day. Items are the distinct values of `item_col` in the basket:
+product_id (article level) or aisle (product-type level). FP-Growth needs unique items, so collect_set is used.
+Each basket also keeps the item with the highest position: the test hides it and asks the rules to guess it from
+the rest of the basket. H&M does not record the order of pieces in a day, so the position is a fixed hash (see
+silver.py) and the hidden item is in effect chosen at random, the same in every run.
 """
 
 from typing import Any, Dict, Tuple
@@ -25,15 +26,14 @@ def build_baskets(
     item = F.col(item_col).cast("string")                     # items are handled as text everywhere
     all_baskets = (
         items.filter(F.col(item_col).isNotNull())
-        .groupBy("basket_id")                                 # one row per order
+        .groupBy("basket_id")                                 # one row per basket
         .agg(
             F.first("customer_id").alias("customer_id"),
             F.first("order_number").alias("order_number"),
-            F.collect_set(item).alias("items"),               # the distinct items of the order
-            # "item|department|organic": lets a new customer be placed in a taste segment from the basket alone
-            F.collect_set(F.concat_ws("|", item, F.col("department"),
-                                      F.col("is_organic").cast("int").cast("string"))).alias("item_groups"),
-            F.max_by(item, F.col("add_to_cart_order")).alias("last_item"),   # the item added to the cart last
+            F.collect_set(item).alias("items"),               # the distinct items of the basket
+            # "item|section": lets a new customer be placed in a taste segment from the basket alone
+            F.collect_set(F.concat_ws("|", item, F.col("department"))).alias("item_groups"),
+            F.max_by(item, F.col("add_to_cart_order")).alias("last_item"),   # the item that will be hidden
             F.count("*").alias("units"),                      # order lines (before removing repeats)
         )
         .withColumn("basket_size", F.size("items"))
@@ -55,7 +55,7 @@ def build_baskets(
 
     report = {
         "item_level": item_col,
-        "basket_definition": "one Instacart order",
+        "basket_definition": "one customer's purchases on one day",
         "min_basket_size": int(min_basket_size),
         "total_baskets": int(s["baskets"] or 0),
         "customers": int(s["customers"] or 0),

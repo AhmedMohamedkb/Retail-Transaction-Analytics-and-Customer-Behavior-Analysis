@@ -1,10 +1,11 @@
-"""RFM-style features per customer (training orders only) and Spark MLlib preprocessing.
+"""RFM features per customer (training baskets only) and Spark MLlib preprocessing.
 
-Instacart has no prices and no calendar dates, so the classic RFM is adapted:
-- R (recency_days): average number of days between the customer's orders. Lower = the customer comes back sooner.
-  (Instacart caps each gap at 30 days.)
-- F (frequency_sessions): number of training orders.
-- M (monetary_value): number of items bought in those orders (volume instead of money).
+H&M has real dates and prices, so this is the classic RFM:
+- R (recency_days): days from the customer's last training basket to the last day of the training data.
+  Lower = bought more recently.
+- F (frequency_sessions): number of training baskets (shopping days).
+- M (monetary_value): money spent in those baskets. H&M publishes its prices scaled (not in a real currency), so M
+  is in H&M's own units; it still ranks customers correctly.
 """
 
 from typing import Any, Dict, Tuple
@@ -18,24 +19,22 @@ from src.utils.io_helpers import export_gold_dataframe, save_json_metrics
 
 def compute_customer_rfm(train_items: DataFrame, save_outputs: bool = True) -> Tuple[DataFrame, Dict[str, Any]]:
     """One row per training customer with R, F, M (raw and log1p) and some distribution statistics."""
-    # one row per order: the gap since the previous order and the number of items in it
-    orders = train_items.groupBy("customer_id", "order_id").agg(
-        F.first("days_since_prior_order").alias("gap"), F.count("*").alias("items"))
+    # last day of the training data = the reference day for recency
+    ref_day = train_items.agg(F.max("order_date").alias("d")).first()["d"]
     rfm_df = (
-        orders.groupBy("customer_id")
+        train_items.groupBy("customer_id")
         .agg(
-            F.avg("gap").alias("recency_days"),            # first order has no gap; avg ignores it
-            F.count("*").alias("frequency_sessions"),      # number of orders
-            F.sum("items").alias("monetary_value"),        # number of items
+            F.max("order_date").alias("last_basket_date"),
+            F.countDistinct("order_id").alias("frequency_sessions"),   # number of baskets
+            F.sum("spend").alias("monetary_value"),                    # money spent
+            F.sum("quantity").alias("units_bought"),
+            F.countDistinct("product_id").alias("distinct_products_purchased"),
         )
-        # extra information: how many different products the customer bought
-        .join(train_items.groupBy("customer_id").agg(F.countDistinct("product_id").alias("distinct_products_purchased")),
-              "customer_id")
-        # a customer with a single order has no gap yet: use the longest possible gap (30 days)
-        .withColumn("recency_days", F.round(F.coalesce(F.col("recency_days"), F.lit(30.0)), 3).cast("double"))
+        .withColumn("recency_days", F.datediff(F.lit(ref_day), F.col("last_basket_date")).cast("double"))
         .withColumn("frequency_sessions", F.col("frequency_sessions").cast("double"))
-        .withColumn("monetary_value", F.col("monetary_value").cast("double"))
-        .withColumn("raw_purchase_event_count", F.col("monetary_value"))
+        .withColumn("monetary_value", F.round(F.col("monetary_value"), 6).cast("double"))
+        .withColumn("raw_purchase_event_count", F.col("units_bought").cast("double"))
+        .drop("last_basket_date")
         # log1p = log(1 + x): shrinks very large values, so a few heavy buyers do not dominate K-Means
         .withColumn("recency_log1p", F.log1p(F.col("recency_days")))
         .withColumn("frequency_log1p", F.log1p(F.col("frequency_sessions")))
@@ -51,16 +50,17 @@ def compute_customer_rfm(train_items: DataFrame, save_outputs: bool = True) -> T
         F.round(F.avg("frequency_sessions"), 3).alias("frequency_mean"),
         F.expr("percentile_approx(frequency_sessions, 0.5)").alias("frequency_median"),
         F.round(F.skewness("frequency_sessions"), 3).alias("frequency_skewness"),
-        F.round(F.avg("monetary_value"), 3).alias("monetary_mean"),
+        F.round(F.avg("monetary_value"), 5).alias("monetary_mean"),
         F.expr("percentile_approx(monetary_value, 0.5)").alias("monetary_median"),
         F.round(F.skewness("monetary_value"), 3).alias("monetary_skewness"),
         F.round(F.skewness("frequency_log1p"), 3).alias("frequency_log1p_skewness"),
         F.round(F.skewness("monetary_log1p"), 3).alias("monetary_log1p_skewness"),
     ).first().asDict()
+    stats_row["reference_day"] = str(ref_day)
     stats_row["definitions"] = {
-        "recency_days": "average days between the customer's orders (capped at 30 per gap by Instacart)",
-        "frequency_sessions": "number of training orders",
-        "monetary_value": "number of items bought (Instacart has no prices)",
+        "recency_days": f"days from the customer's last training basket to {ref_day} (last training day)",
+        "frequency_sessions": "number of training baskets (shopping days)",
+        "monetary_value": "money spent in the training baskets (H&M's scaled prices)",
     }
 
     if save_outputs:

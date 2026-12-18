@@ -1,16 +1,18 @@
 """Scalability experiment: how run time changes with the data size and the number of Spark workers.
 
 The same four-stage workload is run for 25 %, 50 % and 100 % of the customers (whole customers, chosen by a hash of
-the customer id, so every kept customer keeps all orders; the files of each size are written once beforehand, so a
-run only reads its own data) with 1, 2 and 4 Spark workers (local[1], local[2],
+the customer id, so every kept customer keeps all purchases; the files of each size are written once beforehand, so
+a run only reads its own data) with 1, 2 and 4 Spark workers (local[1], local[2],
 local[4]: one machine, one worker thread per CPU core). A single-machine pandas / scikit-learn version of the
 same stages is the baseline.
 
 Workload (each stage is timed separately):
-    1. clean    - read the CSV files, type and validate every order item, join orders and products, drop duplicates
-    2. analyse  - Spark SQL / pandas aggregations: items per department, orders by day and hour, customer activity
-    3. cluster  - taste features per customer (share per department + organic share) and K-Means with K = 6
-    4. rules    - FP-Growth on aisle baskets (min support 2 %); not available in pandas, so Spark only
+    1. clean    - read the CSV files, type and validate every purchase row, merge repeated rows into a quantity,
+                  join the articles
+    2. analyse  - Spark SQL / pandas aggregations: pieces and revenue per section, baskets per month and day,
+                  customer activity
+    3. cluster  - taste features per customer (share of pieces per section) and K-Means with K = 6
+    4. rules    - FP-Growth on product-type baskets (min support 2 %); not available in pandas, so Spark only
 
 Every configuration runs in its own fresh Python process (and so its own Spark JVM), so one configuration's memory or
 caches never affect the next. Peak memory = largest resident memory of that process plus its child processes (the
@@ -105,45 +107,47 @@ def _spark_workload(spark, cfg: Dict[str, Any], pct: int) -> Dict[str, Any]:
 
     files = discover_dataset_files(cfg)
     t: Dict[str, float] = {}
-    # CSV -> typed Spark table. quote/escape: a product name can hold "" (e.g. Scotch Kids 5"" Scissors, Red);
-    # without them Spark splits that line wrongly and the product gets no department (pandas reads it correctly)
-    read = lambda f: spark.read.csv(f["path"], header=True, inferSchema=True, quote='"', escape='"')
+    # CSV -> Spark table. quote/escape/multiLine: a product description can hold commas, quotes and line breaks
+    read = lambda f, **kw: spark.read.csv(f["path"], header=True, quote='"', escape='"', **kw)
 
     # The same steps as the pandas version, one after the other (like for like)
-    with _timer(t, "clean"):                                  # 1. read, check, remove duplicates, join
-        orders = read(files["orders"][0]).filter(F.col("order_dow").between(0, 6)
-                                                 & F.col("order_hour_of_day").between(0, 23))
-        prods = (read(files["products"][0]).join(read(files["aisles"][0]), "aisle_id", "left")
-                 .join(read(files["departments"][0]), "department_id", "left")
-                 .withColumn("is_organic", F.lower("product_name").contains("organic")))
-        parts = [read(f) for f in files["order_products"]]
-        items = parts[0] if len(parts) == 1 else parts[0].unionByName(parts[1])
-        items = (items.filter((F.col("add_to_cart_order") >= 1) & F.col("reordered").isin(0, 1))
-                 .dropDuplicates(["order_id", "product_id"])
-                 .join(orders.select("order_id", "user_id", "order_number", "order_dow", "order_hour_of_day"),
-                       "order_id")
-                 .join(F.broadcast(prods.select("product_id", "aisle", "department", "is_organic")), "product_id")
-                 .withColumn("customer_id", F.col("user_id").cast("string"))
-                 .withColumn("basket_id", F.col("order_id").cast("string"))
+    with _timer(t, "clean"):                                  # 1. read, check, merge repeats, join
+        tx = (read(files["transactions"])
+              .withColumn("day", F.to_date("t_dat", "yyyy-MM-dd"))
+              .withColumn("price", F.col("price").cast("double"))
+              .withColumn("article_id", F.col("article_id").cast("long"))
+              .filter(F.col("day").isNotNull() & (F.col("price") > 0) & F.col("sales_channel_id").isin("1", "2")
+                      & F.col("article_id").isNotNull()))
+        arts = (read(files["articles"], multiLine=True)
+                .select(F.col("article_id").cast("long").alias("article_id"),
+                        F.col("product_type_name").alias("aisle"), F.col("index_name").alias("department")))
+        items = (tx.groupBy("customer_id", "day", "article_id")
+                 .agg(F.count("*").alias("quantity"), F.sum("price").alias("spend"),
+                      F.max("sales_channel_id").alias("channel"))
+                 .join(F.broadcast(arts), "article_id")
+                 .withColumn("basket_id", F.concat_ws("|", "customer_id", F.col("day").cast("string")))
+                 .withColumn("order_number", F.lit(1))
+                 .withColumn("product_id", F.col("article_id"))
+                 .withColumn("add_to_cart_order", F.lit(1))
                  .cache())
         rows = items.count()                                  # forces Spark to do the work now
 
     with _timer(t, "analyse"):                                # 2. three aggregations
-        items.groupBy("department").agg(F.count("*").alias("items"), F.avg("reordered")).collect()
-        items.groupBy("order_dow", "order_hour_of_day").agg(F.countDistinct("order_id")).collect()
-        items.groupBy("customer_id").agg(F.countDistinct("order_id").alias("orders"),
-                                          F.count("*").alias("items")).agg(F.avg("orders"), F.avg("items")).collect()
+        items.groupBy("department").agg(F.sum("quantity").alias("units"), F.sum("spend")).collect()
+        items.groupBy(F.date_format("day", "yyyy-MM"), F.dayofweek("day")).agg(F.countDistinct("basket_id")).collect()
+        items.groupBy("customer_id").agg(F.countDistinct("basket_id").alias("baskets"),
+                                          F.sum("quantity").alias("units")).agg(F.avg("baskets"), F.avg("units")).collect()
 
     with _timer(t, "cluster"):                                # 3. taste features + K-Means
         groups = [r["department"] for r in items.groupBy("department").count()
                   .orderBy(F.col("count").desc(), "department").collect()]
-        cols = [feature_name(g) for g in groups] + ["organic_share"]
+        cols = [feature_name(g) for g in groups]
         feats = VectorAssembler(inputCols=cols, outputCol="features").transform(
             compute_taste_features(items, groups)).cache()
         KMeans(featuresCol="features", k=K, seed=42, maxIter=MAX_ITER, initMode="k-means||").fit(feats)
         feats.unpersist()
 
-    with _timer(t, "rules"):                                  # 4. FP-Growth on aisle baskets
+    with _timer(t, "rules"):                                  # 4. FP-Growth on product-type baskets
         _, baskets, _ = build_baskets(items, "aisle", 2, save_outputs=False)
         model = FPGrowth(itemsCol="items", minSupport=FP_MIN_SUPPORT, minConfidence=0.1).fit(baskets.select("items"))
         itemsets = model.freqItemsets.count()
@@ -155,52 +159,47 @@ def _spark_workload(spark, cfg: Dict[str, Any], pct: int) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------------------------------------------------
 # pandas / scikit-learn version (single machine baseline)
 # ---------------------------------------------------------------------------------------------------------------------
-def _pandas_workload(files: Dict[str, List[Dict[str, Any]]], keep_users: Optional[set]) -> Dict[str, Any]:
+def _pandas_workload(files: Dict[str, Any]) -> Dict[str, Any]:
     """The same stages with pandas + scikit-learn on one CPU core (the baseline); return the time of each."""
     from sklearn.cluster import KMeans as SkKMeans
 
     t: Dict[str, float] = {}
-    with _timer(t, "clean"):                                  # 1. read, check, remove duplicates, join
-        orders = pd.read_csv(files["orders"][0]["path"])
-        if keep_users is not None:
-            orders = orders[orders["user_id"].isin(keep_users)]
-        orders = orders[orders["order_dow"].between(0, 6) & orders["order_hour_of_day"].between(0, 23)]
-        prods = pd.read_csv(files["products"][0]["path"])
-        prods = (prods.merge(pd.read_csv(files["aisles"][0]["path"]), on="aisle_id", how="left")
-                 .merge(pd.read_csv(files["departments"][0]["path"]), on="department_id", how="left"))
-        prods["is_organic"] = prods["product_name"].str.lower().str.contains("organic", regex=False)
-        parts = [pd.read_csv(f["path"]) for f in files["order_products"]]
-        items = pd.concat(parts, ignore_index=True)
-        items = items[(items["add_to_cart_order"] >= 1) & items["reordered"].isin([0, 1])]
-        items = items.drop_duplicates(["order_id", "product_id"])
-        items = items.merge(orders[["order_id", "user_id", "order_dow", "order_hour_of_day"]], on="order_id")
-        items = items.merge(prods[["product_id", "aisle", "department", "is_organic"]], on="product_id")
+    with _timer(t, "clean"):                                  # 1. read, check, merge repeats, join
+        tx = pd.read_csv(files["transactions"]["path"], dtype={"customer_id": "category", "article_id": "int64"})
+        tx["day"] = pd.to_datetime(tx["t_dat"], format="%Y-%m-%d", errors="coerce")
+        tx = tx[tx["day"].notna() & (tx["price"] > 0) & tx["sales_channel_id"].isin([1, 2])]
+        arts = pd.read_csv(files["articles"]["path"], usecols=["article_id", "product_type_name", "index_name"])
+        arts = arts.rename(columns={"product_type_name": "aisle", "index_name": "department"})
+        items = (tx.groupby(["customer_id", "day", "article_id"], observed=True)
+                 .agg(quantity=("price", "size"), spend=("price", "sum"), channel=("sales_channel_id", "max"))
+                 .reset_index())
+        items = items.merge(arts, on="article_id")
         rows = len(items)
 
     with _timer(t, "analyse"):                                # 2. three aggregations
-        items.groupby("department").agg(items=("product_id", "size"), reorder=("reordered", "mean"))
-        items.groupby(["order_dow", "order_hour_of_day"])["order_id"].nunique()
-        per_cust = items.groupby("user_id").agg(orders=("order_id", "nunique"), n=("product_id", "size"))
-        per_cust[["orders", "n"]].mean()
+        items.groupby("department").agg(units=("quantity", "sum"), revenue=("spend", "sum"))
+        items.groupby([items["day"].dt.strftime("%Y-%m"), items["day"].dt.dayofweek])["customer_id"].size()
+        per_cust = items.groupby("customer_id", observed=True).agg(
+            baskets=("day", "nunique"), units=("quantity", "sum"))
+        per_cust[["baskets", "units"]].mean()
 
     with _timer(t, "cluster"):                                # 3. taste features + K-Means
         groups = items["department"].value_counts().index.tolist()
-        dummies = pd.get_dummies(items["department"]).astype(float)[groups]   # one 0/1 column per department
-        dummies["organic_share"] = items["is_organic"].astype(float).to_numpy()
-        dummies["user_id"] = items["user_id"].to_numpy()
-        X = dummies.groupby("user_id").mean().to_numpy()
+        dummies = pd.get_dummies(items["department"]).astype(float)[groups]   # one 0/1 column per section
+        dummies["customer_id"] = items["customer_id"].to_numpy()
+        X = dummies.groupby("customer_id", observed=True).mean().to_numpy()
         SkKMeans(n_clusters=K, n_init=1, max_iter=MAX_ITER, random_state=42).fit(X)
 
     t["rules"] = None   # no FP-Growth in pandas / scikit-learn
     del items
-    return {"rows": int(rows), "times": t, "kept_customers": None if keep_users is None else len(keep_users)}
+    return {"rows": int(rows), "times": t}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
 # One configuration (runs inside its own process)
 # ---------------------------------------------------------------------------------------------------------------------
 def run_single(engine: str, pct: int, workers: int, data_dir: str) -> Dict[str, Any]:
-    """One configuration. data_dir holds the six CSV files of this data size (prepared beforehand, not timed)."""
+    """One configuration. data_dir holds the three CSV files of this data size (prepared beforehand, not timed)."""
     import os
     os.environ["DATA_DIR"] = data_dir
     from src.data_engineering.sources import discover_dataset_files
@@ -214,13 +213,13 @@ def run_single(engine: str, pct: int, workers: int, data_dir: str) -> Dict[str, 
         import sklearn.cluster  # noqa: F401  (library loading is not part of the measured time)
         with PeakMemory() as mem:
             t0 = time.perf_counter()
-            res = _pandas_workload(files, None)
+            res = _pandas_workload(files)
             total = time.perf_counter() - t0
         name = "pandas + scikit-learn (1 core)"
     else:
         os.environ["SPARK_MASTER"] = f"local[{workers}]"
         from src.utils.spark_session import get_spark_session
-        spark = get_spark_session(app_name=f"Instacart-Scalability-{pct}pct-{workers}w", cfg=cfg,
+        spark = get_spark_session(app_name=f"HM-Scalability-{pct}pct-{workers}w", cfg=cfg,
                                   shuffle_partitions=max(8, 4 * workers))
         spark.range(1).count()   # start-up is not part of the measured time
         with PeakMemory() as mem:
@@ -250,37 +249,33 @@ def run_scalability_experiment(cfg: Dict[str, Any], fractions=FRACTIONS, workers
 
     files = discover_dataset_files(cfg)
     if not files:
-        raise FileNotFoundError("Instacart CSV files not found.")
+        raise FileNotFoundError("H&M CSV files not found.")
 
-    # Which customers each fraction keeps: the same Spark hash as the pipeline's sample mode
+    # Prepare the CSV files of every data size once (not timed), so each run reads only its own data.
+    # Which customers a fraction keeps: the same Spark hash as the pipeline's sample mode.
+    import shutil
+    full_dir = Path(files["transactions"]["path"]).parent
+    work = Path(tempfile.gettempdir()) / "hm_scalability_data"
     spark = get_spark_session(cfg=cfg)
-    buckets = (spark.read.csv(files["orders"][0]["path"], header=True, quote='"', escape='"')
-               .select(F.trim("user_id").cast("long").alias("user_id"), sample_bucket("user_id").alias("bucket"))
-               .distinct().toPandas())
-    spark.stop()
-
-    # Prepare the six CSV files of every data size once (not timed), so each run reads only its own data
-    full_dir = Path(files["orders"][0]["path"]).parent
-    work = Path(tempfile.gettempdir()) / "instacart_scalability_data"
+    tx = spark.read.csv(files["transactions"]["path"], header=True)
     data_dirs: Dict[int, str] = {}
     for pct in fractions:
         if pct >= 100:
             data_dirs[pct] = str(full_dir)
             continue
         out = work / f"pct_{pct}"
+        part_dir = work / f"pct_{pct}_parts"
         out.mkdir(parents=True, exist_ok=True)
-        keep = set(buckets.loc[buckets["bucket"] < pct, "user_id"].astype(int))
-        orders = pd.read_csv(files["orders"][0]["path"])
-        orders = orders[orders["user_id"].isin(keep)]
-        orders.to_csv(out / "orders.csv", index=False)
-        ids = set(orders["order_id"])
-        for f in files["order_products"]:
-            op = pd.read_csv(f["path"])
-            op[op["order_id"].isin(ids)].to_csv(out / f["filename"], index=False)
-        for k in ("products", "aisles", "departments"):
-            pd.read_csv(files[k][0]["path"]).to_csv(out / files[k][0]["filename"], index=False)
+        # one CSV file with the kept customers' purchases (Spark writes parts; they are joined into one file)
+        (tx.filter(sample_bucket("customer_id") < F.lit(int(pct))).coalesce(1)
+         .write.mode("overwrite").option("header", "true").csv(str(part_dir)))
+        shutil.move(str(next(part_dir.glob("part-*.csv"))), str(out / files["transactions"]["filename"]))
+        shutil.rmtree(part_dir, ignore_errors=True)
+        for k in ("articles", "customers"):                   # the small files are the same for every size
+            shutil.copy(files[k]["path"], out / files[k]["filename"])
         data_dirs[pct] = str(out)
-        log(f"prepared {pct}% of customers: {len(keep):,} customers, {len(orders):,} orders")
+        log(f"prepared {pct}% of customers in {out}")
+    spark.stop()
 
     plan = [(e, pct, w) for pct in fractions
             for e, w in ([("pandas", 1)] if include_pandas else []) + [("spark", w) for w in workers]]
@@ -318,10 +313,10 @@ def run_scalability_experiment(cfg: Dict[str, Any], fractions=FRACTIONS, workers
         for r in df.itertuples()]
 
     report = {
-        "workload": ["clean: read CSV, type, validate, join, remove duplicates",
-                     "analyse: aggregations by department, day/hour and customer",
-                     f"cluster: taste features + K-Means (K={K}, {MAX_ITER} iterations)",
-                     f"rules: FP-Growth on aisle baskets (min support {FP_MIN_SUPPORT}); Spark only"],
+        "workload": ["clean: read CSV, type, validate, merge repeated rows into a quantity, join the articles",
+                     "analyse: aggregations by section, month/day and customer",
+                     f"cluster: taste features (share per section) + K-Means (K={K}, {MAX_ITER} iterations)",
+                     f"rules: FP-Growth on product-type baskets (min support {FP_MIN_SUPPORT}); Spark only"],
         "fractions_pct": list(fractions), "workers": list(workers),
         "note": "Kaggle notebook: one machine; workers = Spark worker threads (local[n]), each using one CPU core. "
                 "Data fractions keep whole customers (hash of the customer id).",

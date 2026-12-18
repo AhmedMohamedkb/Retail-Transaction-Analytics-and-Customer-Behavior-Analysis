@@ -1,10 +1,12 @@
 """The whole pipeline, in order:
 
-Bronze (raw copy) -> audit -> Silver + Quarantine -> quality checks -> Delta Lake checks -> Gold analytics + EDA
--> split (earlier orders = training, last order = test) -> RFM-style segments + taste segments (K-Means)
--> Spark SQL optimization experiment -> baskets (orders) -> rule experiment (aisle and product level) -> manifest.
+Bronze (raw copy) -> audit -> Silver + Quarantine -> quality checks -> Delta Lake checks -> image catalog (every
+product photo read by Spark) -> Gold analytics + EDA -> split (earlier baskets = training, last basket = test)
+-> RFM segments + taste segments (K-Means) -> Spark SQL optimization experiment -> baskets -> rule experiment
+(product-type and article level) -> "Try the model" index + photo thumbnails -> manifest.
 """
 
+from pathlib import Path
 from typing import Any, Dict, Optional
 import time
 
@@ -16,15 +18,18 @@ from src.data_engineering.audit import run_dataset_audit
 from src.data_engineering.bronze import ingest_raw_to_bronze
 from src.data_engineering.delta_reliability import run_delta_reliability_checks
 from src.data_engineering.gold import build_core_gold_tables
+from src.data_engineering.images import make_thumbnails, run_image_catalog
 from src.data_engineering.quality import generate_data_quality_report
 from src.data_engineering.silver import transform_bronze_to_silver
+from src.data_engineering.sources import discover_dataset_files
+from src.evaluation.explorer_index import build_explorer_index
 from src.evaluation.rule_experiment import run_rule_experiment
 from src.evaluation.spark_optimization import run_spark_optimization_experiments
 from src.evaluation.temporal_eval import split_by_customer_history
 from src.segmentation.kmeans_clustering import run_kmeans_segmentation_experiments
 from src.segmentation.rfm import compute_customer_rfm, fit_rfm_scaling_pipeline
 from src.segmentation.taste import run_taste_segmentation
-from src.utils.config import get_active_mode_config, load_config
+from src.utils.config import get_active_mode_config, load_config, resolve_path
 from src.utils.io_helpers import export_gold_dataframe, save_json_metrics
 from src.utils.run_environment import describe_environment
 from src.utils.spark_session import get_spark_session
@@ -67,6 +72,14 @@ def run_full_analytics_pipeline(
     delta_report = run_delta_reliability_checks(spark, silver["order_items"], save_outputs=save_outputs)
 
     step("Silver + quality + Delta checks done")
+
+    # 2b. Every product photo read by Spark: quality check and catalog (no photos in the tests)
+    files = discover_dataset_files(cfg) if sources is None else {}
+    images_dir = (files.get("images") or {}).get("path")
+    images = run_image_catalog(spark, images_dir, silver["products"], cfg, save_outputs=save_outputs,
+                               write_tables=write_tables)
+
+    step("Image catalog done")
 
     # 3. Gold retail and customer analytics + EDA (all data)
     gold_outputs = build_core_gold_tables(spark, silver, save_outputs=save_outputs)
@@ -113,7 +126,10 @@ def run_full_analytics_pipeline(
             "environment": environment,
             "bronze_rows": transform_stats["bronze_row_count"],
             "silver_rows": transform_stats["silver_clean_row_count"],
+            "silver_order_lines": transform_stats["silver_order_line_count"],
             "quarantine_rows": transform_stats["quarantine_rejected_row_count"],
+            "images_read": images["report"].get("images_read"),
+            "image_gb": images["report"].get("total_image_gb"),
             "storage_format": "delta" if delta_report.get("delta_enabled") else "parquet",
             "selected_k": seg_results["selected_k"],
             "selected_k_taste": taste["selected_k"],
@@ -127,13 +143,13 @@ def run_full_analytics_pipeline(
 
     write_manifest()
 
-    # 8. Rule experiment at aisle level and product level
+    # 8. Rule experiment at product-type level and article level
     arm_cfg = cfg.get("association_rules", {})
-    min_size = int(arm_cfg.get("min_basket_size", 2))         # an order needs 2+ items to show a "bought together"
+    min_size = int(arm_cfg.get("min_basket_size", 2))         # a basket needs 2+ items to show a "bought together"
     # Time guard (Kaggle stops a notebook after 12 hours): skip a level that would not finish in time.
     max_min = float(cfg.get("execution", {}).get("max_runtime_min", 660))
     last_level_min = 0.0
-    # The aisle level is fast, so it runs first: its results are safe even if the product level is cut short.
+    # The product-type level is fast, so it runs first: its results are safe even if the article level is cut short.
     for level_key, level_name, suffix in (("category_level", "category", "_category"), ("product_level", "product", "")):
         elapsed_min = (time.perf_counter() - t_start) / 60
         # estimate: the next level takes about 1.5x the previous one, plus 20 minutes of safety
@@ -143,8 +159,8 @@ def run_full_analytics_pipeline(
             continue
         t_level = time.perf_counter()
         level_cfg = arm_cfg[level_key]
-        item_col = level_cfg["item_column"]                   # "aisle" or "product_id"
-        # one basket per order: training baskets and test baskets
+        item_col = level_cfg["item_column"]                   # "aisle" (product type) or "product_id" (article)
+        # one basket per customer and day: training baskets and test baskets
         _, train_baskets, basket_report = build_baskets(train_tx, item_col, min_size, save_outputs, suffix)
         _, test_baskets, _ = build_baskets(test_tx, item_col, min_size, save_outputs=False)
         # tune on validation orders, mine the final rules, test once on the test orders
@@ -155,19 +171,41 @@ def run_full_analytics_pipeline(
         experiments[level_name]["basket_report"] = basket_report
         last_level_min = (time.perf_counter() - t_level) / 60
 
-        # Readable names for the products that appear in product-level rules (used by the website)
+        # Readable names for the articles that appear in article-level rules (used by the website)
         if level_name == "product" and save_outputs:
             rule_items = None
             for df in experiments["product"]["rules_dfs"].values():
-                # every product id that appears on either side of a rule
+                # every article id that appears on either side of a rule
                 part = (df.select(F.explode(F.array_union("antecedent", "consequent")).alias("_item"))
                         .select(F.col("_item").cast("long").alias("product_id")))
                 rule_items = part if rule_items is None else rule_items.unionByName(part)
             lookup = silver["products"].join(F.broadcast(rule_items.distinct()), "product_id", "inner").select(
-                "product_id", "product_name", "aisle", "department", "is_organic")
+                "product_id", "product_name", "aisle", "department", "product_group", "colour", "article_code")
             export_gold_dataframe(lookup, "rule_item_lookup", save_parquet_gold=False, max_export_rows=100000)
         write_manifest()
         step(f"Rule experiment, {level_name} level, done in {last_level_min:.1f} min")
+
+    # 9. Data of the website's "Try the model" page, and small photos of the articles the website shows
+    if save_outputs:
+        import pandas as pd
+        results = resolve_path(cfg["paths"]["outputs_metrics_dir"]).parent
+        explorer = build_explorer_index(
+            spark, train_tx, customer_taste_df, silver["products"], results / "explorer",
+            n_segments=int(taste["selected_k"]),
+            min_together=int(arm_cfg["product_level"]["min_cooccurrence_count"]))
+        step(f"Try-the-model index done ({explorer['training_orders']:,} training baskets)")
+        # photos: the best sellers of the training baskets, every rule item and the 500 best sellers overall
+        codes = set(pd.read_parquet(results / "explorer" / "products.parquet")["article_code"]
+                    .head(int(cfg["dataset"].get("thumbnails_for_top_products", 3000))))
+        lookup_file = resolve_path(cfg["paths"]["outputs_tables_dir"]) / "rule_item_lookup.parquet"
+        if lookup_file.exists():
+            codes |= set(pd.read_parquet(lookup_file)["article_code"])
+        best = gold_outputs["retail"]["product_performance"].select("product_id")
+        codes |= set(silver["products"].join(F.broadcast(best), "product_id")
+                     .select("article_code").toPandas()["article_code"])
+        made = make_thumbnails(images_dir, codes, results / "images")
+        step(f"{made:,} product photos saved for the website")
+        write_manifest()
 
     manifest = write_manifest()                               # final summary
     for df in (train_tx, test_tx, silver["order_items"], customer_segments_df, customer_taste_df):

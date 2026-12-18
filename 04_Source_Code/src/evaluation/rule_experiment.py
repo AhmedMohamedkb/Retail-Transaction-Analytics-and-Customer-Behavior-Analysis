@@ -2,20 +2,21 @@
 
 Methods
     global  - one rule set mined on all training baskets (baseline)
-    rfm     - rules mined inside each RFM-style segment (how often / how much customers buy)
-    taste   - rules mined inside each taste segment (what customers buy: departments, organic)  [proposed]
+    rfm     - rules mined inside each RFM segment (how recently / how often / how much customers buy)
+    taste   - rules mined inside each taste segment (what customers buy: the H&M sections)     [proposed]
     hybrid  - taste-segment rules first, global rules fill the remaining slots               [proposed]
 New customers have no RFM segment (no history), so the rfm method cannot serve them. They are placed in the
 nearest taste segment from the items of their basket, so taste and hybrid can serve them.
 
-Protocol (no information from the test orders is used before the final test)
-1. Training baskets = every customer's earlier orders. Each customer's LAST training order is the VALIDATION set.
-2. Tuning: FP-Growth is mined ONCE on the other training orders at the lowest min_support of the grid. Every
+Protocol (no information from the test baskets is used before the final test)
+1. Training baskets = every customer's earlier baskets. Each customer's LAST training basket is the VALIDATION set.
+2. Tuning: FP-Growth is mined ONCE on the other training baskets at the lowest min_support of the grid. Every
    min_support x min_confidence (x shrinkage for segment rules) setting is an exact subset of those rules and is
-   scored on the validation orders. Each method keeps its own best setting (highest validation Hit@5).
-3. Final rules are mined on ALL training orders; each method uses its chosen setting.
-4. One final test on every test order (each customer's last order): the item added to the cart last is hidden and
-   the rules must guess it from the rest of the cart (Hit@1/3/5, coverage, rule stability).
+   scored on the validation baskets. Each method keeps its own best setting (highest validation Hit@5).
+3. Final rules are mined on ALL training baskets; each method uses its chosen setting.
+4. One final test on every test basket (each customer's last basket): one item is hidden and the rules must guess
+   it from the rest of the basket (Hit@1/3/5, coverage, rule stability). H&M does not record the order of the
+   pieces bought on one day, so the hidden item is chosen by a fixed hash (the same in every run).
 """
 
 from typing import Any, Dict, List, Optional, Tuple
@@ -71,17 +72,15 @@ def _collect_baskets(df: DataFrame, limit: Optional[int] = None) -> List[Dict[st
         df = df.orderBy(F.xxhash64("basket_id"), "basket_id").limit(int(limit))
     out = []
     for r in df.select("items", "item_groups", "last_item", "rfm_id", "taste_id").collect():
-        groups: Dict[str, set] = {}                      # item -> its department(s)
-        organic: Dict[str, list] = {}                    # item -> organic flags of its products
-        for triple in r["item_groups"] or []:
-            # each value looks like "item|department|organic" (see basket_builder)
-            item, grp, org = (str(triple).rsplit("|", 2) + ["", "0"])[:3]
+        groups: Dict[str, set] = {}                      # item -> its section(s)
+        for pair in r["item_groups"] or []:
+            # each value looks like "item|section" (see basket_builder)
+            item, grp = (str(pair).rsplit("|", 1) + [""])[:2]
             groups.setdefault(item, set()).add(grp)
-            organic.setdefault(item, []).append(1.0 if org == "1" else 0.0)
         out.append({
-            "items_set": set(str(x) for x in r["items"]),                         # the whole cart
+            "items_set": set(str(x) for x in r["items"]),                         # the whole basket
             "hidden": None if r["last_item"] is None else str(r["last_item"]),     # the item to guess
-            "item_groups": {it: (groups[it], sum(organic[it]) / len(organic[it])) for it in groups},
+            "item_groups": groups,
             "rfm_id": None if r["rfm_id"] is None else int(r["rfm_id"]),
             "taste_id": None if r["taste_id"] is None else int(r["taste_id"]),
         })
@@ -109,7 +108,7 @@ def _collect_rules(df: DataFrame) -> List[Dict[str, Any]]:
 def _score(baskets, method: str, g_idx: Optional[RuleIndex], seg_idx: Dict[str, Dict[int, RuleIndex]],
            assigner: Optional[TasteAssigner]) -> Dict[str, Any]:
     """Hit@K, coverage, precision/recall/F1 of one method on a list of baskets.
-    Only taste and hybrid get the assigner, because only taste segments can be guessed from a cart."""
+    Only taste and hybrid get the assigner, because only taste segments can be guessed from a basket."""
     if method == "global":
         return evaluate_recommendations(baskets, "global", g_idx)
     if method == "rfm":
@@ -124,7 +123,7 @@ def _score(baskets, method: str, g_idx: Optional[RuleIndex], seg_idx: Dict[str, 
 def popularity_baseline(train_baskets_df: DataFrame, returning: List[Dict[str, Any]],
                         new_customers: List[Dict[str, Any]], top_n: int = 200) -> Dict[str, Any]:
     """Simplest possible recommender, used as a reference point: suggest the items found in the most training
-    baskets (ties broken by item id), skipping items already in the cart. No rules and no segments."""
+    baskets (ties broken by item id), skipping items already in the basket. No rules and no segments."""
     # number of training baskets that contain each item; keep the top_n most popular
     counts = (train_baskets_df.select(F.explode("items").alias("_item")).groupBy("_item").count()
               .orderBy(F.col("count").desc(), F.col("_item")).limit(int(top_n)).collect())
@@ -133,7 +132,7 @@ def popularity_baseline(train_baskets_df: DataFrame, returning: List[Dict[str, A
     return {
         "label": "Most popular items (no rules)",
         "definition": "suggest the items that appear in the most training baskets, skipping items already in the "
-                      "cart; the same test baskets and the same hidden item as the rule methods",
+                      "basket; the same test baskets and the same hidden item as the rule methods",
         "top_items": [{"item": str(r["_item"]), "training_baskets": int(r["count"])} for r in counts[:10]],
         "returning_customers": ret,
         "new_customers": new,
@@ -186,11 +185,11 @@ def _index_memory_mb(build) -> Tuple[Any, float]:
 # ---------------------------------------------------------------------------
 def tune_thresholds(spark, train_baskets_df, rfm_lookup, taste_lookup, assigner, support_grid, confidence_grid,
                     shrinkage_grid, min_count, min_seg_baskets, max_validation_baskets=None, max_tuning_rules=None):
-    """Score every threshold setting on validation orders; return (all scores, best setting of each method)."""
-    # Validation = each customer's last training order (only customers with 2+ training orders)
+    """Score every threshold setting on validation baskets; return (all scores, best setting of each method)."""
+    # Validation = each customer's last training basket (only customers with 2+ training baskets)
     w = Window.partitionBy("customer_id")
-    marked = (train_baskets_df.withColumn("_last", F.max("order_number").over(w))     # customer's last order number
-              .withColumn("_n", F.count("*").over(w))                                 # customer's number of orders
+    marked = (train_baskets_df.withColumn("_last", F.max("order_number").over(w))     # customer's last basket number
+              .withColumn("_n", F.count("*").over(w))                                 # customer's number of baskets
               .withColumn("_is_val", (F.col("order_number") == F.col("_last")) & (F.col("_n") >= 2)))
     fit_df = marked.filter(~F.col("_is_val")).drop("_last", "_n", "_is_val").persist()   # rules are mined on these
     fit_count = int(fit_df.count())
@@ -246,8 +245,8 @@ def tune_thresholds(spark, train_baskets_df, rfm_lookup, taste_lookup, assigner,
 
     _log(f"tuning scored: {len(rows)} settings on {len(val):,} validation baskets")
     selection = {
-        "validation_rule": "each customer's last training order (customers with 2+ training orders); "
-                           "the test orders are not used for tuning",
+        "validation_rule": "each customer's last training basket (customers with 2+ training baskets); "
+                           "the test baskets are not used for tuning",
         "fit_baskets": fit_count,
         "validation_baskets_total": val_total,
         "validation_baskets": len(val),
@@ -280,14 +279,14 @@ def run_rule_experiment(
     table_suffix: str = "",
     save_outputs: bool = True,
 ) -> Dict[str, Any]:
-    """Tune on the validation orders, mine final rules on the training orders, evaluate once on the test orders."""
+    """Tune on the validation baskets, mine final rules on the training baskets, evaluate once on the test baskets."""
     # customer -> segment tables of both segmentations (same column names, so the same code handles both)
     rfm_lookup = rfm_segments_df.select("customer_id", "segment_id", "segment_name").dropDuplicates(["customer_id"]).cache()
     taste_lookup = (taste_segments_df.select("customer_id", F.col("taste_id").alias("segment_id"),
                                              F.col("taste_name").alias("segment_name"))
                     .dropDuplicates(["customer_id"]).cache())
-    assigner = TasteAssigner(taste_info["centroids"], taste_info["groups"])   # places new customers by their cart
-    min_count = int(level_cfg.get("min_cooccurrence_count", 3))      # noise floor (orders together)
+    assigner = TasteAssigner(taste_info["centroids"], taste_info["groups"])   # places new customers by their basket
+    min_count = int(level_cfg.get("min_cooccurrence_count", 3))      # noise floor (baskets together)
     min_seg_baskets = int(level_cfg.get("min_segment_baskets", 30))  # smaller segments are not mined
     train_baskets_df = train_baskets_df.persist()
 
@@ -319,7 +318,7 @@ def run_rule_experiment(
     }
     g_all = _collect_rules(g_df)
     prior = {r["rule_key"]: r["confidence"] for r in g_all}   # global confidence of each rule (for shrinkage)
-    rules = {   # Python copies of the final rules of each method, used to answer the test carts
+    rules = {   # Python copies of the final rules of each method, used to answer the test baskets
         "global": filter_rules(g_all, chosen["global"]["min_confidence"], chosen["global"]["min_support"]),
         **{fam: apply_shrinkage(filter_rules(_collect_rules(seg_dfs[fam]), chosen[fam]["min_confidence"],
                                              chosen[fam]["min_support"]), prior, chosen[fam]["shrinkage_m"])
@@ -337,7 +336,7 @@ def run_rule_experiment(
     cnt = test_seg.agg(F.count("*").alias("all"),
                        F.sum(F.when(F.col("rfm_id").isNotNull(), 1).otherwise(0)).alias("returning")).first()
     n_all, n_ret = int(cnt["all"] or 0), int(cnt["returning"] or 0)
-    max_test = tuning_cfg.get("max_test_baskets")            # None = every test order
+    max_test = tuning_cfg.get("max_test_baskets")            # None = every test basket
     test_all = _collect_baskets(test_seg, max_test)
     returning = [b for b in test_all if b["rfm_id"] is not None]   # customers seen in training
     new_customers = [b for b in test_all if b["rfm_id"] is None]   # held-out customers (no history)
@@ -351,9 +350,9 @@ def run_rule_experiment(
         "evaluated_baskets": len(test_all),
         "evaluated_returning_baskets": len(returning),
         "evaluated_new_customer_baskets": len(new_customers),
-        "evaluation_note": ("Every test order with 2+ items is evaluated; the item added to the cart last is hidden "
-                            "and must be guessed from the rest of the cart." if not max_test else
-                            f"A fixed hash-ordered sample of {int(max_test):,} test orders is evaluated."),
+        "evaluation_note": ("Every test basket with 2+ items is evaluated; one item (chosen by a fixed hash) is "
+                            "hidden and must be guessed from the rest of the basket." if not max_test else
+                            f"A fixed hash-ordered sample of {int(max_test):,} test baskets is evaluated."),
     }
     recs, score_sec = {}, {}
     for m in METHODS:                                        # score every method on the same test baskets
@@ -367,8 +366,8 @@ def run_rule_experiment(
     pop_sec = round(time.perf_counter() - t0, 1)
     n_test = max(len(test_all), 1)
     cost = {   # Table III of the report: quality and the price paid for it (time, memory)
-        "note": "mining_sec = FP-Growth on all training orders (Spark); model_memory_mb = Python memory of the "
-                "rule index used to answer a cart (tracemalloc peak); scoring = time to answer every test order",
+        "note": "mining_sec = FP-Growth on all training baskets (Spark); model_memory_mb = Python memory of the "
+                "rule index used to answer a basket (tracemalloc peak); scoring = time to answer every test basket",
         "global": {"mining_sec": mine_sec.get("global"), "model_memory_mb": mem_global},
         "rfm": {"mining_sec": mine_sec.get("rfm"), "model_memory_mb": mem_seg["rfm"]},
         "taste": {"mining_sec": mine_sec.get("taste"), "model_memory_mb": mem_seg["taste"]},
@@ -402,7 +401,7 @@ def run_rule_experiment(
         stab_counts[fam] = {"retained_rules_count": retained,
                             "rule_stability_pct": round(retained * 100.0 / max(len(rules[fam]), 1), 2)}
     g_ret = stab_counts["global"]["retained_rules_count"]
-    stab = {   # % of rules still valid (lift > 1) on the test orders
+    stab = {   # % of rules still valid (lift > 1) on the test baskets
         "global": stab_counts["global"]["rule_stability_pct"],
         "rfm": stab_counts["rfm"]["rule_stability_pct"],
         "taste": stab_counts["taste"]["rule_stability_pct"],
@@ -433,9 +432,9 @@ def run_rule_experiment(
         row("Precision@5, returning (%)", {m: rr[m]["precision_at_5_pct"] for m in METHODS},
             "share of the suggestions shown (at most 5) that were the hidden item"),
         row("Recall@5, returning (%)", {m: rr[m]["recall_at_5_pct"] for m in METHODS},
-            "share of hidden items found in the top 5 (one hidden item per order, so = Hit@5)"),
+            "share of hidden items found in the top 5 (one hidden item per basket, so = Hit@5)"),
         row("F1@5, returning (%)", {m: rr[m]["f1_at_5_pct"] for m in METHODS},
-            "harmonic mean of precision and recall, per order"),
+            "harmonic mean of precision and recall, per basket"),
         row("Hit@5, new customers (%)", {m: nc[m]["hit_rate_at_5_pct"] for m in METHODS}, "customers with no training history"),
         row("Coverage, all customers (%)", {m: ac[m]["test_basket_coverage_pct"] for m in METHODS}, "returning + new customers"),
         row("Hit@5, all customers (%)", {m: ac[m]["hit_rate_at_5_pct"] for m in METHODS}, "returning + new customers"),
@@ -444,11 +443,11 @@ def run_rule_experiment(
     report = {
         "level": level_name,
         "protocol": [
-            "Rules are mined only on training orders (each customer's earlier orders); the test orders (each "
-            "customer's last order) are used once, for the final test.",
-            "Thresholds (and shrinkage for segment rules) are chosen on validation orders inside the training data "
-            "(each customer's last training order). Each method keeps its own best setting from the same grid.",
-            "Next item: hide the item added to the cart last and check whether the rules suggest it from the rest.",
+            "Rules are mined only on training baskets (each customer's earlier baskets); the test baskets (each "
+            "customer's last basket) are used once, for the final test.",
+            "Thresholds (and shrinkage for segment rules) are chosen on validation baskets inside the training data "
+            "(each customer's last training basket). Each method keeps its own best setting from the same grid.",
+            "Next item: hide one item of the basket (fixed hash) and check whether the rules suggest it from the rest.",
             "New customers (held out of training) have no RFM segment; they are placed in the nearest taste segment "
             "from their basket.",
         ],

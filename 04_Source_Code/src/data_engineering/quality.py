@@ -15,11 +15,11 @@ def generate_data_quality_report(
     save_outputs: bool = True,
 ) -> Dict[str, Any]:
     """Raise ValueError if rows went missing or Silver breaks an integrity rule; otherwise save the report."""
-    # Row counts from the cleaning step
+    # Row counts from the cleaning step (Silver rows = raw rows kept, i.e. the units of the order lines)
     bronze_rows = int(transform_stats["bronze_row_count"])
     silver_rows = int(transform_stats["silver_clean_row_count"])
     quarantine_rows = int(transform_stats["quarantine_rejected_row_count"])
-    # Reconciliation: no row may be lost; every raw row is either clean (Silver) or rejected (Quarantine)
+    # Reconciliation: no row may be lost; every raw row is either kept (a unit in Silver) or rejected (Quarantine)
     if bronze_rows != silver_rows + quarantine_rows:
         raise ValueError(f"Row reconciliation failed: Bronze {bronze_rows} != Silver {silver_rows} + Quarantine {quarantine_rows}")
 
@@ -36,23 +36,27 @@ def generate_data_quality_report(
     s = items.agg(
         F.sum(F.when(F.col("customer_id").isNull() | F.col("product_id").isNull() | F.col("order_id").isNull(), 1)
               .otherwise(0)).alias("critical_nulls"),                  # must be 0
-        F.sum(F.when(F.col("department") == "missing", 1).otherwise(0)).alias("rows_missing_department"),
+        F.sum(F.when(F.col("aisle") == "Unknown", 1).otherwise(0)).alias("rows_unknown_type"),
+        F.sum(F.when(F.col("customer_age").isNull(), 1).otherwise(0)).alias("rows_without_age"),
+        F.sum(F.when((F.col("quantity") < 1) | (F.col("spend") <= 0), 1).otherwise(0)).alias("bad_amounts"),
         F.countDistinct("basket_id").alias("baskets"),
         F.countDistinct("customer_id").alias("customers"),
     ).first().asDict()
-    # the same product twice in the same order must not survive cleaning
+    # the same article twice in the same basket must not survive cleaning (it became a quantity)
     duplicates_left = items.groupBy("order_id", "product_id").count().filter(F.col("count") > 1).count()
     # Stop the pipeline if the clean data breaks a rule
-    if int(s["critical_nulls"] or 0) or duplicates_left:
-        raise ValueError("Silver order items contain critical NULLs or duplicate products in an order.")
+    if int(s["critical_nulls"] or 0) or duplicates_left or int(s["bad_amounts"] or 0):
+        raise ValueError("Silver order items contain critical NULLs, repeated articles in a basket or bad amounts.")
 
     # Product catalog summary
     p = silver["products"].agg(
         F.count("*").alias("products"),
-        F.sum(F.when(F.col("product_name") == "Unknown", 1).otherwise(0)).alias("unknown_name"),
-        F.sum(F.when(F.col("department") == "missing", 1).otherwise(0)).alias("missing_department"),
-        F.sum(F.when(F.col("is_organic"), 1).otherwise(0)).alias("organic"),
+        F.sum(F.when(F.col("product_name").startswith("Unknown"), 1).otherwise(0)).alias("unknown_name"),
+        F.sum(F.when(F.col("aisle") == "Unknown", 1).otherwise(0)).alias("unknown_type"),
+        F.sum(F.when(F.col("description") == "", 1).otherwise(0)).alias("no_description"),
     ).first().asDict()
+    c = silver["customers"].agg(F.count("*").alias("customers"),
+                                F.sum(F.when(F.col("age").isNull(), 1).otherwise(0)).alias("no_age")).first()
 
     # Everything in one report
     report = {
@@ -65,29 +69,36 @@ def generate_data_quality_report(
         "orders_rejected_count": int(transform_stats.get("orders_rejected_count", 0)),
         "orders_rejection_reasons": transform_stats.get("orders_rejection_reasons", {}),
         "silver_tables": {
-            "order_items": silver_rows,
+            "raw_rows_kept": silver_rows,
+            "order_lines": int(transform_stats.get("silver_order_line_count", 0)),
+            "rows_merged_into_quantity": int(transform_stats.get("rows_merged_into_quantity", 0)),
             "orders": int(transform_stats.get("silver_order_count", 0)),
             "products": int(p["products"] or 0),
+            "customers_in_catalog": int(c["customers"] or 0),
             "baskets": int(s["baskets"] or 0),
             "customers": int(s["customers"] or 0),
         },
         "filled_values": {
             "products_without_name": int(p["unknown_name"] or 0),
-            "products_in_department_missing": int(p["missing_department"] or 0),
-            "items_in_department_missing": int(s["rows_missing_department"] or 0),
-            "organic_products": int(p["organic"] or 0),
+            "products_with_unknown_type": int(p["unknown_type"] or 0),
+            "products_without_description": int(p["no_description"] or 0),
+            "order_lines_with_unknown_type": int(s["rows_unknown_type"] or 0),
+            "customers_without_valid_age": int(c["no_age"] or 0),
+            "order_lines_without_customer_age": int(s["rows_without_age"] or 0),
         },
         # the cleaning decisions in plain words (shown on the website and in the report)
         "transformation_decisions": [
-            "Bronze keeps the raw files as text, plus source file name and load time; the two order-product files "
-            "become one table with a source_set column (prior / train).",
-            "Order items with invalid IDs, cart position or reordered flag, an unknown order or product, or a product "
-            "repeated in the same order are moved to Quarantine with the reason.",
-            "Orders are checked too (day 0-6, hour 0-23, days since prior order 0-30); an empty value there only means "
-            "the customer's first order and is kept.",
-            "Each order item gets the order (customer, order number, day, hour) and the product (name, aisle, "
-            "department, organic flag), so analytics never need to join again.",
-            "Instacart's own 'missing' department/aisle is kept as a real category; nothing is dropped for it.",
+            "Bronze keeps the raw files as text, plus source file name and load time; the transactions are stored "
+            "in one folder per month.",
+            "Purchase rows with an invalid date, customer id, article id, price or sales channel, or an article / "
+            "customer missing from the other files, are moved to Quarantine with the reason.",
+            "H&M writes one row per piece: identical rows (same customer, day and article) are merged into one order "
+            "line with a quantity and the summed spend. Bronze rows = units in Silver + rows in Quarantine.",
+            "A basket (order) = one customer's purchases on one day. Each basket gets its number in the customer's "
+            "history, its day of week and the days since the previous basket.",
+            "Each order line gets the article (name with colour, product type, section, product group) and the "
+            "customer's age, so analytics never need to join again.",
+            "An age outside 16-99 or a missing product type is kept as unknown; no purchase is dropped for it.",
         ],
     }
     # Save the report and the reject summary

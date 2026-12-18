@@ -1,6 +1,6 @@
 """Run the scalability experiment (see src/evaluation/scalability.py).
 
-Usage (from 04_Source_Code; normally run by 02_Notebooks/2_Instacart_Scalability_Kaggle.ipynb on Kaggle):
+Usage (from 04_Source_Code; normally run by 02_Notebooks/2_HM_Scalability_Kaggle.ipynb on Kaggle):
     python -m src.run_scalability                       # 25/50/100 % of customers x 1/2/4 workers + pandas baseline
     python -m src.run_scalability --fractions 5 10      # a quick local check on small fractions
 """

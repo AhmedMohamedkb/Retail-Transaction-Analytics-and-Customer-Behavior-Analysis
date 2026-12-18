@@ -1,10 +1,10 @@
 """Exploratory data analysis with Spark: descriptive statistics and correlations.
 
 Two levels:
-    order level    - one row per order: items in the order, share of reordered items, hour, day of week,
-                     days since the customer's previous order
-    customer level - one row per customer: orders, items, average basket size, distinct products, reorder rate,
-                     organic share, average days between orders
+    basket level   - one row per basket: articles, pieces, spend, share of re-purchased articles, online or store,
+                     day of week, days since the customer's previous basket, customer age
+    customer level - one row per customer: baskets, pieces, average basket size, distinct articles, re-purchase rate,
+                     online share, money spent, average days between baskets, age
 For every feature: count, mean, standard deviation, min, quartiles, max and skewness.
 Pearson correlations between the features of each level show which behaviours go together.
 """
@@ -20,20 +20,25 @@ from src.utils.io_helpers import export_gold_dataframe, save_json_metrics
 
 # feature name -> meaning (the meanings are shown next to the numbers on the website)
 ORDER_FEATURES = {
-    "items_in_order": "products in the order",
-    "reordered_share": "share of the order's products bought before",
-    "order_hour_of_day": "hour the order was placed (0-23)",
-    "order_dow": "day of week (0-6)",
-    "days_since_prior_order": "days since the customer's previous order (empty for the first order)",
+    "items_in_order": "different articles in the basket",
+    "units_in_order": "pieces in the basket",
+    "basket_spend": "money spent (H&M units)",
+    "reordered_share": "share of the basket's articles bought before",
+    "online": "1 = bought online, 0 = in a store",
+    "order_dow": "day of week (0 = Sunday)",
+    "days_since_prior_order": "days since the customer's previous basket (empty for the first one)",
+    "customer_age": "age of the customer",
 }
 CUSTOMER_FEATURES = {
-    "orders": "orders placed",
-    "items": "products bought in total",
-    "avg_basket_items": "average products per order",
-    "distinct_products": "different products bought",
-    "reorder_rate_pct": "% of products bought before",
-    "organic_share_pct": "% organic products",
-    "avg_days_between_orders": "average days between orders",
+    "orders": "baskets (shopping days)",
+    "items": "pieces bought in total",
+    "avg_basket_items": "average articles per basket",
+    "distinct_products": "different articles bought",
+    "reorder_rate_pct": "% of articles bought before",
+    "online_share_pct": "% of articles bought online",
+    "total_spend": "money spent (H&M units)",
+    "avg_days_between_orders": "average days between baskets",
+    "customer_age": "age of the customer",
 }
 
 
@@ -77,13 +82,16 @@ def run_eda(spark: SparkSession, silver: Dict[str, DataFrame], customer_activity
     """Descriptive statistics and correlations at order level and customer level."""
     # Clean order items from the Silver layer
     items = silver["order_items"]
-    # one row per order (all values of an order are the same on every item row, so FIRST is enough)
+    # one row per basket (all values of a basket are the same on every line, so FIRST is enough)
     orders = items.groupBy("order_id").agg(
-        F.count("*").alias("items_in_order"),
+        F.count("*").cast("double").alias("items_in_order"),
+        F.sum("quantity").cast("double").alias("units_in_order"),
+        F.sum("spend").alias("basket_spend"),
         F.avg("reordered").alias("reordered_share"),
-        F.first("order_hour_of_day").cast("double").alias("order_hour_of_day"),
+        F.max(F.when(F.col("sales_channel_id") == 2, 1.0).otherwise(0.0)).alias("online"),
         F.first("order_dow").cast("double").alias("order_dow"),
         F.first("days_since_prior_order").cast("double").alias("days_since_prior_order"),
+        F.first("customer_age").cast("double").alias("customer_age"),
         F.first("customer_id").alias("customer_id"),
     ).cache()                                                 # used twice below
     # average gap between orders per customer, added to the customer table
@@ -101,7 +109,7 @@ def run_eda(spark: SparkSession, silver: Dict[str, DataFrame], customer_activity
     # the 5 strongest relationships (largest absolute correlation, positive or negative)
     strongest = sorted((c for c in corr if c["pearson"] is not None), key=lambda c: -abs(c["pearson"]))[:5]
     summary = {"descriptive_statistics": stats, "strongest_correlations": strongest,
-               "note": "Pearson correlation on all orders / all customers (Spark F.corr); quartiles with "
+               "note": "Pearson correlation on all baskets / all customers (Spark F.corr); quartiles with "
                        "percentile_approx (accuracy 10000)."}
     # Save the tables for the website and the summary for the report
     if save_outputs:

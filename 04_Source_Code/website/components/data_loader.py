@@ -31,8 +31,8 @@ REQUIRED_PAGES = [p[1] for p in PAGES]
 
 # Result files the site needs; the site counts as 'ready' only when all of them exist
 EXPECTED_TABLES = [
-    "orders_by_dow_hour", "department_performance", "aisle_performance", "product_performance",
-    "basket_size_distribution", "cart_position_reorder", "days_between_orders", "customer_activity_distribution",
+    "sales_by_month", "orders_by_dow_month", "department_performance", "aisle_performance", "product_performance",
+    "basket_size_distribution", "channel_comparison", "days_between_orders", "customer_activity_distribution",
     "cluster_profiles", "clustering_metrics", "taste_cluster_profiles", "global_association_rules",
     "rfm_association_rules", "taste_association_rules", "rule_evaluation_metrics", "rule_tuning_results",
     "spark_performance_metrics",
@@ -116,15 +116,15 @@ def metric(name: str) -> Dict[str, Any]:
 # Readable names for rule items
 # ---------------------------------------------------------------------------
 def item_label(product_name: Any, product_id: Any) -> str:
-    """Readable product name, or 'product #id' when the name is missing."""
-    # Clean the name; use 'product #id' when it is empty or 'Unknown'
+    """Readable article name, or 'article #id' when the name is missing."""
+    # Clean the name; use 'article #id' when it is empty or 'Unknown'
     name = str(product_name).strip() if product_name is not None else ""
-    return name if name and name != "Unknown" else f"product #{product_id}"
+    return name if name and not name.startswith("Unknown") else f"article #{product_id}"
 
 
 @st.cache_data(show_spinner=False)
 def item_name_map() -> Dict[str, str]:
-    """product_id -> product name, using 03_Results/tables/rule_item_lookup."""
+    """article id -> article name, using 03_Results/tables/rule_item_lookup."""
     # Small table written by the pipeline: product_id, product_name
     lookup = load_output_table("rule_item_lookup")
     if lookup is None or lookup.empty:
@@ -133,16 +133,16 @@ def item_name_map() -> Dict[str, str]:
 
 
 def items_to_text(items: Any, level: str, names: Dict[str, str]) -> str:
-    """Turn '24852, 13176' (or a list) into readable names. Aisle items are already names."""
+    """Turn '706016001, 610776002' (or a list) into readable names. Product types are already names."""
     # Accept a list or a comma-separated text
     parts = items if isinstance(items, (list, tuple)) else str(items).split(",")
     out = []
-    # Aisle names stay as they are; product ids become names
+    # Product-type names stay as they are; article ids become names
     for p in parts:
         p = str(p).strip()
         if not p:
             continue
-        out.append(p if level == "category" else names.get(p, f"product #{p}"))
+        out.append(p if level == "category" else names.get(p, f"article #{p}"))
     return " + ".join(out)
 
 
@@ -156,17 +156,18 @@ def filter_retail_items(
     min_items: int = 0,
     top_n: int = 25,
 ) -> pd.DataFrame:
-    """Top products filtered by department, aisle (chosen from a list) and a minimum number of times ordered."""
+    """Top articles filtered by section, product type (chosen from a list) and a minimum number of pieces sold."""
     if df is None or df.empty:
         return pd.DataFrame()
     # Apply each filter only when it is set
     out = df.copy()
-    if department and department != "All departments" and "department" in out.columns:
+    if department and department not in ("All departments", "All sections") and "department" in out.columns:
         out = out[out["department"] == department]
-    if aisle and aisle != "All aisles" and "aisle" in out.columns:
+    if aisle and aisle not in ("All aisles", "All types") and "aisle" in out.columns:
         out = out[out["aisle"] == aisle]
-    if min_items > 0 and "items" in out.columns:
-        out = out[out["items"] >= int(min_items)]
+    count_col = "units" if "units" in out.columns else "items"
+    if min_items > 0 and count_col in out.columns:
+        out = out[out[count_col] >= int(min_items)]
     # Keep the first top_n rows
     return out.head(int(top_n)).reset_index(drop=True)
 

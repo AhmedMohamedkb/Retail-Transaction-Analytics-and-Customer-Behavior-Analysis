@@ -1,5 +1,5 @@
 """Main Experiment: global vs RFM-segment vs taste-segment vs hybrid rules.
-Tuned on the training orders, tested once on each customer's last order."""
+Tuned on the training baskets, tested once on each customer's last basket."""
 
 import sys
 from pathlib import Path
@@ -21,7 +21,7 @@ page_header(
     "Results",
     "Main Experiment",
     "Do “bought together” rules learned inside customer segments work better on future data than rules learned on "
-    "all customers? Four methods are compared on the same test orders.",
+    "all customers? Four methods are compared on the same test baskets.",
 )
 # Names of the training and test periods
 per = periods()
@@ -34,7 +34,7 @@ cards([
      METHOD_COLORS["global"]),
     ("RFM-segment rules", "Rules mined inside each RFM segment (how much / how often customers buy). "
      "New customers have no history, so they get nothing.", METHOD_COLORS["rfm"]),
-    ("Taste-segment rules (proposed)", "Rules mined inside each taste segment (what customers buy: departments, organic). "
+    ("Taste-segment rules (proposed)", "Rules mined inside each taste segment (what customers buy: the H&M sections). "
      "A new customer is placed in a taste segment from the items in their basket.", METHOD_COLORS["taste"]),
     ("Hybrid: taste + global (proposed)", "Taste-segment rules first; if they give fewer than 5 suggestions, "
      "global rules fill the rest.", METHOD_COLORS["hybrid"]),
@@ -42,23 +42,23 @@ cards([
 st.write("")
 # The four steps of the protocol
 flow([
-    ("Step 1 · training", "Fit", "earlier training orders: FP-Growth mined once"),
-    ("Step 2 · training", "Validate", "each customer's last training order: score every setting, keep the best per method"),
-    ("Step 3 · training", "Final rules", "mine again on all training orders with the chosen settings"),
-    ("Step 4 · test", "Test once", "each customer's last order: never used before; same orders for all methods"),
+    ("Step 1 · training", "Fit", "earlier training baskets: FP-Growth mined once"),
+    ("Step 2 · training", "Validate", "each customer's last training basket: score every setting, keep the best per method"),
+    ("Step 3 · training", "Final rules", "mine again on all training baskets with the chosen settings"),
+    ("Step 4 · test", "Test once", "each customer's last basket: never used before; same baskets for all methods"),
 ])
 # Why the comparison is fair
-callout("<b>Why this is fair:</b> the test orders are used only once, at the end. Thresholds are chosen on training data, "
+callout("<b>Why this is fair:</b> the test baskets are used only once, at the end. Thresholds are chosen on training data, "
         "and every method gets its own best setting from the same grid, so no method is helped by hand-picked numbers. "
         "Segment rules may also use <b>shrinkage</b> (rules seen in few baskets lean towards the global estimate); "
         "whether it helps is decided by the same validation.", "info")
 
-# The visitor chooses products or aisles
-level_label = st.segmented_control("Item level", ["Products", "Aisles"], default="Products",
-                                   help="A product is one item (Banana). Aisles (fresh fruits, yogurt, ...) group "
-                                        "products, so they repeat more.")
-suffix = "_category" if level_label == "Aisles" else ""
-level_name = "Aisle level" if suffix else "Product level"
+# The visitor chooses articles or product types
+level_label = st.segmented_control("Item level", ["Articles", "Product types"], default="Articles",
+                                   help="An article is one product in one colour. Product types (Trousers, "
+                                        "Sweater, ...) group articles, so they repeat more.")
+suffix = "_category" if level_label == "Product types" else ""
+level_name = "Product-type level" if suffix else "Article level"
 
 # Read the experiment report of the chosen level
 rep = report(suffix)
@@ -71,11 +71,11 @@ if require(rep, comp):
     grid_size = tuning.get("grid_size", {})
 
     # ------------------------------------------------------------ tuning
-    section(2, "Steps 1–2: choosing the settings on the training orders",
+    section(2, "Steps 1–2: choosing the settings on the training baskets",
             f"FP-Growth was mined once on {n(tuning.get('fit_baskets'))} baskets at the lowest support; every higher "
             f"threshold is an exact subset of those rules. {n(grid_size.get('global'))} settings were scored for the "
             f"global rules and {n(grid_size.get('segment_methods'))} for each segment method (with shrinkage), on "
-            f"{n(tuning.get('validation_baskets'))} validation orders (each customer's last training order).")
+            f"{n(tuning.get('validation_baskets'))} validation baskets (each customer's last training basket).")
     # Chart: validation Hit@5 for every support, and the chosen setting
     grid = table(f"rule_tuning_results{suffix}")
     with st.container(border=True):
@@ -99,14 +99,15 @@ if require(rep, comp):
     # ------------------------------------------------------------ final test
     # How many test orders were evaluated
     pop = rep.get("test_population", {})
-    section(3, "Step 4: the final test on each customer's last order",
-            "Next item: in each test order with 2+ products we hide the product that was added to the cart last, ask "
-            "the rules for suggestions using the rest of the cart, and check whether the hidden product is among them.")
+    section(3, "Step 4: the final test on each customer's last basket",
+            "Next item: in each test basket with 2+ articles we hide one article (chosen by a fixed hash, because H&M "
+            "does not record the order of the pieces bought on one day), ask the rules for suggestions using the "
+            "rest of the basket, and check whether the hidden article is among them.")
     kpis([
-        ("Test orders (2+ products)", n(pop.get("test_multi_item_baskets")), "all evaluated" if
+        ("Test baskets (2+ articles)", n(pop.get("test_multi_item_baskets")), "all evaluated" if
          pop.get("evaluated_baskets") == pop.get("test_multi_item_baskets") else f"{n(pop.get('evaluated_baskets'))} evaluated"),
         ("Returning customers", n(pop.get("returning_customer_baskets")),
-         f"{pct(pop.get('returning_share_pct'))} · they have training orders"),
+         f"{pct(pop.get('returning_share_pct'))} · they have training baskets"),
         ("New customers", n(pop.get("new_customer_baskets")),
          f"{pct(pop.get('new_customer_share_pct'))} · no training history"),
     ])
@@ -146,7 +147,7 @@ if require(rep, comp):
                      column_config={c: st.column_config.NumberColumn(format="%.2f%%")
                                     for c in ("Hit@1", "Hit@3", "Hit@5", "Global rules Hit@5")})
         st.caption("Every basket gets the items found in the most training baskets, skipping items already in the "
-                   "cart. Same test baskets and same hidden item as the rules. Rules must beat this to be useful.")
+                   "basket. Same test baskets and same hidden item as the rules. Rules must beat this to be useful.")
 
     # Time and memory of each method
     cost = rep.get("cost")
@@ -154,8 +155,8 @@ if require(rep, comp):
         st.markdown("**What each method costs**")
         crow = [{"Method": METHOD_NAMES[m], "FP-Growth mining (s)": cost[m].get("mining_sec"),
                  "Model memory (MB)": cost[m].get("model_memory_mb"),
-                 "Answer every test order (s)": cost[m].get("scoring_sec"),
-                 "Per order (ms)": cost[m].get("ms_per_order")} for m in METHOD_ORDER if m in cost]
+                 "Answer every test basket (s)": cost[m].get("scoring_sec"),
+                 "Per basket (ms)": cost[m].get("ms_per_order")} for m in METHOD_ORDER if m in cost]
         st.dataframe(pd.DataFrame(crow), hide_index=True, use_container_width=True)
         st.caption(cost.get("note", ""))
 
@@ -181,7 +182,7 @@ if require(rep, comp):
     st.dataframe(pd.DataFrame(table_rows), hide_index=True, use_container_width=True,
                  column_config={"Meaning": st.column_config.TextColumn(width="medium")})
     st.caption("“train” rows describe the rules on the data they were learned from. All other rows are measured on "
-               "the test orders, which the rules never saw. “≈” = the difference is within the margin of error.")
+               "the test baskets, which the rules never saw. “≈” = the difference is within the margin of error.")
 
     # ------------------------------------------------------------ per segment
     # Results of each segment's rules on that segment's customers
@@ -205,10 +206,10 @@ if require(rep, comp):
 # Help box
 how_to_read(
     "- **Coverage**: % of test baskets where at least one rule can make a suggestion.\n"
-    "- **Hit@K**: % of test baskets where a hidden product was in the rules' top-K suggestions.\n"
-    "- **Still valid**: % of training rules whose items still appear together more than by chance in the test orders (lift > 1).\n"
-    "- **Returning customers** have training orders, so they have both segments. **New customers** (10% held out of "
-    "training) do not: RFM needs an order history, but a taste segment can be guessed from the basket itself.\n"
+    "- **Hit@K**: % of test baskets where the hidden article was in the rules' top-K suggestions.\n"
+    "- **Still valid**: % of training rules whose items still appear together more than by chance in the test baskets (lift > 1).\n"
+    "- **Returning customers** have training baskets, so they have both segments. **New customers** (10% held out of "
+    "training) do not: RFM needs a purchase history, but a taste segment can be guessed from the basket itself.\n"
     "- **Margin of error**: with the number of test baskets used, a gap smaller than about two standard errors could be "
     "luck, so it is reported as “about equal”.\n"
     "- This is an offline test on historical data. It does not prove that real sales would increase."

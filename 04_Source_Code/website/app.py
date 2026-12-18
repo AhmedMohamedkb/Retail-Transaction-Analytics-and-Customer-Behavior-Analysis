@@ -52,7 +52,7 @@ with st.sidebar:
         minutes = float(manifest.get("total_pipeline_runtime_sec", 0)) / 60
         st.markdown(
             "<div class='side-facts'>"
-            "<b>Data:</b> Instacart orders<br>"
+            "<b>Data:</b> H&M purchases (34.56 GB)<br>"
             f"<b>Clean rows:</b> {short(manifest.get('silver_rows'))}<br>"
             f"<b>Train:</b> {per['train']}<br>"
             f"<b>Test:</b> {per['test']}<br>"
@@ -63,4 +63,4 @@ with st.sidebar:
         )
     # No results yet: tell the visitor how to get them
     else:
-        st.caption("No results yet. Run the Kaggle notebook, then unzip instacart_results.zip into 03_Results.")
+        st.caption("No results yet. Run the Kaggle notebook, then unzip hm_results.zip into 03_Results.")

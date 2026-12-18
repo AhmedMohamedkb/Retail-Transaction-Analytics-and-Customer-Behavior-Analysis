@@ -61,17 +61,21 @@ def test_data_loading_from_a_temporary_folder(tmp_path):
 
 
 def test_filters_readable_names_and_winner():
-    """Filters, readable product names and the 'best method' label."""
-    # Three products in two departments
+    """Filters, readable article names and the 'best method' label."""
+    # Three articles in two sections
     prod = pd.DataFrame([
-        {"product_id": 24852, "product_name": "Banana", "aisle": "fresh fruits", "department": "produce", "items": 30},
-        {"product_id": 21137, "product_name": "Organic Strawberries", "aisle": "fresh fruits", "department": "produce", "items": 15},
-        {"product_id": 27845, "product_name": "Organic Whole Milk", "aisle": "milk", "department": "dairy eggs", "items": 40},
+        {"product_id": 706016001, "product_name": "Jade HW Skinny Denim TRS, black", "aisle": "Trousers",
+         "department": "Divided", "units": 30},
+        {"product_id": 706016002, "product_name": "Jade HW Skinny Denim TRS, light blue", "aisle": "Trousers",
+         "department": "Divided", "units": 15},
+        {"product_id": 372860001, "product_name": "7p Basic Shaftless, black", "aisle": "Socks",
+         "department": "Lingeries/Tights", "units": 40},
     ])
-    # Department + aisle + minimum items filter, and aisle filter alone
-    out = filter_retail_items(prod, department="produce", aisle="fresh fruits", min_items=20)
-    assert out["product_id"].tolist() == [24852]
-    assert filter_retail_items(prod, aisle="milk")["product_id"].tolist() == [27845]
+    # Section + product type + minimum pieces filter, and product-type filter alone
+    out = filter_retail_items(prod, department="Divided", aisle="Trousers", min_items=20)
+    assert out["product_id"].tolist() == [706016001]
+    assert filter_retail_items(prod, aisle="Socks")["product_id"].tolist() == [372860001]
+    assert len(filter_retail_items(prod, department="All sections", aisle="All types")) == 3
     # Two rules in two segments
     rules = pd.DataFrame([
         {"segment_name": "A", "rule_key": "1 -> 2", "antecedent_str": "1001", "consequent_str": "1002",
@@ -85,12 +89,12 @@ def test_filters_readable_names_and_winner():
     assert filter_association_rules(rules, item="2002")["rule_key"].tolist() == ["3 -> 4"]   # exact item, either side
     assert filter_association_rules(rules, item="200").empty                                 # no partial match
 
-    # Product names, with 'product #id' when the name is unknown
-    assert item_label("Banana", 24852) == "Banana"
-    assert item_label("Unknown", 7) == "product #7"
-    names = {"24852": "Banana"}
-    assert items_to_text("24852, 13176", "product", names) == "Banana + product #13176"
-    assert items_to_text("fresh fruits, yogurt", "category", {}) == "fresh fruits + yogurt"
+    # Article names, with 'article #id' when the name is unknown
+    assert item_label("Strap top, black", 706016001) == "Strap top, black"
+    assert item_label("Unknown", 7) == "article #7"
+    names = {"706016001": "Strap top, black"}
+    assert items_to_text("706016001, 13176", "product", names) == "Strap top, black + article #13176"
+    assert items_to_text("Trousers, Sweater", "category", {}) == "Trousers + Sweater"
 
     # The best method, or 'About equal' when the gap is inside the margin of error
     four = lambda g, r, t, h: {"global": g, "rfm": r, "taste": t, "hybrid": h}
@@ -115,10 +119,10 @@ def test_chart_builders_return_figures():
     grid = pd.DataFrame({"method": ["global", "global", "taste"], "min_support": [0.002, 0.001, 0.002],
                          "hit_rate_at_5_pct": [5.0, 7.0, 4.0], "rules_count": [10, 30, 12],
                          "min_confidence": [0.05, 0.05, 0.05], "shrinkage_m": [0, 0, 10]})
-    assert len(plot_tuning(grid, {"global": 0.001, "taste": 0.002}, "Product level").data) == 4
-    profiles = pd.DataFrame({"short_name": ["Produce lovers"], "customer_count": [10],
-                             "share_produce": [0.8], "share_dairy_eggs": [0.2]})
-    assert len(plot_taste_mix(profiles, ["produce", "dairy eggs"]).data) == 3       # 2 departments + "other"
+    assert len(plot_tuning(grid, {"global": 0.001, "taste": 0.002}, "Article level").data) == 4
+    profiles = pd.DataFrame({"short_name": ["Ladieswear shoppers"], "customer_count": [10],
+                             "share_ladieswear": [0.8], "share_baby_sizes_50_98": [0.2]})
+    assert len(plot_taste_mix(profiles, ["Ladieswear", "Baby Sizes 50-98"]).data) == 3   # 2 sections + "other"
 
 
 @pytest.mark.parametrize("page_file", [p[0] for p in PAGES])

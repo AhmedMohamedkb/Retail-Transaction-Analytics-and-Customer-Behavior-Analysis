@@ -24,9 +24,9 @@ rep = metric("spark_optimization_report.json")
 if require(rep):
     # Timings and machine details
     t, env = rep.get("timings", {}), rep.get("computing_environment", {})
-    callout("<b>The query:</b> items and reordered items per department and day of the week, for orders placed on "
-            f"days 0 and 1 ({n(rep.get('dataset_scale', {}).get('rows_in_window'))} of "
-            f"{n(rep.get('dataset_scale', {}).get('bronze_rows'))} order items).", "info")
+    callout("<b>The query:</b> pieces sold and revenue per section and day of the week, for baskets bought on "
+            f"Sunday and Monday ({n(rep.get('dataset_scale', {}).get('rows_in_window'))} order lines in those days; "
+            f"the baseline reads all {n(rep.get('dataset_scale', {}).get('bronze_rows'))} raw purchase rows).", "info")
 
     # Speed-ups: total, from storage, from join + AQE, with cache
     kpis([
@@ -72,10 +72,10 @@ if require(rep):
     section(2, "What each optimization does")
     # One card per optimization
     cards([
-        ("Partition pruning", "The Silver order items are stored in one folder per day of the week, so a query about "
-         "days 0 and 1 only opens 2 of the 7 folders."),
-        ("Column pruning", "Columnar files let Spark read only the 3 columns the query needs."),
-        ("Broadcast join", "The small product table is copied to every worker, so the big order-items table is never shuffled."),
+        ("Partition pruning", "The Silver order lines are stored in one folder per day of the week, so a query about "
+         "Sunday and Monday only opens 2 of the 7 folders."),
+        ("Column pruning", "Columnar files let Spark read only the 4 columns the query needs."),
+        ("Broadcast join", "The small article table is copied to every worker, so the big order-lines table is never shuffled."),
         ("AQE + cache", "Adaptive Query Execution adjusts the plan while running; cache keeps the filtered data in memory."),
     ], cols=4)
 

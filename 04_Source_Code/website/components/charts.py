@@ -146,8 +146,8 @@ def plot_segment_rfm(profiles: pd.DataFrame, colors: Dict[str, str]) -> go.Figur
     # Three small bar charts: R, F and M
     p = profiles.sort_values("segment_id")
     fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.07, subplot_titles=(
-        "R: days between orders", "F: orders", "M: items"))
-    for c, (col, fmt) in enumerate((("avg_recency", ".1f"), ("avg_frequency", ".2f"), ("avg_monetary", ",.0f")), start=1):
+        "R: days since last basket", "F: baskets", "M: money spent"))
+    for c, (col, fmt) in enumerate((("avg_recency", ".0f"), ("avg_frequency", ".2f"), ("avg_monetary", ".3f")), start=1):
         fig.add_trace(go.Bar(
             x=p["short_name"], y=p[col], marker=dict(color=[colors[s] for s in p["segment_name"]], cornerradius=4),
             text=[f"{v:{fmt}}" for v in p[col]], textposition="outside", cliponaxis=False, showlegend=False,
@@ -163,15 +163,15 @@ def plot_segment_rfm(profiles: pd.DataFrame, colors: Dict[str, str]) -> go.Figur
 
 
 def plot_segment_share(profiles: pd.DataFrame, colors: Dict[str, str]) -> go.Figure:
-    """Share of customers vs share of items per segment (one stacked bar each)."""
-    # Total items of all segments, to turn items into shares
+    """Share of customers vs share of money spent per segment (one stacked bar each)."""
+    # Total spend of all segments, to turn spend into shares
     p = profiles.sort_values("segment_id")
     total_value = p["total_segment_recorded_value"].sum() or 1
     fig = go.Figure()
     # One coloured piece per segment in both bars
     for r in p.itertuples(index=False):
         fig.add_trace(go.Bar(
-            y=["Customers", "Items"], x=[r.customer_share_pct, 100 * r.total_segment_recorded_value / total_value],
+            y=["Customers", "Money spent"], x=[r.customer_share_pct, 100 * r.total_segment_recorded_value / total_value],
             orientation="h", name=r.short_name, marker=dict(color=colors[r.segment_name], line=dict(color="white", width=2)),
             text=[f"{r.customer_share_pct:.0f}%", f"{100 * r.total_segment_recorded_value / total_value:.0f}%"],
             textposition="inside", insidetextfont=dict(color="white"),
@@ -295,7 +295,7 @@ def plot_tuning(grid: pd.DataFrame, chosen: Dict[str, float], level_label: str) 
                 marker=dict(size=16, color=METHOD_COLORS[m], line=dict(color="white", width=3)),
                 hovertemplate="chosen setting<extra></extra>",
             ))
-    _style(fig, height=320, title=f"{level_label}: Hit@5 on the validation orders", legend=True)
+    _style(fig, height=320, title=f"{level_label}: Hit@5 on the validation baskets", legend=True)
     fig.update_layout(legend=dict(y=1.02), margin=dict(t=74))
     fig.update_xaxes(type="category", categoryorder="array", categoryarray=[label[s] for s in order],
                      title_text="Minimum support (to the right = lower threshold = more rules)", title_font=dict(size=12))
@@ -304,12 +304,12 @@ def plot_tuning(grid: pd.DataFrame, chosen: Dict[str, float], level_label: str) 
 
 
 def share_col(group: str) -> str:
-    """Column name of a department share, e.g. 'dairy eggs' -> 'share_dairy_eggs'."""
+    """Column name of a section share, e.g. 'Baby Sizes 50-98' -> 'share_baby_sizes_50_98'."""
     return "share_" + re.sub(r"[^a-z0-9]+", "_", group.lower()).strip("_")   # same as src/segmentation/taste.py
 
 
 def plot_taste_mix(profiles: pd.DataFrame, groups: Sequence[str], top: int = 6) -> go.Figure:
-    """One bar per taste segment: share of its items from each of the top departments (the rest = other)."""
+    """One bar per taste segment: share of its items from each of the top sections (the rest = other)."""
     # Largest segment at the top
     p = profiles.sort_values("customer_count", ascending=True).copy()
     # Departments ranked by their share over all customers
@@ -330,7 +330,7 @@ def plot_taste_mix(profiles: pd.DataFrame, groups: Sequence[str], top: int = 6) 
             insidetextfont=dict(color="white" if g != "other" else INK_2),
             hovertemplate="%{y}<br>" + g + ": %{x:.1f}% of items<extra></extra>",
         ))
-    _style(fig, height=120 + 44 * len(p), title="What each taste segment buys (share of items per department)",
+    _style(fig, height=120 + 44 * len(p), title="What each taste segment buys (share of items per section)",
            legend=True)
     fig.update_layout(barmode="stack", legend=dict(orientation="h", traceorder="normal", y=1.02), margin=dict(t=86))
     fig.update_xaxes(ticksuffix="%", range=[0, 100], showgrid=False)
@@ -338,17 +338,18 @@ def plot_taste_mix(profiles: pd.DataFrame, groups: Sequence[str], top: int = 6) 
     return fig
 
 
-def heatmap(df: pd.DataFrame, x: str, y: str, z: str, title: str, y_labels: Optional[Dict[int, str]] = None) -> go.Figure:
-    """Sequential one-hue heatmap (e.g. orders per day of week x hour)."""
+def heatmap(df: pd.DataFrame, x: str, y: str, z: str, title: str, y_labels: Optional[Dict[int, str]] = None,
+            x_title: str = "Month") -> go.Figure:
+    """Sequential one-hue heatmap (e.g. baskets per day of week x month)."""
     # Turn the long table into a grid (rows = y, columns = x)
     pv = df.pivot_table(index=y, columns=x, values=z, aggfunc="sum").sort_index()
     fig = go.Figure(go.Heatmap(
         z=pv.values, x=[str(c) for c in pv.columns], y=[(y_labels or {}).get(i, str(i)) for i in pv.index],
         colorscale=SEQ_BLUES, xgap=2, ygap=2, colorbar=dict(thickness=10, outlinewidth=0),
-        hovertemplate="%{y}, hour %{x}<br>%{z:,} " + z + "<extra></extra>",
+        hovertemplate="%{y}, %{x}<br>%{z:,} " + z + "<extra></extra>",
     ))
     _style(fig, height=320, title=title)
-    fig.update_xaxes(title_text="Hour of the day", showgrid=False, dtick=2)
+    fig.update_xaxes(title_text=x_title, showgrid=False, type="category")
     fig.update_yaxes(showgrid=False, autorange="reversed")
     return fig
 

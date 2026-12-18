@@ -85,7 +85,7 @@ def get_spark_session(
     from pyspark.sql import SparkSession
 
     # each setting: environment variable first (set by the Kaggle notebook), then settings.yaml
-    name = app_name or spark_cfg.get("app_name", "Instacart-Retail-BigData-Analytics")
+    name = app_name or spark_cfg.get("app_name", "HM-Retail-BigData-Analytics")
     master = os.environ.get("SPARK_MASTER") or spark_cfg.get("master", "local[*]")   # local[*] = all cores
     driver_memory = os.environ.get("SPARK_DRIVER_MEMORY") or spark_cfg.get("driver_memory", "4g")
     shuf_parts = shuffle_partitions if shuffle_partitions is not None else int(

@@ -1,34 +1,26 @@
-"""Initial audit of the raw Instacart data (run on the Bronze tables, before any cleaning).
+"""Initial audit of the raw H&M data (run on the Bronze tables, before any cleaning).
 
-Answers: how big is the data, what is missing or invalid, are there duplicates, and are the baskets (orders) rich
-enough for "bought together" analysis?
+Answers: how big is the data, what is missing or invalid, are there repeated rows, and are the baskets (one
+customer's purchases on one day) rich enough for "bought together" analysis?
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.data_engineering.sources import discover_dataset_files
+from src.data_engineering.silver import CUSTOMER_ID
+from src.data_engineering.sources import COLUMNS, discover_dataset_files
 from src.utils.config import get_active_mode_config, load_config
 from src.utils.io_helpers import export_gold_dataframe, save_json_metrics
 
-# The columns of orders.csv that are checked for missing values
-COLS_ORDERS = ["order_id", "user_id", "eval_set", "order_number", "order_dow", "order_hour_of_day",
-               "days_since_prior_order"]
 
-
-def _missing(df: DataFrame, cols) -> Dict[str, int]:
+def _missing(df: DataFrame, cols: List[str]) -> Dict[str, int]:
     """Number of empty values (NULL or blank text) in each column, counted in one pass over the data."""
     row = df.agg(*[
         F.sum(F.when(F.col(c).isNull() | (F.trim(F.col(c)) == ""), 1).otherwise(0)).alias(c) for c in cols
     ]).first().asDict()
     return {c: int(row[c] or 0) for c in cols}
-
-
-def _not_int(c: str) -> F.Column:
-    """True when the text in column c is not a whole positive number (or is empty)."""
-    return ~F.trim(F.col(c)).rlike(r"^\d+$") | F.col(c).isNull()
 
 
 def run_dataset_audit(
@@ -38,113 +30,121 @@ def run_dataset_audit(
     mode_override: Optional[str] = None,
     save_outputs: bool = True,
 ) -> Dict[str, Any]:
-    """Measure size, missing values, invalid values, duplicates and basket sizes of the raw data."""
+    """Measure size, missing values, invalid values, repeated rows and basket sizes of the raw data."""
     cfg = cfg or load_config()
     mode_cfg = get_active_mode_config(cfg, mode_override)
-    orders, items, products = bronze["orders"], bronze["order_products"], bronze["products"]
+    tx, articles, customers = bronze["transactions"], bronze["articles"], bronze["customers"]
 
-    # The order items are used by several checks below, so keep them in memory once
-    items_c = items.select(F.trim("order_id").alias("order_id"), F.trim("product_id").alias("product_id"),
-                           "add_to_cart_order", "reordered", "source_set").cache()
+    # The purchase rows are used by several checks below, so keep the needed columns in memory once
+    day = F.trim(F.col("t_dat"))
+    t = tx.select(day.alias("t_dat"), F.lower(F.trim("customer_id")).alias("customer_id"),
+                  F.trim("article_id").alias("article_id"), F.trim("price").alias("price"),
+                  F.trim("sales_channel_id").alias("channel")).cache()
     try:
-        # --- order items: size and invalid values (one pass)
-        it = items_c.agg(
-            F.count("*").alias("rows"),                                        # number of order items
-            F.countDistinct("order_id").alias("orders"),                       # orders that have items
-            F.countDistinct("product_id").alias("products"),                   # different products sold
-            F.sum(F.when(_not_int("order_id") | _not_int("product_id"), 1).otherwise(0)).alias("invalid_ids"),
-            F.sum(F.when(~F.trim(F.col("reordered")).isin("0", "1"), 1).otherwise(0)).alias("invalid_reordered"),
-            F.sum(F.when(F.col("reordered") == "1", 1).otherwise(0)).alias("reordered_items"),
-        ).first().asDict()
-        n_items = int(it["rows"] or 0)
-        # duplicates: the same product more than once in the same order (count - 1 extra rows per pair)
-        dup = items_c.groupBy("order_id", "product_id").count().agg(
-            F.sum(F.col("count") - 1).alias("extra")).first()["extra"]
-
-        # --- orders: size and invalid values (one pass)
-        od = orders.agg(
+        # --- purchase rows: size and invalid values (one pass)
+        it = t.agg(
             F.count("*").alias("rows"),
-            F.countDistinct("user_id").alias("customers"),
-            F.min(F.col("order_number").cast("int")).alias("min_order_number"),
-            F.max(F.col("order_number").cast("int")).alias("max_order_number"),
-            F.sum(F.when(~F.col("order_dow").cast("int").between(0, 6), 1).otherwise(0)).alias("invalid_dow"),
-            F.sum(F.when(~F.col("order_hour_of_day").cast("int").between(0, 23), 1).otherwise(0)).alias("invalid_hour"),
-            F.sum(F.when(F.col("days_since_prior_order").isNull() | (F.trim("days_since_prior_order") == ""), 1)
-                  .otherwise(0)).alias("no_days_since_prior"),
-            F.sum(F.when(F.col("order_number").cast("int") == 1, 1).otherwise(0)).alias("first_orders"),
+            F.countDistinct("customer_id").alias("customers"),
+            F.countDistinct("article_id").alias("articles"),
+            F.min(F.when(F.col("t_dat").rlike(r"^\d{4}-\d{2}-\d{2}$"), F.col("t_dat"))).alias("first_day"),
+            F.max(F.when(F.col("t_dat").rlike(r"^\d{4}-\d{2}-\d{2}$"), F.col("t_dat"))).alias("last_day"),
+            F.sum(F.when(~F.col("t_dat").rlike(r"^\d{4}-\d{2}-\d{2}$") | F.col("t_dat").isNull(), 1)
+                  .otherwise(0)).alias("invalid_dates"),
+            F.sum(F.when(~F.col("customer_id").rlike(CUSTOMER_ID) | F.col("customer_id").isNull(), 1)
+                  .otherwise(0)).alias("invalid_customer_ids"),
+            F.sum(F.when(~F.col("article_id").rlike(r"^\d+$") | F.col("article_id").isNull(), 1)
+                  .otherwise(0)).alias("invalid_article_ids"),
+            F.sum(F.when(F.col("price").cast("double").isNull() | (F.col("price").cast("double") <= 0), 1)
+                  .otherwise(0)).alias("invalid_prices"),
+            F.sum(F.when(~F.col("channel").isin("1", "2") | F.col("channel").isNull(), 1)
+                  .otherwise(0)).alias("invalid_channels"),
+            F.sum(F.when(F.col("channel") == "2", 1).otherwise(0)).alias("online_rows"),
         ).first().asDict()
-        n_orders = int(od["rows"] or 0)
+        n_rows = int(it["rows"] or 0)
 
-        # how many orders belong to each eval_set (prior / train / test) and their share
-        eval_sets = (orders.groupBy(F.trim("eval_set").alias("eval_set")).agg(F.count("*").alias("orders"))
-                     .withColumn("share_pct", F.round(F.col("orders") * 100.0 / F.lit(max(n_orders, 1)), 2))
-                     .orderBy("eval_set"))
-        # order items whose product is not in products.csv (left_anti = rows with no match)
-        known_products = products.select(F.trim("product_id").alias("product_id")).distinct()
-        unknown_products = items_c.join(known_products, "product_id", "left_anti").count()
+        # repeated rows: the same customer, day and article more than once (= more than one piece bought)
+        repeats = (t.groupBy("customer_id", "t_dat", "article_id").count()
+                   .agg(F.sum(F.col("count") - 1).alias("extra"),
+                        F.sum(F.when(F.col("count") > 1, 1).otherwise(0)).alias("lines"))).first()
 
-        # --- basket suitability: one basket = one order (a real receipt)
-        sizes = items_c.groupBy("order_id").agg(F.countDistinct("product_id").alias("size"))   # products per order
+        # purchase rows whose article / customer is not in the other files (left_anti = rows with no match)
+        known_articles = articles.select(F.trim("article_id").alias("article_id")).distinct()
+        unknown_articles = t.join(known_articles, "article_id", "left_anti").count()
+        known_customers = customers.select(F.lower(F.trim("customer_id")).alias("customer_id")).distinct()
+        unknown_customers = t.join(known_customers, "customer_id", "left_anti").count()
+
+        # rows per month (shows the time span and the seasons)
+        months = (t.withColumn("month", F.substring("t_dat", 1, 7)).groupBy("month")
+                  .agg(F.count("*").alias("rows"), F.countDistinct("customer_id").alias("customers"))
+                  .orderBy("month"))
+
+        # --- basket suitability: one basket = one customer's purchases on one day
+        sizes = t.groupBy("customer_id", "t_dat").agg(F.countDistinct("article_id").alias("size"))
         b = sizes.agg(
             F.count("*").alias("baskets"),
-            F.sum(F.when(F.col("size") == 1, 1).otherwise(0)).alias("single"),     # orders with one product
+            F.sum(F.when(F.col("size") == 1, 1).otherwise(0)).alias("single"),     # baskets with one article
             F.sum(F.when(F.col("size") >= 2, 1).otherwise(0)).alias("multi"),      # usable for "bought together"
             F.round(F.avg("size"), 3).alias("avg_size"),
             F.expr("percentile_approx(size, 0.5)").alias("median_size"),
             F.max("size").alias("max_size"),
         ).first().asDict()
         n_baskets = max(int(b["baskets"] or 0), 1)
-        # distribution of basket sizes (sizes above 50 are grouped as 50 for the chart)
-        size_dist = (sizes.withColumn("basket_size", F.least(F.col("size"), F.lit(50)))
+        # customers who come back on another day (needed to learn from the past and test on the next basket)
+        per_cust = sizes.groupBy("customer_id").count()
+        repeat_customers = per_cust.filter(F.col("count") >= 2).count()
+        # distribution of basket sizes (sizes above 30 are grouped as 30 for the chart)
+        size_dist = (sizes.withColumn("basket_size", F.least(F.col("size"), F.lit(30)))
                      .groupBy("basket_size").agg(F.count("*").alias("orders")).orderBy("basket_size"))
 
         # --- missing values per column of each file
         miss = {
-            "orders": _missing(orders, COLS_ORDERS),
-            "order_products": _missing(items, ["order_id", "product_id", "add_to_cart_order", "reordered"]),
-            "products": _missing(products, ["product_name", "aisle_id", "department_id"]),
+            "transactions": _missing(tx, COLUMNS["transactions"]),
+            "articles": _missing(articles, COLUMNS["articles"]),
+            "customers": _missing(customers, COLUMNS["customers"]),
         }
-        n_products = int(products.count())
-        files = discover_dataset_files(cfg) if save_outputs else {}        # file names and sizes on disk
-        sizes_mb = [f["size_mb"] for fs in files.values() for f in fs] if files else []
+        n_articles, n_customers = int(articles.count()), int(customers.count())
+        dup_articles = n_articles - int(known_articles.count())
+        ages = customers.select(F.trim("age").cast("double").alias("age"))
+        bad_age = ages.filter(F.col("age").isNotNull() & ~F.col("age").between(16, 99)).count()
+
+        files = discover_dataset_files(cfg, measure_images=True) if save_outputs else {}   # names and sizes on disk
+        csv_mb = sum(files[k]["size_mb"] for k in COLUMNS) if files else None
+        img_mb = files.get("images", {}).get("size_mb") if files else None
 
         # --- everything in one report (saved as JSON for the website and the report)
+        n_total = {"transactions": max(n_rows, 1), "articles": max(n_articles, 1), "customers": max(n_customers, 1)}
         report = {
             "execution_mode": mode_cfg.get("mode_name"),
             "customer_sample_pct": mode_cfg.get("customer_sample_pct"),
             "files": files,
-            "raw_size_mb": round(sum(sizes_mb), 1) if sizes_mb else None,
-            "order_items": {
-                "rows": n_items,
-                "orders_with_items": int(it["orders"] or 0),
-                "distinct_products": int(it["products"] or 0),
-                "invalid_ids": int(it["invalid_ids"] or 0),
-                "invalid_reordered_flag": int(it["invalid_reordered"] or 0),
-                "duplicate_product_in_same_order": int(dup or 0),
-                "products_not_in_catalog": int(unknown_products),
-                "reorder_rate_pct": round(int(it["reordered_items"] or 0) * 100.0 / max(n_items, 1), 2),
+            "raw_size_mb": round((csv_mb or 0) + (img_mb or 0), 1) if files else None,
+            "csv_size_mb": round(csv_mb, 1) if csv_mb else None,
+            "images_size_mb": img_mb,
+            "transactions": {
+                "rows": n_rows,
+                "customers": int(it["customers"] or 0),
+                "articles_bought": int(it["articles"] or 0),
+                "first_day": it["first_day"], "last_day": it["last_day"],
+                "invalid_dates": int(it["invalid_dates"] or 0),
+                "invalid_customer_ids": int(it["invalid_customer_ids"] or 0),
+                "invalid_article_ids": int(it["invalid_article_ids"] or 0),
+                "invalid_prices": int(it["invalid_prices"] or 0),
+                "invalid_sales_channels": int(it["invalid_channels"] or 0),
+                "online_share_pct": round(int(it["online_rows"] or 0) * 100.0 / max(n_rows, 1), 2),
+                "repeated_rows_same_day_article": int(repeats["extra"] or 0),
+                "lines_with_quantity_above_1": int(repeats["lines"] or 0),
+                "articles_not_in_catalog": int(unknown_articles),
+                "customers_not_in_customer_file": int(unknown_customers),
+                "repeated_rows_note": "H&M writes one row per piece: identical rows on the same day are pieces of "
+                                      "the same purchase and are merged into a quantity in Silver.",
             },
-            "orders": {
-                "rows": n_orders,
-                "customers": int(od["customers"] or 0),
-                "order_number_range": [int(od["min_order_number"] or 0), int(od["max_order_number"] or 0)],
-                "invalid_day_of_week": int(od["invalid_dow"] or 0),
-                "invalid_hour": int(od["invalid_hour"] or 0),
-                "first_orders": int(od["first_orders"] or 0),
-                "missing_days_since_prior": int(od["no_days_since_prior"] or 0),
-                "days_since_prior_note": "Empty only for a customer's first order (there is no previous order). "
-                                         "Values are capped at 30 days by Instacart.",
-                "eval_sets": {r["eval_set"]: int(r["orders"]) for r in eval_sets.collect()},
-            },
-            "catalog": {"products": n_products},
+            "articles": {"rows": n_articles, "duplicate_article_ids": int(dup_articles)},
+            "customers": {"rows": n_customers, "age_outside_16_99": int(bad_age)},
             "missing_values": miss,
-            "missing_value_percentages": {
-                **{f"orders.{k}": round(v * 100.0 / max(n_orders, 1), 2) for k, v in miss["orders"].items()},
-                **{f"order_products.{k}": round(v * 100.0 / max(n_items, 1), 2) for k, v in miss["order_products"].items()},
-                **{f"products.{k}": round(v * 100.0 / max(n_products, 1), 2) for k, v in miss["products"].items()},
-            },
+            "missing_value_percentages": {f"{table}.{c}": round(v * 100.0 / n_total[table], 2)
+                                          for table, cols in miss.items() for c, v in cols.items()},
             "basket_suitability": {
-                "definition": "basket = one order (a real Instacart order)",
+                "definition": "basket = one customer's purchases on one day",
                 "baskets": int(b["baskets"] or 0),
                 "single_item_baskets": int(b["single"] or 0),
                 "multi_item_baskets": int(b["multi"] or 0),
@@ -152,12 +152,13 @@ def run_dataset_audit(
                 "avg_items": float(b["avg_size"] or 0),
                 "median_items": int(b["median_size"] or 0),
                 "max_items": int(b["max_size"] or 0),
+                "customers_with_2_plus_baskets": int(repeat_customers),
             },
         }
         if save_outputs:
             save_json_metrics(report, "dataset_audit_report.json")
-            export_gold_dataframe(eval_sets, "audit_eval_sets", save_parquet_gold=False)
+            export_gold_dataframe(months, "audit_rows_per_month", save_parquet_gold=False)
             export_gold_dataframe(size_dist, "audit_basket_sizes", save_parquet_gold=False)
         return report
     finally:
-        items_c.unpersist()                                # free the memory even if a check fails
+        t.unpersist()                                      # free the memory even if a check fails
