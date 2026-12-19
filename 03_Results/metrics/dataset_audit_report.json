@@ -1,0 +1,149 @@
+{
+  "execution_mode": "full",
+  "customer_sample_pct": null,
+  "files": {
+    "transactions": {
+      "filename": "transactions_train.csv",
+      "path": "/kaggle/input/competitions/h-and-m-personalized-fashion-recommendations/transactions_train.csv",
+      "size_mb": 3326.42
+    },
+    "articles": {
+      "filename": "articles.csv",
+      "path": "/kaggle/input/competitions/h-and-m-personalized-fashion-recommendations/articles.csv",
+      "size_mb": 34.45
+    },
+    "customers": {
+      "filename": "customers.csv",
+      "path": "/kaggle/input/competitions/h-and-m-personalized-fashion-recommendations/customers.csv",
+      "size_mb": 197.54
+    },
+    "images": {
+      "path": "/kaggle/input/competitions/h-and-m-personalized-fashion-recommendations/images",
+      "size_mb": 29141.5
+    }
+  },
+  "raw_size_mb": 32699.9,
+  "csv_size_mb": 3558.4,
+  "images_size_mb": 29141.5,
+  "transactions": {
+    "rows": 31788324,
+    "customers": 1362281,
+    "articles_bought": 104547,
+    "first_day": "2018-09-20",
+    "last_day": "2020-09-22",
+    "invalid_dates": 0,
+    "invalid_customer_ids": 0,
+    "invalid_article_ids": 0,
+    "invalid_prices": 0,
+    "invalid_sales_channels": 0,
+    "online_share_pct": 70.4,
+    "repeated_rows_same_day_article": 3212929,
+    "lines_with_quantity_above_1": 2717844,
+    "articles_not_in_catalog": 0,
+    "customers_not_in_customer_file": 0,
+    "repeated_rows_note": "H&M writes one row per piece: identical rows on the same day are pieces of the same purchase and are merged into a quantity in Silver."
+  },
+  "articles": {
+    "rows": 105542,
+    "duplicate_article_ids": 0
+  },
+  "customers": {
+    "rows": 1371980,
+    "age_outside_16_99": 0
+  },
+  "missing_values": {
+    "transactions": {
+      "t_dat": 0,
+      "customer_id": 0,
+      "article_id": 0,
+      "price": 0,
+      "sales_channel_id": 0
+    },
+    "articles": {
+      "article_id": 0,
+      "product_code": 0,
+      "prod_name": 0,
+      "product_type_no": 0,
+      "product_type_name": 0,
+      "product_group_name": 0,
+      "graphical_appearance_no": 0,
+      "graphical_appearance_name": 0,
+      "colour_group_code": 0,
+      "colour_group_name": 0,
+      "perceived_colour_value_id": 0,
+      "perceived_colour_value_name": 0,
+      "perceived_colour_master_id": 0,
+      "perceived_colour_master_name": 0,
+      "department_no": 0,
+      "department_name": 0,
+      "index_code": 0,
+      "index_name": 0,
+      "index_group_no": 0,
+      "index_group_name": 0,
+      "section_no": 0,
+      "section_name": 0,
+      "garment_group_no": 0,
+      "garment_group_name": 0,
+      "detail_desc": 416
+    },
+    "customers": {
+      "customer_id": 0,
+      "FN": 895050,
+      "Active": 907576,
+      "club_member_status": 6062,
+      "fashion_news_frequency": 16009,
+      "age": 15861,
+      "postal_code": 0
+    }
+  },
+  "missing_value_percentages": {
+    "transactions.t_dat": 0.0,
+    "transactions.customer_id": 0.0,
+    "transactions.article_id": 0.0,
+    "transactions.price": 0.0,
+    "transactions.sales_channel_id": 0.0,
+    "articles.article_id": 0.0,
+    "articles.product_code": 0.0,
+    "articles.prod_name": 0.0,
+    "articles.product_type_no": 0.0,
+    "articles.product_type_name": 0.0,
+    "articles.product_group_name": 0.0,
+    "articles.graphical_appearance_no": 0.0,
+    "articles.graphical_appearance_name": 0.0,
+    "articles.colour_group_code": 0.0,
+    "articles.colour_group_name": 0.0,
+    "articles.perceived_colour_value_id": 0.0,
+    "articles.perceived_colour_value_name": 0.0,
+    "articles.perceived_colour_master_id": 0.0,
+    "articles.perceived_colour_master_name": 0.0,
+    "articles.department_no": 0.0,
+    "articles.department_name": 0.0,
+    "articles.index_code": 0.0,
+    "articles.index_name": 0.0,
+    "articles.index_group_no": 0.0,
+    "articles.index_group_name": 0.0,
+    "articles.section_no": 0.0,
+    "articles.section_name": 0.0,
+    "articles.garment_group_no": 0.0,
+    "articles.garment_group_name": 0.0,
+    "articles.detail_desc": 0.39,
+    "customers.customer_id": 0.0,
+    "customers.FN": 65.24,
+    "customers.Active": 66.15,
+    "customers.club_member_status": 0.44,
+    "customers.fashion_news_frequency": 1.17,
+    "customers.age": 1.16,
+    "customers.postal_code": 0.0
+  },
+  "basket_suitability": {
+    "definition": "basket = one customer's purchases on one day",
+    "baskets": 9080179,
+    "single_item_baskets": 2969840,
+    "multi_item_baskets": 6110339,
+    "multi_item_share_pct": 67.29,
+    "avg_items": 3.147,
+    "median_items": 2,
+    "max_items": 159,
+    "customers_with_2_plus_baskets": 914308
+  }
+}

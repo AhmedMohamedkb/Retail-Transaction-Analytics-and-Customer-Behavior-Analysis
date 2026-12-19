@@ -1,0 +1,49 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/usr/local/lib/python3.13/dist-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2.5.2/cache
+The jars for the packages stored in: /root/.ivy2.5.2/jars
+io.delta#delta-spark_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-8a2a7b17-1d8a-4ca8-9582-5ac3211bb587;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.13;4.0.0 in central
+	found io.delta#delta-storage;4.0.0 in central
+	found org.antlr#antlr4-runtime;4.13.1 in central
+downloading https://repo1.maven.org/maven2/io/delta/delta-spark_2.13/4.0.0/delta-spark_2.13-4.0.0.jar ...
+	[SUCCESSFUL ] io.delta#delta-spark_2.13;4.0.0!delta-spark_2.13.jar (388ms)
+downloading https://repo1.maven.org/maven2/io/delta/delta-storage/4.0.0/delta-storage-4.0.0.jar ...
+	[SUCCESSFUL ] io.delta#delta-storage;4.0.0!delta-storage.jar (55ms)
+downloading https://repo1.maven.org/maven2/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar ...
+	[SUCCESSFUL ] org.antlr#antlr4-runtime;4.13.1!antlr4-runtime.jar (64ms)
+:: resolution report :: resolve 1527ms :: artifacts dl 518ms
+	:: modules in use:
+	io.delta#delta-spark_2.13;4.0.0 from central in [default]
+	io.delta#delta-storage;4.0.0 from central in [default]
+	org.antlr#antlr4-runtime;4.13.1 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   3   |   3   |   0   ||   3   |   3   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-8a2a7b17-1d8a-4ca8-9582-5ac3211bb587
+	confs: [default]
+	3 artifacts copied, 0 already retrieved (7933kB/29ms)
+26/12/19 13:55:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+prepared 25% of customers in /tmp/hm_scalability_data/pct_25
+prepared 50% of customers in /tmp/hm_scalability_data/pct_50
+pandas + scikit-learn (1 core)    25% of customers, 1 worker(s):     78.8 s, peak memory 2.74 GB
+Spark                             25% of customers, 1 worker(s):    556.9 s, peak memory 5.21 GB
+Spark                             25% of customers, 2 worker(s):    476.9 s, peak memory 7.39 GB
+Spark                             25% of customers, 4 worker(s):    501.2 s, peak memory 6.95 GB
+pandas + scikit-learn (1 core)    50% of customers, 1 worker(s):    186.2 s, peak memory 5.15 GB
+Spark                             50% of customers, 1 worker(s):    959.9 s, peak memory 7.69 GB
+Spark                             50% of customers, 2 worker(s):    821.8 s, peak memory 10.33 GB
+Spark                             50% of customers, 4 worker(s):    663.7 s, peak memory 11.92 GB
+pandas + scikit-learn (1 core)   100% of customers, 1 worker(s):    586.3 s, peak memory 10.01 GB
+Spark                            100% of customers, 1 worker(s):   1841.9 s, peak memory 15.81 GB
+Spark                            100% of customers, 2 worker(s):   1086.1 s, peak memory 19.04 GB
+Spark                            100% of customers, 4 worker(s):    918.2 s, peak memory 19.49 GB
+Done: 12 configurations.

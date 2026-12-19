@@ -1,0 +1,14 @@
+{
+  "item_level": "aisle",
+  "basket_definition": "one customer's purchases on one day",
+  "min_basket_size": 2,
+  "total_baskets": 7348181,
+  "customers": 1226007,
+  "single_item_baskets": 3182410,
+  "single_item_share_pct": 43.31,
+  "multi_item_baskets": 4165771,
+  "multi_item_share_pct": 56.69,
+  "avg_items_all_baskets": 2.2113,
+  "avg_items_multi_item_baskets": 3.1366,
+  "max_items_in_basket": 30
+}

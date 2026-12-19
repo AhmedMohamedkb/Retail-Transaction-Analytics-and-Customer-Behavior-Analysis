@@ -33,6 +33,8 @@ from pptx.util import Emu, Inches, Pt
 
 from src.utils.config import load_config, resolve_path
 from website.components import findings
+from website.components.ui import is_outerwear
+from website.components.ui import is_outerwear
 from website.components.data_loader import load_output_metric, load_output_table
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -286,7 +288,7 @@ def table(slide, x, y, widths, rows: List[List[str]], size=15, row_h=0.46, highl
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# The slides
+# The slides: the 19 parts the course asks for, in its order, and one backup slide
 # ---------------------------------------------------------------------------------------------------------------------
 def build() -> Path:
     """Build the presentation from the results and the settings, and return its path."""
@@ -294,22 +296,31 @@ def build() -> Path:
     T = load_output_table
     cfg = load_config()
     proj, team = cfg["project"], cfg["project"]["team"]
-    figs = resolve_path("03_Results") / "figures"
+    results = resolve_path("03_Results")
+    figs = results / "figures"
 
     man = M("pipeline_execution_manifest.json")
     audit, quality, kpi = M("dataset_audit_report.json"), M("data_quality_report.json"), M("retail_kpi_summary.json")
+    img, behav = M("image_quality_report.json"), M("customer_behavior_summary.json")
     rfm, taste, opt = M("segmentation_evaluation_report.json"), M("taste_segmentation_report.json"), M("spark_optimization_report.json")
     rp, rc = findings.report(""), findings.report("_category")
     cp, cc = findings.comparison(""), findings.comparison("_category")
     tol_p, tol_c = findings.noise_margin(""), findings.noise_margin("_category")
-    H = "Hit@5, returning (%)"
-    pop = lambda r: r["popularity_baseline"]["returning_customers"]
+    tol_new_c = findings.noise_margin("_category", "Hit@5, new customers (%)")
+    H, HN = "Hit@5, returning (%)", "Hit@5, new customers (%)"
+    pop = lambda r, who="returning_customers": r["popularity_baseline"][who]
     scal = T("scalability_results")
     sp = scal[scal["engine"] == "Spark"].set_index(["data_pct", "workers"])
     pdx = scal[scal["engine"] != "Spark"].set_index("data_pct")
     split, env, tim, cost = man["chronological_split"], man["environment"], opt["timings"], rp["cost"]
-    oi, od = audit["order_items"], audit["orders"]
+    tx, fv, silver = audit["transactions"], quality["filled_values"], quality["silver_tables"]
     hours = man["total_pipeline_runtime_sec"] / 3600
+    ui = {}
+    if (figs / "spark_ui" / "spark_ui_summary.json").exists():
+        import json
+        ui = json.loads((figs / "spark_ui" / "spark_ui_summary.json").read_text(encoding="utf-8"))
+    n = lambda v: f"{v:,.0f}"
+    order = ("global", "rfm", "taste", "hybrid")
 
     prs = Presentation()
     apply_theme(prs)
@@ -324,7 +335,14 @@ def build() -> Path:
         s.shapes.title.text = title
         return s
 
-    # 1 -------------------------------------------------------------------------------------------------------- title
+    def stat_row(s, y, stats, w=2.3, h=1.45, big=32, fill=TINT, col=GREEN):
+        """A row of big numbers with a short label under each."""
+        gap = (12.1 - w * len(stats)) / max(len(stats) - 1, 1)
+        for i, (value, label) in enumerate(stats):
+            card(s, 0.6 + i * (w + gap), y, w, h, [(value, big, col, True), (label, 15, INK, False)], fill,
+                 anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0, margin=0.1, name="Number")
+
+    # 1 ------------------------------------------------------------------------------------------- title and team
     s = slide(proj["title"], dark)
     tf = s.placeholders[1].text_frame
     lines = [f"{m['name']} ({m['id']})" for m in team] + [proj["course"] + ", MSA University", "Supervised by Dr. Rabab Nabawy"]
@@ -332,221 +350,341 @@ def build() -> Path:
     for ln in lines[1:]:
         tf.add_paragraph().text = ln
 
-    # 2 ------------------------------------------------------------------------------------------------------ problem
-    s = slide("What should the store suggest next?")
-    for i, item in enumerate(("Organic\nstrawberries", "Organic baby\nspinach", "Organic Hass\navocado")):
-        card(s, 0.6 + i * 2.5, 1.75, 2.2, 1.25, [item.replace("\n", " ")], WHITE if False else TINT, 18, DARK,
-             MSO_ANCHOR.MIDDLE, PP_ALIGN.CENTER, name="Cart item")
-    arrow(s, 8.25, 2.2, 0.7, 0.36)
-    card(s, 9.3, 1.75, 3.4, 1.25, [("?", 44, WHITE, True)], ORANGE, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER,
-         name="Next product")
-    text(s, 0.6, 3.45, 12.1, 0.5, "Our question: do rules learned inside customer groups work better on future orders?",
-         20, DARK, True)
-    for x, head, body, col in (
-            (0.6, "Baseline: one set of rules", "Learned from all customers together. Everyone gets the same suggestions.", GREY),
-            (6.8, "Proposed: rules per customer group", "Learned inside each group. The hybrid version fills the gaps with the general rules.", GREEN)):
-        card(s, x, 4.3, 5.9, 1.85, [(head, 20, WHITE, True), (body, 17, WHITE, False)], DARK if col == GREY else GREEN,
-             margin=0.3, anchor=MSO_ANCHOR.MIDDLE)
+    # 2 ---------------------------------------------------------------------------- problem, objectives, motivation
+    rules = T("global_association_rules")
+    look = T("rule_item_lookup")
+    code = {str(int(r.product_id)): (str(r.article_code), str(r.product_name)) for r in look.itertuples(index=False)}
+    one = rules[rules["antecedent_str"].str.count(",") == 0].sort_values("cooccurrence_count", ascending=False)
+    # Examples use outer clothes only (no underwear or swimwear photos)
+    outer = {str(int(r.product_id)) for r in look.itertuples(index=False)
+             if is_outerwear(r.product_group, r.aisle, r.department)}
+    one = one[one["antecedent_str"].str.strip().isin(outer) & one["consequent_str"].str.strip().isin(outer)]
+    top = one.iloc[0]
+    (ca, na), (cb, nb) = code[str(top.antecedent_str).strip()], code[str(top.consequent_str).strip()]
+    s = slide("Problem: what should the shop suggest next?")
+    for x, c, name in ((0.6, ca, na), (3.35, cb, nb)):
+        p = results / "images" / f"{c}.jpg"
+        if p.exists():
+            picture(s, p, x, 1.6, 2.2, 2.3, name)
+        text(s, x - 0.1, 3.95, 2.4, 0.7, name, 13, INK, align=PP_ALIGN.CENTER, name="Article name")
+    arrow(s, 2.85, 2.55, 0.42, 0.34)
+    text(s, 0.6, 4.75, 5.0, 1.8, [(f"Bought together in {n(top.cooccurrence_count)} baskets", 17, DARK, True),
+                                  (f"{top.confidence * 100:.0f}% of the baskets with the first article also had the second "
+                                   f"(lift {top.lift:.0f}).", 15, INK, False)], gap=4)
+    for i, (head, body, fill, col) in enumerate((
+            ("Problem", "Find which articles to suggest from what is already in the basket, for returning and for "
+                        "new customers.", DARK, WHITE),
+            ("Objectives", "Build a Spark pipeline for 34.56 GB of H&M data. Group customers with K-Means. Mine rules "
+                           "with FP-Growth. Test segment rules against one global rule set on unseen baskets.", GREEN, WHITE),
+            ("Motivation", "Good suggestions sell more pieces per visit. Rules are easy to explain to a store, and "
+                           "segments could make them more personal.", TINT, INK))):
+        card(s, 6.3, 1.6 + i * 1.72, 6.4, 1.55, [(head, 19, col, True), (body, 15, col, False)], fill, margin=0.25,
+             anchor=MSO_ANCHOR.MIDDLE, gap=2, name=head)
 
-    # 3 ------------------------------------------------------------------------------------------------------ dataset
-    s = slide(f"The data: {oi['rows'] / 1e6:.1f} million real order items")
-    stats = [(f"{oi['rows'] / 1e6:.1f}M", "order items"), (f"{od['rows'] / 1e6:.2f}M", "orders"),
-             (f"{od['customers'] / 1e3:.0f}K", "customers"), (f"{kpi['catalog_products'] / 1e3:.1f}K", "products")]
-    for i, (big, small) in enumerate(stats):
-        card(s, 0.6 + i * 3.1, 1.65, 2.8, 1.75, [(big, 44, GREEN, True), (small, 17, INK, False)], TINT,
-             anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0)
-    cols = [("Source", f"Instacart 2017, public Kaggle copy. Six CSV files, {audit['raw_size_mb']:.0f} MB."),
-            ("Features", "Customer, order number, day and hour, days since last order, product, aisle, department, cart position, reordered or not."),
-            ("Limits", "No prices, no calendar dates, no age or location. So customer value is counted in items, not money.")]
-    for i, (head, body) in enumerate(cols):
-        text(s, 0.6 + i * 4.15, 3.95, 3.75, 2.5, [(head, 20, DARK, True), (body, 17, INK, False)], name=head)
+    # 3 ------------------------------------------------------------------------------------------ related work and gap
+    s = slide("Related work and the gap")
+    work = [("Customer segmentation", "Syahra et al. 2025; Kumar et al. 2025", "RFM + K-Means groups customers; scored "
+             "with Silhouette (Chicco et al. 2025). Not tested on future purchases."),
+            ("Rules per segment", "Aulia et al. 2025; Kajornkasirat et al. 2025", "RFM + K-Means + FP-Growth, rules mined "
+             "per segment. Report support and lift, not accuracy on later baskets."),
+            ("Platforms", "Sewal & Singh 2024; Mozzillo et al. 2025", "Spark beats Hadoop on iterative work; pandas wins "
+             "on small data, PySpark when data grows.")]
+    for i, (head, who, body) in enumerate(work):
+        card(s, 0.6 + i * 4.1, 1.6, 3.85, 3.0, [(head, 19, DARK, True), (who, 14, GREEN, True), (body, 15, INK, False)],
+             TINT, margin=0.25, gap=6, anchor=MSO_ANCHOR.MIDDLE, name=head)
+    card(s, 0.6, 4.85, 12.1, 1.75, [("Gap", 19, WHITE, True),
+                                    ("No study tests segment rules against a global baseline on customers' next baskets, "
+                                     "compares value (RFM) and taste segments, or serves new customers. We do all three.",
+                                     16, WHITE, False)], DARK, margin=0.3, anchor=MSO_ANCHOR.MIDDLE, gap=2)
 
-    # 4 ----------------------------------------------------------------------------------------------------- pipeline
-    s = slide("One Spark pipeline runs everything")
-    steps = [("Bronze", "Exact copy of the raw files", "Delta Lake"), ("Silver", "Checked, typed and joined", "Spark DataFrames"),
-             ("Gold", "Summary tables and EDA", "Spark SQL"), ("Models", "K-Means and FP-Growth", "Spark MLlib"),
-             ("Test", "Suggestions on unseen orders", "Spark + Python"), ("Website", "Explore and try the model", "Streamlit")]
+    # 4 -------------------------------------------------------------------------------------- dataset and its source
+    s = slide("Dataset: H&M Personalized Fashion Recommendations")
+    stat_row(s, 1.55, [("34.56 GB", "on Kaggle"), (f"{tx['rows'] / 1e6:.1f}M", "purchase rows"),
+                       (f"{tx['customers'] / 1e6:.2f}M", "customers"), (f"{audit['articles']['rows'] / 1e3:.1f}K", "articles"),
+                       (n(img["images_read"]), "product photos")], w=2.25, big=30)
+    table(s, 0.6, 3.25, [2.6, 1.7, 1.2, 6.6], [
+        ["File", "Records", "Features", "Main fields and types"],
+        ["transactions_train.csv", n(tx["rows"]), "5", "date (date), customer (text id), article (int id), price (float), channel (int)"],
+        ["articles.csv", n(audit["articles"]["rows"]), "25", "name, product type, section, colour, description (text and codes)"],
+        ["customers.csv", n(audit["customers"]["rows"]), "7", "age (int), club status, news settings, postcode (text)"],
+        ["images/", n(img["images_read"]), "JPEG", f"one photo per article, typically {img['median_width_px']}×{img['median_height_px']} px"],
+    ], 14, 0.5)
+    text(s, 0.6, 5.95, 12.1, 0.6, f"Source: H&M Group, Kaggle competition (2022). Two years of real purchases: "
+                                  f"{tx['first_day']} to {tx['last_day']}. Prices are scaled by H&M.", 15, INK)
+
+    # 5 ------------------------------------------------------------------------------------------ why this dataset
+    s = slide("Why this dataset?")
+    why = [("Big enough for Spark", f"34.56 GB and {tx['rows'] / 1e6:.1f}M rows: too large to work on comfortably "
+                                    "with pandas on one ordinary machine."),
+           ("Variety", "Three tables plus 105,100 images: Spark reads CSV and photos in one pipeline."),
+           ("Real baskets", f"{kpi['multi_item_order_pct']:.0f}% of the {silver['baskets'] / 1e6:.2f}M baskets have two or more "
+                            "articles, so there is something to learn from."),
+           ("Real problem", "H&M itself asked for next-purchase suggestions: our question is a real business question."),
+           ("Veracity work", f"{tx['repeated_rows_same_day_article'] / 1e6:.1f}M repeated rows, missing ages and "
+                             "settings: real cleaning is needed."),
+           ("New customers", f"{n(behav['one_time_customers'])} customers bought on one day only: a real cold-start case.")]
+    for i, (head, body) in enumerate(why):
+        x, y = 0.6 + (i % 3) * 4.1, 1.6 + (i // 3) * 2.55
+        card(s, x, y, 3.85, 2.3, [(head, 19, WHITE if i in (0, 2) else DARK, True),
+                                  (body, 15, WHITE if i in (0, 2) else INK, False)],
+             GREEN if i in (0, 2) else TINT, margin=0.25, anchor=MSO_ANCHOR.MIDDLE, gap=4, name=head)
+
+    # 6 ----------------------------------------------------------------------------------------------------------- EDA
+    bs = T("basket_size_distribution").sort_values("basket_size")
+    bm = T("sales_by_month").sort_values("order_month")
+    bs20 = bs[bs["basket_size"] <= 20]
+    s = slide("Exploratory data analysis")
+    chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 0.6, 1.5, 5.95, 3.9, [str(v) for v in bs20["basket_size"]],
+          [("Baskets (thousands)", bs20["orders"] / 1e3, GREEN)], "Baskets by number of articles (thousands)",
+          labels=False, axis=True, gap=25, x_title="Articles in the basket (20 or fewer shown)")
+    chart(s, XL_CHART_TYPE.LINE_MARKERS, 6.8, 1.5, 5.95, 3.9, list(bm["order_month"]),
+          [("Baskets (thousands)", bm["baskets"] / 1e3, ORANGE)], "Baskets per month (thousands)",
+          labels=False, axis=True, x_title="Month (Sep 2018 – Sep 2020)")
+    facts = [(f"{kpi['avg_basket_items']:.2f}", "articles per basket"), (f"{kpi['online_basket_pct']:.0f}%", "of baskets online"),
+             (f"{kpi['reorder_rate_pct']:.1f}%", "bought again (fashion is new buys)"),
+             (f"{kpi['avg_days_between_orders']:.0f} days", "between two baskets")]
+    for i, (big, small) in enumerate(facts):
+        text(s, 0.6 + i * 3.1, 5.7, 2.95, 1.05, [(big, 26, DARK, True), (small, 15, INK, False)], gap=0, name="EDA fact")
+
+    # 7 ----------------------------------------------------------------------------------------------- preprocessing
+    s = slide("Preprocessing: before and after")
+    table(s, 0.6, 1.55, [2.3, 5.1, 4.7], [
+        ["Problem", "What we found (before)", "What we did (after)"],
+        ["Missing values", f"No missing purchase fields; age missing {audit['missing_value_percentages']['customers.age']:.2f}%, "
+                           f"description {audit['missing_value_percentages']['articles.detail_desc']:.2f}%",
+         f"kept as 'unknown' ({n(fv['customers_without_valid_age'])} customers, {n(fv['products_with_unknown_type'])} articles)"],
+        ["Duplicates", f"{n(tx['repeated_rows_same_day_article'])} identical rows (same customer, day, article)",
+         "merged into one line with a quantity: H&M writes one row per piece"],
+        ["Inconsistent data", "invalid dates, IDs, prices, channels and unknown articles or customers: 0",
+         f"checked every row; failing rows would go to Quarantine ({quality['rejected_quarantine_row_count']} did)"],
+        ["Outliers", f"baskets of up to {kpi['max_basket_items']} articles; ages all inside 16–99",
+         "kept (real bulk buys); a rule needs 150+ baskets, so one customer cannot make a rule"],
+        ["Photos", f"{n(img['images_read'])} photos read, {img['broken_images']} broken; "
+                   f"{img['articles_without_photo']} articles have none", "photo catalogue with size and format of each photo"],
+    ], 14, 0.66)
+    stat_row(s, 5.75, [(n(quality["original_bronze_row_count"]), "rows before (Bronze)"),
+                       (n(silver["order_lines"]), "order lines after (Silver)"),
+                       (n(quality["rejected_quarantine_row_count"]), "rows rejected"),
+                       (f"{silver['baskets'] / 1e6:.2f}M", "baskets built")], w=2.85, h=1.0, big=24)
+
+    # 8 ---------------------------------------------------------------------------------------------------------- tools
+    s = slide("Tools and how they fit together")
+    steps = [("Bronze", "Exact copy of the files", "Delta Lake"), ("Silver", "Checked, merged, joined", "Spark DataFrames"),
+             ("Gold", "Summary tables, EDA", "Spark SQL"), ("Models", "K-Means, FP-Growth", "Spark MLlib"),
+             ("Test", "Unseen baskets", "Spark + Python"), ("Website", "Explore, try the model", "Streamlit")]
     for i, (head, body, tool) in enumerate(steps):
         x = 0.6 + i * 2.07
-        card(s, x, 1.75, 1.72, 1.75, [(head, 20, WHITE, True), (body, 15, WHITE, False)], DARK if i < 3 else GREEN,
-             margin=0.14, anchor=MSO_ANCHOR.MIDDLE, name=head)
-        text(s, x, 3.65, 1.75, 0.4, tool, 14, DARK, True, PP_ALIGN.CENTER, name="Tool")
+        card(s, x, 1.6, 1.72, 1.6, [(head, 19, WHITE, True), (body, 14, WHITE, False)], DARK if i < 3 else GREEN,
+             margin=0.12, anchor=MSO_ANCHOR.MIDDLE, name=head)
+        text(s, x, 3.3, 1.75, 0.4, tool, 14, DARK, True, PP_ALIGN.CENTER, name="Tool")
         if i < 5:
-            arrow(s, x + 1.755, 2.5, 0.28, 0.26)
-    ev = [("2,069", "Spark jobs"), ("428,211", "tasks"), (f"{hours:.1f} h", "full run on Kaggle"),
-          (f"{env['cpu_cores']} cores", "one machine, not a cluster")]
-    for i, (big, small) in enumerate(ev):
-        text(s, 0.6 + i * 3.1, 4.95, 2.9, 1.3, [(big, 36, DARK, True), (small, 16, INK, False)], gap=0, name="Run fact")
+            arrow(s, x + 1.755, 2.25, 0.28, 0.26)
+    table(s, 0.6, 4.05, [2.6, 4.5, 5.0], [
+        ["Tool", "Version", "Why"],
+        ["Apache Spark + PySpark", env["spark_version"], "all heavy work on 31.8M rows and 105,100 photos"],
+        ["Delta Lake", env["delta_lake_version"], "ACID tables, schema checks, time travel"],
+        ["Kaggle notebook", f"{env['cpu_cores']} cores, {env['ram_gb']:.0f} GB RAM", "free machine that holds the full data"],
+        ["Streamlit + Plotly", "website", "show the results and try the model"],
+    ], 14, 0.48)
 
-    # 5 ----------------------------------------------------------------------------------------------------- cleaning
-    n = lambda v: f"{v:,.0f}"
-    s = slide("Cleaning: every row is accounted for")
-    card(s, 0.6, 1.75, 3.5, 1.6, [(n(quality["original_bronze_row_count"]), 30, WHITE, True), ("raw rows (Bronze)", 16, WHITE, False)],
-         DARK, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0)
-    arrow(s, 4.25, 2.35, 0.45, 0.36)
-    card(s, 4.85, 1.75, 3.5, 1.6, [(n(quality["clean_silver_row_count"]), 30, WHITE, True), ("clean rows (Silver)", 16, WHITE, False)],
-         GREEN, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0)
-    text(s, 8.55, 2.2, 0.4, 0.6, "+", 30, DARK, True, PP_ALIGN.CENTER)
-    card(s, 9.2, 1.75, 3.5, 1.6, [(n(quality["rejected_quarantine_row_count"]), 30, DARK, True), ("rejected rows (Quarantine)", 16, INK, False)],
-         TINT, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0)
-    checks = [("What we check", ["Invalid IDs, days and hours", "Products that do not exist", "The same product twice in one order"]),
-              ("What we found", [f"{n(od['missing_days_since_prior'])} empty values: first orders only", "No duplicates, no invalid codes",
-                                 "Quotes inside some product names"]),
-              ("Delta Lake tests", ["Rejects a wrong table structure", "Goes back to an older version", "Recovers rows deleted by mistake"])]
-    for i, (head, items) in enumerate(checks):
-        text(s, 0.6 + i * 4.3, 3.95, 3.9, 2.5, [(head, 20, DARK, True)] + [(t, 17, INK, False) for t in items], gap=7, name=head)
+    # 9 ---------------------------------------------------------------------------------------------------------- baseline
+    s = slide("Baseline")
+    for i, (head, body, fill, col) in enumerate((
+            ("Global rules (main baseline)", "FP-Growth on all training baskets: one rule set for every customer. "
+                                             "Its support and confidence are tuned like every other method.", DARK, WHITE),
+            ("Most popular articles (reference)", "No rules: always suggest the articles found in the most baskets. "
+                                                  "Any rule method must beat it.", TINT, INK),
+            ("pandas + scikit-learn (processing)", "The same cleaning, aggregation and K-Means on one core, to see when "
+                                                   "Spark pays off. scikit-learn has no FP-Growth.", TINT, INK))):
+        card(s, 0.6 + i * 4.1, 1.65, 3.85, 3.6, [(head, 19, col, True), (body, 16, col, False)], fill, margin=0.3,
+             anchor=MSO_ANCHOR.MIDDLE, gap=6, name=head)
+    text(s, 0.6, 5.65, 12.1, 1.0, [("Why: a store already has one set of rules for everyone. The question is whether "
+                                   "segments improve it.", 17, DARK, True)])
 
-    # 6 ---------------------------------------------------------------------------------------------------------- EDA
-    bs = T("basket_size_distribution").sort_values("basket_size")
-    cr = T("cart_position_reorder").sort_values("cart_position")
-    bs30, cr15 = bs[bs["basket_size"] <= 30], cr[cr["cart_position"] <= 15]
-    s = slide("Customers start with their routine products")
-    chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 0.6, 1.55, 5.95, 3.95, [str(v) for v in bs30["basket_size"]],
-          [("Orders (thousands)", bs30["orders"] / 1e3, GREEN)], "Orders by number of products (thousands)", labels=False,
-          axis=True, gap=25, x_title="Products in the order (30 or fewer shown)")
-    ch = chart(s, XL_CHART_TYPE.LINE_MARKERS, 6.8, 1.55, 5.95, 3.95, [str(v) for v in cr15["cart_position"]],
-               [("Reordered (%)", cr15["reorder_rate_pct"], ORANGE)], "Items bought before, by position in the cart (%)",
-               labels=False, axis=True, max_value=80, x_title="Position in the cart (first 15)")
-    facts = [(f"{kpi['avg_basket_items']:.1f}", "products per order"), (f"{kpi['multi_item_order_pct']:.0f}%", "of orders have 2+ products"),
-             (f"{kpi['reorder_rate_pct']:.0f}%", "of items are repeat purchases"), (kpi["top_product"], "most ordered product")]
-    for i, (big, small) in enumerate(facts):
-        text(s, 0.6 + i * 3.1, 5.75, 2.95, 1.05, [(big, 26, DARK, True), (small, 15, INK, False)], gap=0, name="EDA fact")
+    # 10 -------------------------------------------------------------------------------------------- proposed approach
+    s = slide("Proposed approach: taste segments + hybrid rules")
+    flow = [("1. Taste features", "share of each customer's pieces in the 10 H&M sections"),
+            ("2. K-Means", f"K = {taste['selected_k']} taste segments (best Silhouette, 3–8 tried)"),
+            ("3. FP-Growth per segment", "rules shrunk towards the global rules when a segment is small"),
+            ("4. Hybrid", "taste-segment rules first, global rules fill up to 5 suggestions")]
+    for i, (head, body) in enumerate(flow):
+        x = 0.6 + i * 3.1
+        card(s, x, 1.6, 2.75, 2.2, [(head, 18, WHITE, True), (body, 15, WHITE, False)], GREEN if i == 3 else DARK,
+             margin=0.2, anchor=MSO_ANCHOR.MIDDLE, gap=4, name=head)
+        if i < 3:
+            arrow(s, x + 2.78, 2.55, 0.28, 0.26)
+    card(s, 0.6, 4.15, 5.9, 2.4, [("New customers", 19, DARK, True),
+                                  ("A new customer has no history, so no RFM segment. The basket itself places them in the "
+                                   "nearest taste segment.", 16, INK, False)], TINT, margin=0.3, gap=6, anchor=MSO_ANCHOR.MIDDLE)
+    card(s, 6.8, 4.15, 5.9, 2.4, [("Compared with", 19, DARK, True),
+                                  (f"RFM segments (K = {rfm['selected_k']}): days since last basket, number of baskets, "
+                                   "money spent. Same rule mining inside each RFM segment.", 16, INK, False)], TINT,
+         margin=0.3, gap=6, anchor=MSO_ANCHOR.MIDDLE)
 
-    # 7 ----------------------------------------------------------------------------------------------------- segments
-    prof = taste["cluster_profiles"]
-    key = lambda g: "share_" + re.sub(r"[^a-z0-9]+", "_", g.lower()).strip("_")
-    show = ["produce", "dairy eggs", "snacks", "beverages"]
-    s = slide("Two ways to group customers with K-Means")
-    for y, head, body, col in (
-            (1.65, "RFM: how much they buy",
-             f"{rfm['selected_k']} groups. Days between orders, number of orders, number of items. Silhouette {rfm['selected_k_metrics']['silhouette_score']:.2f}. "
-             "Cannot place a new customer.", DARK),
-            (4.1, "Taste: what they buy",
-             f"{taste['selected_k']} groups. Share of each department and of organic items. Silhouette {taste['selected_k_metrics']['silhouette_score']:.2f}. "
-             "Can place a new customer from the cart.", GREEN)):
-        card(s, 0.6, y, 4.7, 2.15, [(head, 20, WHITE, True), (body, 16, WHITE, False)], col, margin=0.28, anchor=MSO_ANCHOR.MIDDLE)
-    names = [p["segment_name"].split(": ", 1)[-1] for p in prof]
-    ser = [(g.title(), [100 * p.get(key(g), 0) for p in prof], c) for g, c in zip(show, (GREEN, TC.ACCENT_6, PURPLE, BLUE))]
-    ser.append(("Other", [100 * (1 - sum(p.get(key(g), 0) for g in show)) for p in prof], GREY))
-    ch = chart(s, XL_CHART_TYPE.BAR_STACKED_100, 5.6, 1.55, 7.15, 5.0, names, ser, "What each taste group buys (% of its items)",
-               labels=False, legend=True, gap=45)
-    ch.category_axis.reverse_order = True
-    ch.plots[0].overlap = 100
-
-    # 8 ------------------------------------------------------------------------------------------------------- method
-    s = slide("Learn on old orders, test on the last one")
-    flow = [("1. Train", f"{split['train_orders'] / 1e6:.2f}M earlier orders. FP-Growth finds the rules."),
-            ("2. Validate", f"{rp['tuning']['validation_baskets']:,} orders. Choose support and confidence."),
-            ("3. Test once", f"{rp['test_population']['evaluated_baskets']:,} last orders, never seen before.")]
+    # 11 ---------------------------------------------------------------------------------------------- experimental setup
+    tune = rp["tuning"]
+    tp = rp["test_population"]
+    s = slide("Experimental setup")
+    flow = [("Train", f"{split['train_orders'] / 1e6:.2f}M earlier baskets of each customer"),
+            ("Validate", f"{tune['validation_baskets']:,} baskets: choose support, confidence, shrinkage"),
+            ("Test once", f"{tp['evaluated_baskets']:,} last baskets, never seen ({tp['evaluated_new_customer_baskets']:,} "
+                          "of new customers)")]
     for i, (head, body) in enumerate(flow):
         x = 0.6 + i * 4.2
-        card(s, x, 1.65, 3.65, 1.6, [(head, 20, WHITE, True), (body, 16, WHITE, False)], DARK, margin=0.25, anchor=MSO_ANCHOR.MIDDLE)
+        card(s, x, 1.6, 3.65, 1.6, [(head, 19, WHITE, True), (body, 15, WHITE, False)], DARK, margin=0.25,
+             anchor=MSO_ANCHOR.MIDDLE, gap=2)
         if i < 2:
-            arrow(s, x + 3.75, 2.3, 0.36, 0.3)
-    card(s, 0.6, 3.65, 5.3, 2.85, [("How one test works", 20, DARK, True), ("Hide the last product added to the cart.", 17, INK, False),
-                                   ("Ask the rules for 5 suggestions.", 17, INK, False),
-                                   ("**Hit@5** = % of orders where the hidden product is one of the 5.", 17, INK, False)],
-         TINT, margin=0.3, gap=8, anchor=MSO_ANCHOR.MIDDLE)
-    table(s, 6.25, 3.65, [2.35, 4.1], [["Method", "Where the rules come from"], ["Global (baseline)", "All customers together"],
-                                      ["RFM rules", "Each RFM group"], ["Taste rules", "Each taste group"],
-                                      ["Hybrid (proposed)", "Taste rules, then global"], ["Most popular", "No rules, reference only"]],
-          15, 0.475, highlight=4)
+            arrow(s, x + 3.75, 2.25, 0.36, 0.3)
+    card(s, 0.6, 3.5, 5.3, 3.05, [("How one test works", 19, DARK, True),
+                                  ("Hide one article of the last basket.", 16, INK, False),
+                                  ("Ask each method for 5 suggestions from the rest.", 16, INK, False),
+                                  ("Hit = the hidden article is one of the 5.", 16, INK, False),
+                                  (f"{split['new_customer_pct']}% of customers are held out as new customers.", 16, INK, False)],
+         TINT, margin=0.3, gap=6, anchor=MSO_ANCHOR.MIDDLE)
+    table(s, 6.25, 3.5, [2.0, 4.45], [
+        ["Experiment", "Setting"],
+        ["A. Rules", "article level and product-type level"],
+        ["B. Scalability", "25/50/100% data × 1/2/4 workers vs pandas"],
+        ["C. Spark SQL", "same query 4 ways, median of 3 runs"],
+        ["Machine", f"Kaggle, {env['cpu_cores']} cores, {env['ram_gb']:.0f} GB, seed {env['random_seed']}"],
+    ], 14, 0.6)
 
-    # 9 ------------------------------------------------------------------------------------------------------ results
-    order = ("global", "rfm", "taste", "hybrid")
+    # 12 ------------------------------------------------------------------------------------------- metrics and results
+    s = slide("Metrics and results")
+    C, F5 = "Coverage, returning (%)", "F1@5, returning (%)"
+    rows = [["Returning customers", "Hit@5 article", "Hit@5 type", "F1@5 article", "Coverage", "Mining time"],
+            ["Most popular (reference)", f"{pop(rp)['hit_rate_at_5_pct']:.2f}%", f"{pop(rc)['hit_rate_at_5_pct']:.2f}%",
+             f"{pop(rp)['f1_at_5_pct']:.2f}%", "100%", "–"]]
+    for m, lab in zip(order, ("Global rules (baseline)", "RFM-segment rules", "Taste-segment rules", "Hybrid (proposed)")):
+        rows.append([lab, f"{cp[H][m]:.2f}%", f"{cc[H][m]:.2f}%", f"{cp[F5][m]:.2f}%", f"{cp[C][m]:.1f}%",
+                     f"{cost[m]['mining_sec'] / 60:.0f} min"])
+    table(s, 0.6, 1.5, [3.6, 1.7, 1.7, 1.7, 1.7, 1.7], rows, 15, 0.5, highlight=5)
+    why = [("Hit@5", "The shop shows 5 suggestions: was the hidden piece one of them?"),
+           ("Precision, recall, F1", "Standard measures of a ranked list; with one hidden piece, recall = Hit@5."),
+           ("Coverage", "How many baskets got any suggestion at all."),
+           ("Silhouette, Davies–Bouldin", f"How clear the segments are: RFM {rfm['selected_k_metrics']['silhouette_score']:.2f}, "
+                                          f"taste {taste['selected_k_metrics']['silhouette_score']:.2f} Silhouette.")]
+    for i, (head, body) in enumerate(why):
+        card(s, 0.6 + i * 3.1, 4.75, 2.85, 1.85, [(head, 16, DARK, True), (body, 14, INK, False)], TINT, margin=0.2,
+             anchor=MSO_ANCHOR.MIDDLE, gap=3, name=head)
+
+    # 13 ---------------------------------------------------------------------------------------- comparison with baseline
+    s = slide("Comparison with the baseline")
     cats = ["Most popular", "Global (baseline)", "RFM rules", "Taste rules", "Hybrid (proposed)"]
     colors = [GREY, GREY, ORANGE, PURPLE, GREEN]
     vp = [pop(rp)["hit_rate_at_5_pct"]] + [cp[H][m] for m in order]
-    vc = [pop(rc)["hit_rate_at_5_pct"]] + [cc[H][m] for m in order]
-    s = slide("Grouping by taste helps, grouping by RFM does not")
-    chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 0.6, 1.55, 6.0, 3.75, cats, [("Hit@5", vp, GREEN)], "Guess the exact product: Hit@5 (%)",
-          "0.00", point_colors=colors, max_value=6).category_axis.reverse_order = True
-    chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 6.75, 1.55, 6.0, 3.75, cats, [("Hit@5", vc, GREEN)], "Guess the aisle: Hit@5 (%)",
-          "0.00", point_colors=colors, max_value=42).category_axis.reverse_order = True
-    card(s, 0.6, 5.5, 3.2, 1.2, [(f"+{100 * (vp[4] / vp[1] - 1):.0f}%", 34, WHITE, True), ("hybrid vs baseline, products", 14, WHITE, False)],
-         GREEN, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0, margin=0.1)
-    text(s, 4.1, 5.5, 8.6, 1.2, [f"Returning customers. Margin of error: ±{tol_p:.2f} points (products), ±{tol_c:.2f} (aisles).",
-                                 "Hybrid and taste are about equal. For new customers, no method clearly beats the baseline."],
-         16, INK, anchor=MSO_ANCHOR.MIDDLE)
+    vn = [pop(rc, "new_customers")["hit_rate_at_5_pct"], cc[HN]["global"], cc[HN]["taste"], cc[HN]["hybrid"]]
+    chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 0.6, 1.5, 6.0, 3.6, cats, [("Hit@5", vp, GREEN)],
+          "Returning customers: exact article, Hit@5 (%)", "0.00", point_colors=colors,
+          max_value=8).category_axis.reverse_order = True
+    chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 6.75, 1.5, 6.0, 3.6, ["Most popular", "Global (baseline)", "Taste rules",
+                                                                 "Hybrid (proposed)"], [("Hit@5", vn, GREEN)],
+          "New customers: product type, Hit@5 (%)", "0.00", point_colors=[GREY, GREY, PURPLE, GREEN],
+          max_value=60).category_axis.reverse_order = True
+    for i, (big, small, fill) in enumerate((
+            (f"{vp[1] / vp[0]:.0f}×", "rules vs most popular (exact article)", GREEN),
+            (f"{vp[4]:.2f}% ≈ {vp[1]:.2f}%", f"hybrid vs baseline, returning (margin ±{tol_p:.2f})", DARK),
+            (f"+{vn[3] - vn[1]:.2f} pts", f"hybrid vs baseline, new customers (margin ±{tol_new_c:.2f})", GREEN))):
+        card(s, 0.6 + i * 4.1, 5.35, 3.85, 1.25, [(big, 26, WHITE, True), (small, 14, WHITE, False)], fill,
+             anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, gap=0, margin=0.1)
 
-    # 10 --------------------------------------------------------------------------------------------- metrics + cost
-    s = slide("Better suggestions cost more time and memory")
-    P5, R5, F5 = "Precision@5, returning (%)", "Recall@5, returning (%)", "F1@5, returning (%)"
-    rows = [["Product level, returning customers", "Precision@5", "Recall@5", "F1@5", "Mining time", "Memory"],
-            ["Most popular (reference)", f"{pop(rp)['precision_at_5_pct']:.2f}%", f"{pop(rp)['recall_at_5_pct']:.2f}%",
-             f"{pop(rp)['f1_at_5_pct']:.2f}%", "–", "–"]]
-    for m, lab in zip(order, ("Global rules (baseline)", "RFM rules", "Taste rules", "Hybrid (proposed)")):
-        rows.append([lab, f"{cp[P5][m]:.2f}%", f"{cp[R5][m]:.2f}%", f"{cp[F5][m]:.2f}%", f"{cost[m]['mining_sec'] / 60:.0f} min",
-                     f"{cost[m]['model_memory_mb']:.1f} MB"])
-    table(s, 0.6, 1.65, [4.1, 1.6, 1.6, 1.6, 1.6, 1.6], rows, 17, 0.55, highlight=5)
-    for i, (head, body) in enumerate((
-            ("Quality", f"F1 goes from {cp[F5]['global']:.2f}% to {cp[F5]['hybrid']:.2f}%. The ranking is the same for all three metrics."),
-            ("Cost", f"{cost['hybrid']['mining_sec'] / cost['global']['mining_sec']:.1f}× the mining time, because it needs two sets of rules."),
-            ("Speed", f"{cost['hybrid']['ms_per_order']:.1f} ms to answer one cart. Fast enough for a live store."))):
-        text(s, 0.6 + i * 4.15, 5.3, 3.8, 1.4, [(head, 20, DARK, True), (body, 16, INK, False)], name=head)
+    # 14 ------------------------------------------------------------------------------------- visualisation and insights
+    prof = sorted(taste["cluster_profiles"], key=lambda p: -p["customer_count"])
+    secs = ["ladieswear", "divided", "lingeries_tights", "ladies_accessories", "menswear", "sport"]
+    labels = ["Ladieswear", "Divided", "Lingerie/Tights", "Accessories", "Menswear", "Sport"]
+    s = slide("Visualisation and insights")
+    names = [f"{p['segment_name'].split(': ', 1)[-1]} ({p['customer_share_pct']:.0f}%)" for p in prof]
+    ser = [(lab, [100 * p.get("share_" + k, 0) for p in prof], c)
+           for k, lab, c in zip(secs, labels, (GREEN, TC.ACCENT_6, PURPLE, DARK, BLUE, ORANGE))]
+    ser.append(("Other", [100 * (1 - sum(p.get("share_" + k, 0) for k in secs)) for p in prof], GREY))
+    ch = chart(s, XL_CHART_TYPE.BAR_STACKED_100, 0.6, 1.5, 6.9, 5.1, names, ser,
+               "What each taste segment buys (% of its pieces)", labels=False, legend=True, gap=45)
+    ch.category_axis.reverse_order = True
+    ch.plots[0].overlap = 100
+    profiles = rfm["cluster_profiles"]
+    big = max(profiles, key=lambda p: p["avg_monetary"])
+    big_value = big["total_segment_recorded_value"] / sum(p["total_segment_recorded_value"] for p in profiles)
+    lift = one[one["cooccurrence_count"] >= 1000].sort_values("lift", ascending=False).iloc[0]
+    ins = [(f"{big['customer_share_pct']:.0f}% → {100 * big_value:.0f}%", f"{big['segment_name'].split(': ', 1)[-1]}: "
+            f"{big['customer_share_pct']:.0f}% of customers bring {100 * big_value:.0f}% of the money"),
+           (f"lift {lift.lift:,.0f}", f"{code[str(lift.antecedent_str).strip()][1]} → "
+                                      f"{code[str(lift.consequent_str).strip()][1]}: pieces of one outfit"),
+           (f"{kpi['reorder_rate_pct']:.1f}%", "of pieces are bought again: rules find matching items, not repeats")]
+    for i, (b, t) in enumerate(ins):
+        card(s, 7.8, 1.6 + i * 1.7, 4.9, 1.5, [(b, 24, GREEN, True), (t, 14, INK, False)], TINT, margin=0.22,
+             anchor=MSO_ANCHOR.MIDDLE, gap=2)
 
-    # 11 ------------------------------------------------------------------------------------------------- scalability
+    # 15 ----------------------------------------------------------------------------------------------------------- demo
+    s = slide("Demo")
+    for i, (head, body) in enumerate((("The Kaggle run", "The notebook with its real output"),
+                                      ("Fill a basket", "See the photos, the taste segment and 5 suggestions"),
+                                      ("Change the rules", "Hybrid, taste only or all customers"),
+                                      ("Pick two articles", "How likely are they bought together?"),
+                                      ("The final test", "All methods on the unseen baskets"))):
+        y = 1.65 + i * 0.98
+        card(s, 0.6, y, 0.62, 0.62, [(str(i + 1), 20, WHITE, True)], ORANGE, anchor=MSO_ANCHOR.MIDDLE,
+             align=PP_ALIGN.CENTER, margin=0, gap=0, shape=MSO_SHAPE.OVAL, name="Step number")
+        text(s, 1.45, y - 0.04, 4.6, 0.8, [(head, 18, DARK, True), (body, 15, INK, False)], gap=0, name=head)
+    if (figs / "website_try_the_model.png").exists():
+        picture(s, figs / "website_try_the_model.png", 6.4, 1.5, 6.35, 5.2,
+                "The Try the model page of the website: a basket with photos and five suggestions")
+
+    # 16 ----------------------------------------------------------------------------------------------------- discussion
     w1, w4 = sp.loc[(100, 1)], sp.loc[(100, 4)]
     pcts = [25, 50, 100]
-    s = slide("More workers help, but one machine has limits")
-    chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 0.6, 1.55, 7.4, 4.9, [f"{p}% of customers" for p in pcts],
+    s = slide("Discussion")
+    chart(s, XL_CHART_TYPE.COLUMN_CLUSTERED, 0.6, 1.5, 6.3, 4.0, [f"{p}% of customers" for p in pcts],
           [(f"{w} worker{'s' if w > 1 else ''}", [sp.loc[(p, w), "total_sec"] / 60 for p in pcts], c)
-           for w, c in ((1, GREY), (2, ORANGE), (4, GREEN))], "Spark: time for the whole work (minutes)", "0.0", legend=True, gap=60)
-    card(s, 8.35, 1.65, 4.35, 2.15, [(f"{w4['speedup_vs_1_worker']:.2f}×", 40, WHITE, True),
-                                     ("faster with 4 workers than with 1, on all the data", 16, WHITE, False)], GREEN, margin=0.3,
-         anchor=MSO_ANCHOR.MIDDLE, gap=0)
-    card(s, 8.35, 4.1, 4.35, 2.35, [("pandas was faster here", 20, DARK, True),
-                                    (f"{pdx.loc[100, 'total_sec']:.0f} s against {w4['spark_3_stage_sec']:.0f} s for the steps both can do. "
-                                     "The data still fits in one machine, and pandas has no FP-Growth.", 16, INK, False)], TINT,
-         margin=0.3, anchor=MSO_ANCHOR.MIDDLE)
+           for w, c in ((1, GREY), (2, ORANGE), (4, GREEN))], "Spark: whole workload (minutes)", "0", legend=True, gap=60)
+    text(s, 0.6, 5.65, 6.3, 1.0, [(f"4 workers: {w4['speedup_vs_1_worker']:.2f}× faster on all data. Spark beat pandas at "
+                                   f"100% ({w4['spark_3_stage_sec']:.0f} s vs {pdx.loc[100, 'total_sec']:.0f} s); "
+                                   f"pandas won at 25%.", 15, INK, False)])
+    for i, (head, body) in enumerate((
+            ("Segments alone are not enough", "Each segment has fewer baskets, and outfit pairs are shared by everybody."),
+            ("Taste helps new customers", f"Product type Hit@5 {cc[HN]['global']:.2f}% → {cc[HN]['hybrid']:.2f}%, "
+                                          "from the basket alone."),
+            ("RFM did not help", "It says how much a customer buys, not what."),
+            ("Spark SQL", f"{tim['speedup_cold_vs_baseline']:.0f}× faster query with pruning, broadcast join and AQE."))):
+        card(s, 7.2, 1.55 + i * 1.28, 5.5, 1.13, [(head, 17, DARK, True), (body, 14, INK, False)], TINT, margin=0.2,
+             anchor=MSO_ANCHOR.MIDDLE, gap=1, name=head)
 
-    # 12 --------------------------------------------------------------------------------------------------- spark SQL
-    q = opt["comparison_table"]
-    s = slide(f"The same Spark query, {tim['speedup_cold_vs_baseline']:.0f} times faster")
-    chart(s, XL_CHART_TYPE.BAR_CLUSTERED, 0.6, 1.55, 6.9, 4.9, ["Raw files", "Clean tables", "Optimised", "Optimised + cache"],
-          [("Seconds", [r["median_runtime_sec"] for r in q], GREEN)], "Time of the same query (seconds, median of 3 runs)", "0.0",
-          point_colors=[GREY, GREY, GREEN, GREEN], max_value=110, gap=50).category_axis.reverse_order = True
-    ideas = [("Partition pruning", "Open only 2 of the 7 day folders."), ("Column pruning", "Read only the columns the query needs."),
-             ("Broadcast join", "Send the small product table to every worker."), ("Adaptive execution", "Spark adjusts the plan while it runs.")]
-    for i, (head, body) in enumerate(ideas):
-        card(s, 7.85, 1.65 + i * 1.23, 4.85, 1.05, [(head, 18, DARK, True), (body, 15, INK, False)], TINT, margin=0.25,
-             anchor=MSO_ANCHOR.MIDDLE, gap=1)
+    # 17 ----------------------------------------------------------------------------------------------------- team roles
+    s = slide("Team roles")
+    for i, m in enumerate(team):
+        card(s, 0.6 + i * 6.2, 1.7, 5.9, 4.2, [(m["name"], 24, WHITE if i == 0 else DARK, True),
+                                               (f"ID {m['id']}", 16, WHITE if i == 0 else GREEN, True),
+                                               (m.get("role", ""), 17, WHITE if i == 0 else INK, False)],
+             DARK if i == 0 else TINT, margin=0.4, gap=10, anchor=MSO_ANCHOR.MIDDLE)
 
-    # 13 -------------------------------------------------------------------------------------------------------- demo
-    s = slide("Live demo: the run and the model")
-    for i, (head, body) in enumerate((("Show the Kaggle run", "The notebook with its real output"), ("Fill a cart", "See its taste group and five suggestions"),
-                                      ("Change the rules", "Compare hybrid with all customers"), ("Pick two products", "How likely are they together?"),
-                                      ("Show the test", "The final comparison of the methods"))):
-        y = 1.7 + i * 0.98
-        card(s, 0.6, y, 0.62, 0.62, [(str(i + 1), 20, WHITE, True)], ORANGE, anchor=MSO_ANCHOR.MIDDLE, align=PP_ALIGN.CENTER, margin=0,
-             gap=0, shape=MSO_SHAPE.OVAL, name="Step number")
-        text(s, 1.45, y - 0.04, 4.6, 0.8, [(head, 19, DARK, True), (body, 16, INK, False)], gap=0, name=head)
-    picture(s, figs / "website_try_the_model.png", 6.6, 1.55, 6.15, 5.2, "The Try the model page of the website with a cart and five suggestions")
-
-    # 14 ------------------------------------------------------------------------------------------------- limitations
-    s = slide("What we did not cover, and what comes next")
-    for x, head, items, fill, col in (
-            (0.6, "Limits", ["One machine with 4 cores, not a real cluster", "No prices and no calendar dates", "Only the last product of an order is hidden",
-                             "New customers are simulated (10% held out)", "Each scalability setting was run once"], TINT, INK),
-            (6.8, "Next steps", ["Add each customer's own repeat purchases", "Use the order of products in the cart", "Run the same code on a cluster",
-                                 "Give suggestions live with Spark streaming"], DARK, WHITE)):
-        card(s, x, 1.7, 5.9, 3.95, [(head, 24, DARK if col == INK else WHITE, True)] + [(t, 18, col, False) for t in items], fill, margin=0.4, gap=12)
-
-    # 15 -------------------------------------------------------------------------------------------------- conclusion
-    s = slide("Group customers by what they buy, not only by how much", dark)
+    # 18 ----------------------------------------------------------------------------------------------------- conclusion
+    s = slide("Conclusion: rules work, taste segments help new customers", dark)
     place(s.shapes.title, 0.9, 0.9, 11.5, 1.7)
     sub = s.placeholders[1]
     sub._element.getparent().remove(sub._element)
-    for i, (big, small) in enumerate(((f"{vp[1]:.2f}% → {vp[4]:.2f}%", "Hit@5 on unseen orders, baseline to hybrid"),
-                                      (f"{oi['rows'] / 1e6:.1f}M rows", "processed with Spark and Delta Lake"),
-                                      (f"{tim['speedup_cold_vs_baseline']:.0f}× faster", "the same query after Spark optimisation"))):
-        card(s, 0.9 + i * 3.95, 3.2, 3.6, 1.95, [(big, 28, WHITE, True), (small, 16, WHITE, False)], GREEN, margin=0.25, anchor=MSO_ANCHOR.MIDDLE, gap=2)
-    text(s, 0.9, 5.75, 11.5, 0.6, "Thank you. Questions?", 24, WHITE, True)
+    for i, (b, small) in enumerate(((f"{vp[1] / vp[0]:.0f}×", "rules vs most popular articles"),
+                                    (f"{cc[HN]['global']:.1f}% → {cc[HN]['hybrid']:.1f}%", "new customers, hybrid vs baseline"),
+                                    (f"{tx['rows'] / 1e6:.1f}M rows", f"34.56 GB in {hours:.1f} h with Spark and Delta Lake"))):
+        card(s, 0.9 + i * 3.95, 3.0, 3.6, 1.95, [(b, 28, WHITE, True), (small, 16, WHITE, False)], GREEN, margin=0.25,
+             anchor=MSO_ANCHOR.MIDDLE, gap=2)
+    text(s, 0.9, 5.4, 11.5, 1.2, [("For returning customers one global rule set is enough; segment rules alone are lower. "
+                                   "Thank you. Questions?", 20, WHITE, True)])
 
-    # 16 ------------------------------------------------------------------------------------------------------ backup
+    # 19 ----------------------------------------------------------------------------------------------------- references
+    from src.reporting.build_report import REFS
+    s = slide("References")
+    refs = sorted(re.sub(r"\*", "", r) for r in REFS.values())
+    half = (len(refs) + 1) // 2
+    for i, part in enumerate((refs[:half], refs[half:])):
+        text(s, 0.6 + i * 6.15, 1.45, 5.95, 5.4, [(r, 9, INK, False) for r in part], gap=3, name="References")
+
+    # 20 --------------------------------------------------------------------------------------------------------- backup
     s = slide("Backup: proof of the Spark run")
-    picture(s, figs / "spark_ui" / "spark_ui_executors.png", 0.6, 1.55, 12.1, 4.55, "Spark UI executors page of the Kaggle run")
-    text(s, 0.6, 6.3, 11.2, 0.5, "Spark UI of the full Kaggle run: 428,211 tasks, 0 failed, 192 GiB read, 4 cores.", 16, INK)
+    if (figs / "spark_ui" / "spark_ui_executors.png").exists():
+        picture(s, figs / "spark_ui" / "spark_ui_executors.png", 0.6, 1.5, 12.1, 4.6, "Spark UI executors page of the Kaggle run")
+    if ui:
+        text(s, 0.6, 6.3, 12.1, 0.5, f"Spark UI of the full Kaggle run: {n(ui['jobs'])} jobs, {n(ui['tasks'])} tasks, "
+                                     f"{ui['failed_tasks']} failed, {ui['input_gib']:.0f} GiB read, {ui['cores']} cores, "
+                                     f"{ui['duration_hours']:.1f} h.", 16, INK)
 
     out = resolve_path("05_Documentation/Presentation") / "Project_Presentation.pptx"
     out.parent.mkdir(parents=True, exist_ok=True)

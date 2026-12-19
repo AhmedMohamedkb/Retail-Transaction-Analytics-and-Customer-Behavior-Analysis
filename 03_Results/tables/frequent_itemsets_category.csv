@@ -1,0 +1,189 @@
+itemset_str,itemset_size,freq,support
+"Sweater, Top, Trousers",3,91054,0.02185766
+"Sweater, T-shirt, Trousers",3,86185,0.02068885
+"T-shirt, Top, Trousers",3,81460,0.0195546
+"Dress, Sweater, Trousers",3,80778,0.01939089
+"Dress, Top, Trousers",3,79600,0.01910811
+"Blouse, Dress, Trousers",3,79055,0.01897728
+"Dress, T-shirt, Trousers",3,73612,0.01767068
+"Blouse, Sweater, Trousers",3,72956,0.0175132
+"Blouse, Top, Trousers",3,69219,0.01661613
+"Bikini top, Dress, Swimwear bottom",3,67115,0.01611106
+"Sweater, T-shirt, Top",3,63066,0.01513909
+"Dress, T-shirt, Top",3,59146,0.01419809
+"T-shirt, Trousers, Vest top",3,57844,0.01388554
+"Blouse, Dress, Top",3,57326,0.0137612
+"Blouse, T-shirt, Trousers",3,56811,0.01363757
+"Dress, Trousers, Vest top",3,55535,0.01333127
+"T-shirt, Top, Vest top",3,54486,0.01307945
+"Dress, Sweater, Top",3,54156,0.01300023
+"Top, Trousers, Vest top",3,53546,0.0128538
+"Dress, Skirt, Trousers",3,53210,0.01277315
+"Dress, T-shirt, Vest top",3,50537,0.01213149
+"Bikini top, Swimwear bottom, Trousers",3,50535,0.01213101
+"Dress, Top, Vest top",3,49410,0.01186095
+"Blouse, Sweater, Top",3,48628,0.01167323
+"Blouse, T-shirt, Top",3,47591,0.0114243
+"Bikini top, Shorts, Swimwear bottom",3,46686,0.01120705
+"Blouse, Dress, Sweater",3,46609,0.01118857
+"Bikini top, Swimwear bottom, Vest top",3,46314,0.01111775
+"Shirt, Sweater, Trousers",3,46043,0.0110527
+"Dress, Sweater, T-shirt",3,45256,0.01086378
+"Blouse, Dress, T-shirt",3,44972,0.0107956
+"Shorts, T-shirt, Trousers",3,44276,0.01062852
+"Sweater, Trousers, Vest top",3,43834,0.01052242
+"Shorts, T-shirt, Vest top",3,43389,0.0104156
+"Skirt, Sweater, Trousers",3,43282,0.01038991
+"Dress, Skirt, Top",3,42759,0.01026437
+"Dress, Shorts, Trousers",3,42671,0.01024324
+"Bikini top, Swimwear bottom, T-shirt",3,42490,0.01019979
+"Dress, Shorts, Vest top",3,42403,0.01017891
+"Dress, Shorts, T-shirt",3,42298,0.0101537
+"Blouse, Trousers, Vest top",3,41801,0.0100344
+"Blouse, Shirt, Trousers",3,41734,0.01001831
+"Sweater, Trousers",2,414753,0.09956212
+"Bikini top, Swimwear bottom",2,371500,0.08917917
+"Dress, Trousers",2,317856,0.07630184
+"T-shirt, Trousers",2,299798,0.07196699
+"Top, Trousers",2,278445,0.06684117
+"Blouse, Trousers",2,259057,0.06218705
+"Sweater, Top",2,224100,0.05379556
+"Sweater, T-shirt",2,211472,0.05076419
+"T-shirt, Top",2,211445,0.05075771
+"Bra, Underwear bottom",2,211272,0.05071618
+"Blouse, Dress",2,206218,0.04950296
+"Dress, Top",2,205825,0.04940862
+"Dress, Sweater",2,200552,0.04814283
+"Dress, T-shirt",2,195322,0.04688736
+"Trousers, Vest top",2,175589,0.04215042
+"T-shirt, Vest top",2,174076,0.04178722
+"Blouse, Sweater",2,169657,0.04072643
+"Blouse, Top",2,166796,0.04003965
+"Dress, Vest top",2,162009,0.03889052
+"Dress, Skirt",2,158531,0.03805562
+"Shirt, Trousers",2,150648,0.03616329
+"Top, Vest top",2,150586,0.03614841
+"Shorts, T-shirt",2,138838,0.03332828
+"Blouse, T-shirt",2,133248,0.0319864
+"Skirt, Trousers",2,130982,0.03144244
+"Dress, Shorts",2,130465,0.03131833
+"Shorts, Vest top",2,120505,0.02892742
+"Shorts, Trousers",2,120441,0.02891205
+"Bra, Trousers",2,120164,0.02884556
+"Skirt, Sweater",2,115259,0.02766811
+"Sweater, Vest top",2,109959,0.02639583
+"Blouse, Vest top",2,104892,0.02517949
+"Blazer, Trousers",2,104804,0.02515837
+"Shirt, Sweater",2,103932,0.02494904
+"Skirt, Top",2,102905,0.02470251
+"Leggings/Tights, Trousers",2,101707,0.02441493
+"Blouse, Shirt",2,99638,0.02391826
+"Hoodie, Sweater",2,97427,0.02338751
+"Bra, Sweater",2,97175,0.02332701
+"Jacket, Trousers",2,96601,0.02318922
+"Skirt, T-shirt",2,96042,0.02305504
+"Trousers, Underwear bottom",2,94677,0.02272737
+"Blouse, Skirt",2,93494,0.02244338
+"Bra, T-shirt",2,93419,0.02242538
+"Bra, Dress",2,93307,0.02239849
+"Bra, Vest top",2,91732,0.02202041
+"Leggings/Tights, T-shirt",2,91359,0.02193087
+"Leggings/Tights, Sweater",2,89154,0.02140156
+"Hoodie, Trousers",2,88309,0.02119872
+"Bikini top, Dress",2,85171,0.02044543
+"Shirt, T-shirt",2,84487,0.02028124
+"Jacket, Sweater",2,84098,0.02018786
+"Dress, Swimwear bottom",2,83887,0.02013721
+"Shorts, Top",2,83666,0.02008416
+"Skirt, Vest top",2,82048,0.01969575
+"Cardigan, Sweater",2,81798,0.01963574
+"Dress, Shirt",2,80640,0.01935776
+"Bra, Top",2,80637,0.01935704
+"Sweater, Underwear bottom",2,75573,0.01814142
+"Cardigan, Trousers",2,70535,0.01693204
+"Bra, Leggings/Tights",2,70061,0.01681826
+"Dress, Leggings/Tights",2,69760,0.016746
+"Dress, Underwear bottom",2,69295,0.01663438
+"T-shirt, Underwear bottom",2,69112,0.01659045
+"Blouse, Shorts",2,68456,0.01643297
+"Shirt, Top",2,67408,0.0161814
+"Leggings/Tights, Vest top",2,66831,0.01604289
+"Swimwear bottom, Trousers",2,65730,0.01577859
+"Bikini top, Trousers",2,64376,0.01545356
+"Leggings/Tights, Top",2,63325,0.01520127
+"Dress, Jacket",2,63086,0.0151439
+"Shorts, Swimwear bottom",2,62963,0.01511437
+"Socks, Trousers",2,60252,0.01446359
+"Bikini top, Vest top",2,58816,0.01411887
+"Swimwear bottom, Vest top",2,58346,0.01400605
+"Bikini top, Shorts",2,58307,0.01399669
+"Blouse, Bra",2,58259,0.01398517
+"Swimwear bottom, T-shirt",2,57740,0.01386058
+"Hoodie, T-shirt",2,57583,0.01382289
+"Shorts, Skirt",2,57215,0.01373455
+"Socks, Sweater",2,56625,0.01359292
+"Blazer, Sweater",2,55666,0.01336271
+"Underwear bottom, Vest top",2,55247,0.01326213
+"Top, Underwear bottom",2,54429,0.01306577
+"Bikini top, T-shirt",2,54313,0.01303792
+"Dress, Jumpsuit/Playsuit",2,53035,0.01273114
+"Jacket, T-shirt",2,50934,0.01222679
+"Blazer, Blouse",2,50580,0.01214181
+"Blazer, Dress",2,48658,0.01168043
+"Socks, T-shirt",2,48196,0.01156953
+"Shorts, Sweater",2,47661,0.0114411
+"Jacket, Top",2,47489,0.01139981
+"Bikini top, Top",2,46866,0.01125026
+"Bra, Shorts",2,46320,0.01111919
+"Cardigan, Dress",2,46153,0.0110791
+"Swimwear bottom, Top",2,46069,0.01105894
+"Bikini top, Bra",2,45585,0.01094275
+"Socks, Underwear bottom",2,44411,0.01066093
+"Bikini top, Swimsuit",2,44283,0.01063021
+"Shirt, Vest top",2,44234,0.01061844
+"Swimsuit, Swimwear bottom",2,43628,0.01047297
+"Blazer, Top",2,43130,0.01035343
+"Blouse, Underwear bottom",2,42808,0.01027613
+"Blouse, Jacket",2,42778,0.01026893
+"Bra, Swimwear bottom",2,42261,0.01014482
+"Cardigan, T-shirt",2,42151,0.01011842
+Trousers,1,1363935,0.32741478
+Sweater,1,1059308,0.25428858
+Dress,1,1001388,0.24038479
+T-shirt,1,871325,0.20916296
+Top,1,774941,0.18602583
+Blouse,1,675710,0.16220527
+Vest top,1,594822,0.14278797
+Bra,1,532402,0.12780395
+Swimwear bottom,1,436911,0.10488119
+Bikini top,1,436174,0.10470427
+Skirt,1,430212,0.10327308
+Underwear bottom,1,427939,0.10272744
+Shorts,1,422434,0.10140596
+Shirt,1,372555,0.08943242
+Leggings/Tights,1,341639,0.08201099
+Jacket,1,261504,0.06277445
+Hoodie,1,228796,0.05492285
+Socks,1,223732,0.05370722
+Blazer,1,220005,0.05281255
+Cardigan,1,189496,0.04548882
+Bag,1,120364,0.02889357
+Jumpsuit/Playsuit,1,116031,0.02785343
+Swimsuit,1,113241,0.02718368
+Belt,1,109193,0.02621195
+Earring,1,99772,0.02395043
+Pyjama set,1,96806,0.02323844
+Boots,1,88641,0.02127841
+Scarf,1,86165,0.02068405
+Underwear Tights,1,82156,0.01972168
+Necklace,1,75924,0.01822568
+Bodysuit,1,74374,0.0178536
+Sandals,1,66519,0.01596799
+Sneakers,1,64168,0.01540363
+Sunglasses,1,62754,0.0150642
+Coat,1,54957,0.01319252
+Other accessories,1,54617,0.0131109
+Pyjama bottom,1,51958,0.0124726
+Hair/alice band,1,51718,0.01241499
+Hat/beanie,1,49954,0.01199154
+Unknown,1,46290,0.01111199

@@ -1,0 +1,15 @@
+metric,global,rfm,taste,hybrid,meaning
+Rules,331.0,1157.0,1592.0,1923.0,number of rules mined on the training period
+Mean confidence (train),0.2364,0.2325,0.2521,0.2494,P(B | A) on training data
+Mean lift (train),1.4433,1.3983,1.3726,1.3848,> 1 means bought together more than by chance
+Rules still valid in test (%),67.98,65.77,64.45,65.05,rules with lift > 1 on test-period baskets
+"Coverage, returning (%)",92.21,92.25,91.22,92.73,test baskets where at least one rule fires
+"Hit@1, returning (%)",23.8,23.77,22.88,23.16,hidden item is the first suggestion
+"Hit@3, returning (%)",41.01,40.87,39.36,40.31,hidden item is in the top 3
+"Hit@5, returning (%)",52.6,52.52,50.75,52.17,hidden item is in the top 5
+"Precision@5, returning (%)",10.75,10.91,11.2,10.65,share of the suggestions shown (at most 5) that were the hidden item
+"Recall@5, returning (%)",52.6,52.52,50.75,52.17,"share of hidden items found in the top 5 (one hidden item per basket, so = Hit@5)"
+"F1@5, returning (%)",17.79,17.96,17.88,17.62,"harmonic mean of precision and recall, per basket"
+"Hit@5, new customers (%)",52.83,0.0,54.95,55.48,customers with no training history
+"Coverage, all customers (%)",92.21,83.04,91.68,93.08,returning + new customers
+"Hit@5, all customers (%)",52.62,47.28,51.17,52.5,returning + new customers

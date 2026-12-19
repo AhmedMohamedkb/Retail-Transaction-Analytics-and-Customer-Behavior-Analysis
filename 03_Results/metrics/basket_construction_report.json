@@ -1,0 +1,14 @@
+{
+  "item_level": "product_id",
+  "basket_definition": "one customer's purchases on one day",
+  "min_basket_size": 2,
+  "total_baskets": 7348181,
+  "customers": 1226007,
+  "single_item_baskets": 2397658,
+  "single_item_share_pct": 32.63,
+  "multi_item_baskets": 4950523,
+  "multi_item_share_pct": 67.37,
+  "avg_items_all_baskets": 3.1643,
+  "avg_items_multi_item_baskets": 4.2125,
+  "max_items_in_basket": 159
+}

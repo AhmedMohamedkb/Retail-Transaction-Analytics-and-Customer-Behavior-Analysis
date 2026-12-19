@@ -1,5 +1,6 @@
 """Design system of the website: one stylesheet + small HTML building blocks used by every page."""
 
+import re
 from html import escape
 from typing import Iterable, Optional, Sequence, Tuple
 
@@ -255,12 +256,46 @@ def periods() -> dict:
     return {"train": "each customer's earlier baskets", "test": "each customer's last basket"}
 
 
+# Only photos of outer clothes, shoes and accessories are shown (no underwear, swimwear or nightwear)
+SHOWN_GROUPS = {"Garment Upper body", "Garment Lower body", "Garment Full body", "Shoes", "Accessories"}
+HIDDEN_WORDS = ("bikini", "swim", "underwear", "brief", "sock", "tights", "bodysuit", "night", "pyjama", "robe",
+                "linger")
+
+
+def is_outerwear(product_group, aisle, department="") -> bool:
+    """True for outer clothes, shoes and accessories; False for underwear, swimwear, nightwear, socks and tights."""
+    text = f"{aisle} {department}".lower()
+    words = set(re.split(r"[^a-z]+", text))
+    hidden = "bra" in words or any(w in text for w in HIDDEN_WORDS)
+    return str(product_group) in SHOWN_GROUPS and not hidden
+
+
+@st.cache_data(show_spinner=False)
+def _outerwear_codes(tables_dir: str) -> set:
+    """Article codes whose photo may be shown (read once from the article tables of the run)."""
+    import pandas as pd
+    from pathlib import Path
+    root = Path(tables_dir)
+    files = [root.parent / "explorer" / "products.parquet", root / "product_performance.parquet",
+             root / "rule_item_lookup.parquet"]
+    codes = set()
+    for f in files:
+        if f.exists():
+            df = pd.read_parquet(f, columns=["article_code", "product_group", "aisle", "department"])
+            keep = [is_outerwear(g, a, d) for g, a, d in zip(df["product_group"], df["aisle"], df["department"])]
+            codes.update(str(c).split(".")[0].zfill(10) for c in df.loc[keep, "article_code"])
+    return codes
+
+
 def photo_path(article_code) -> Optional[str]:
-    """Path of the small product photo saved by the Kaggle run (03_Results/images/<code>.jpg), or None."""
+    """Path of the small product photo saved by the Kaggle run (03_Results/images/<code>.jpg), or None.
+    Only outer clothes, shoes and accessories get a photo."""
     from website.components.data_loader import get_tables_dir
     if article_code is None or str(article_code) in ("", "nan", "None"):
         return None
     code = str(article_code).split(".")[0].zfill(10)          # 10 digits with the leading zero
+    if code not in _outerwear_codes(str(get_tables_dir())):
+        return None
     p = get_tables_dir().parent / "images" / f"{code}.jpg"
     return str(p) if p.exists() else None
 

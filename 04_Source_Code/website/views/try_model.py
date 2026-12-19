@@ -13,7 +13,7 @@ from src.utils.config import resolve_path
 from website.components.charts import CONFIG, METHOD_COLORS, SERIES, ranked_bars
 from website.components.data_loader import _results_root, metric, table
 from website.components.explorer import CoOccurrence, cart_taste_segment, hybrid, prepare_rules, suggest
-from website.components.ui import callout, how_to_read, kpis, n, note, page_header, photo_strip, section
+from website.components.ui import callout, how_to_read, is_outerwear, kpis, n, note, page_header, photo_strip, section
 
 # Page title and short explanation
 page_header(
@@ -85,10 +85,18 @@ def photos(ids, captions=None) -> None:
 
 
 # Starting choices taken from the data: the "if" part of the strongest rule, and the best seller
+# Starting examples use outer clothes only (no underwear or swimwear)
+outer_ids = {int(r.product_id) for r in products.itertuples(index=False)
+             if is_outerwear(r.product_group, r.aisle, r.department)}
+choice_ids = set(name_to_id.values())                       # articles offered in the lists
 start_cart = []
-if not rules["global"].empty:
-    start_cart = [label_of.get(int(x)) for x in sorted(rules["global"].iloc[0]["ant_set"])]
-top_name = names[0] if names else ""
+for r in rules["global"].itertuples(index=False):
+    items = [int(x) for x in r.ant_set] + [int(r.cons_item)]
+    if all(i in outer_ids and i in choice_ids for i in items):
+        start_cart = [label_of.get(i) for i in sorted(int(x) for x in r.ant_set)]
+        break
+outer_names = [nm for nm in names if name_to_id[nm] in outer_ids]
+top_name = outer_names[0] if outer_names else (names[0] if names else "")
 # Format a fraction as a percentage
 pct = lambda x: f"{100 * x:.1f}%"
 
@@ -212,9 +220,11 @@ section(3, "How likely is B when A is in the basket?",
         "taste segment.")
 # Starting pair: the best seller and its strongest companion
 default_b = names[1] if len(names) > 1 else top_name
-first_comp = co.companions(name_to_id[top_name], None, min_together=1, top=1) if top_name else pd.DataFrame()
+first_comp = co.companions(name_to_id[top_name], None, min_together=1, top=30) if top_name else pd.DataFrame()
 if not first_comp.empty:
-    default_b = label_of.get(int(first_comp.iloc[0]["product_id"]), default_b)
+    outer_comp = first_comp[first_comp["product_id"].astype("int64").isin(outer_ids)]
+    if not outer_comp.empty:
+        default_b = label_of.get(int(outer_comp.iloc[0]["product_id"]), default_b)
 # Choose article A and article B
 c1, c2 = st.columns(2, gap="large")
 with c1:

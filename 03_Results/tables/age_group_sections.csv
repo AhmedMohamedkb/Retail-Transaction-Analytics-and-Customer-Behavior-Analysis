@@ -1,0 +1,61 @@
+age_group,department,units
+16-24,Ladieswear,2178158
+16-24,Divided,1901108
+16-24,Lingeries/Tights,1407385
+16-24,Ladies Accessories,404312
+16-24,Menswear,321259
+16-24,Sport,228122
+16-24,Children Sizes 134-170,36030
+16-24,Children Sizes 92-140,21210
+16-24,Baby Sizes 50-98,20021
+16-24,"Children Accessories, Swimwear",7446
+25-34,Ladieswear,4789025
+25-34,Divided,2523205
+25-34,Lingeries/Tights,2195484
+25-34,Ladies Accessories,684842
+25-34,Menswear,565292
+25-34,Sport,515171
+25-34,Baby Sizes 50-98,129797
+25-34,Children Sizes 92-140,94797
+25-34,Children Sizes 134-170,41332
+25-34,"Children Accessories, Swimwear",26123
+35-44,Ladieswear,1670070
+35-44,Divided,808018
+35-44,Lingeries/Tights,629349
+35-44,Ladies Accessories,216609
+35-44,Menswear,207149
+35-44,Children Sizes 134-170,167520
+35-44,Sport,160540
+35-44,Children Sizes 92-140,150524
+35-44,Baby Sizes 50-98,57092
+35-44,"Children Accessories, Swimwear",44438
+45-54,Ladieswear,2575074
+45-54,Divided,1285445
+45-54,Lingeries/Tights,930028
+45-54,Menswear,435053
+45-54,Ladies Accessories,291545
+45-54,Sport,233298
+45-54,Children Sizes 134-170,231100
+45-54,Children Sizes 92-140,53228
+45-54,"Children Accessories, Swimwear",23310
+45-54,Baby Sizes 50-98,21475
+55-64,Ladieswear,1442111
+55-64,Divided,503293
+55-64,Lingeries/Tights,352600
+55-64,Menswear,201094
+55-64,Ladies Accessories,140768
+55-64,Sport,92748
+55-64,Children Sizes 92-140,19197
+55-64,Baby Sizes 50-98,18519
+55-64,Children Sizes 134-170,18405
+55-64,"Children Accessories, Swimwear",5010
+65+,Ladieswear,348783
+65+,Divided,87884
+65+,Lingeries/Tights,43138
+65+,Menswear,32795
+65+,Ladies Accessories,29768
+65+,Sport,10710
+65+,Children Sizes 92-140,8253
+65+,Children Sizes 134-170,5184
+65+,Baby Sizes 50-98,4912
+65+,"Children Accessories, Swimwear",1910

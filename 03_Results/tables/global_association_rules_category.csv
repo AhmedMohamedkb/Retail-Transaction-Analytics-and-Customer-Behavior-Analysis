@@ -1,0 +1,332 @@
+segment_id,segment_name,antecedent,consequent,antecedent_str,consequent_str,rule_key,cooccurrence_count,antecedent_count,basket_population,support,antecedent_support,consequent_support,confidence,lift,leverage,rule_score
+-1,Global Baseline,Bikini top,Swimwear bottom,Bikini top,Swimwear bottom,Bikini top -> Swimwear bottom,371500,436174,4165771,0.08917917,0.10470427,0.10488119,0.851724,8.1208,0.07819766,0.56225541
+-1,Global Baseline,Swimwear bottom,Bikini top,Swimwear bottom,Bikini top,Swimwear bottom -> Bikini top,371500,436911,4165771,0.08917917,0.10488119,0.10470427,0.850288,8.1208,0.07819766,0.56130697
+-1,Global Baseline,"Bikini top, Shorts",Swimwear bottom,"Bikini top, Shorts",Swimwear bottom,"Bikini top, Shorts -> Swimwear bottom",46686,58307,4165771,0.01120705,0.01399669,0.10488119,0.800693,7.6343,0.00973906,0.18272929
+-1,Global Baseline,"Dress, Swimwear bottom",Bikini top,"Dress, Swimwear bottom",Bikini top,"Dress, Swimwear bottom -> Bikini top",67115,83887,4165771,0.01611106,0.02013721,0.10470427,0.800064,7.6412,0.01400261,0.21900016
+-1,Global Baseline,"Swimwear bottom, Vest top",Bikini top,"Swimwear bottom, Vest top",Bikini top,"Swimwear bottom, Vest top -> Bikini top",46314,58346,4165771,0.01111775,0.01400605,0.10470427,0.793782,7.5812,0.00965126,0.17991258
+-1,Global Baseline,"Bikini top, Dress",Swimwear bottom,"Bikini top, Dress",Swimwear bottom,"Bikini top, Dress -> Swimwear bottom",67115,85171,4165771,0.01611106,0.02044543,0.10488119,0.788003,7.5133,0.01396672,0.21420723
+-1,Global Baseline,"Bikini top, Vest top",Swimwear bottom,"Bikini top, Vest top",Swimwear bottom,"Bikini top, Vest top -> Swimwear bottom",46314,58816,4165771,0.01111775,0.01411887,0.10488119,0.787439,7.5079,0.00963695,0.17776295
+-1,Global Baseline,"Bikini top, Trousers",Swimwear bottom,"Bikini top, Trousers",Swimwear bottom,"Bikini top, Trousers -> Swimwear bottom",50535,64376,4165771,0.01213101,0.01545356,0.10488119,0.784998,7.4846,0.01051022,0.18487434
+-1,Global Baseline,"Bikini top, T-shirt",Swimwear bottom,"Bikini top, T-shirt",Swimwear bottom,"Bikini top, T-shirt -> Swimwear bottom",42490,54313,4165771,0.01019979,0.01303792,0.10488119,0.782317,7.4591,0.00883236,0.16870402
+-1,Global Baseline,"Swimwear bottom, Trousers",Bikini top,"Swimwear bottom, Trousers",Bikini top,"Swimwear bottom, Trousers -> Bikini top",50535,65730,4165771,0.01213101,0.01577859,0.10470427,0.768827,7.3428,0.01047892,0.17963894
+-1,Global Baseline,"Shorts, Swimwear bottom",Bikini top,"Shorts, Swimwear bottom",Bikini top,"Shorts, Swimwear bottom -> Bikini top",46686,62963,4165771,0.01120705,0.01511437,0.10470427,0.741483,7.0817,0.00962451,0.16402507
+-1,Global Baseline,"Swimwear bottom, T-shirt",Bikini top,"Swimwear bottom, T-shirt",Bikini top,"Swimwear bottom, T-shirt -> Bikini top",42490,57740,4165771,0.01019979,0.01386058,0.10470427,0.735885,7.0282,0.00874853,0.1548058
+-1,Global Baseline,Underwear bottom,Bra,Underwear bottom,Bra,Underwear bottom -> Bra,211272,427939,4165771,0.05071618,0.10272744,0.12780395,0.493697,3.8629,0.03758721,0.17584935
+-1,Global Baseline,Blazer,Trousers,Blazer,Trousers,Blazer -> Trousers,104804,220005,4165771,0.02515837,0.05281255,0.32741478,0.476371,1.4549,0.00786676,0.06785997
+-1,Global Baseline,Jumpsuit/Playsuit,Dress,Jumpsuit/Playsuit,Dress,Jumpsuit/Playsuit -> Dress,53035,116031,4165771,0.01273114,0.02785343,0.24038479,0.457076,1.9014,0.0060356,0.05493581
+-1,Global Baseline,"Shirt, Sweater",Trousers,"Shirt, Sweater",Trousers,"Shirt, Sweater -> Trousers",46043,103932,4165771,0.0110527,0.02494904,0.32741478,0.443011,1.3531,0.00288401,0.03985453
+-1,Global Baseline,Cardigan,Sweater,Cardigan,Sweater,Cardigan -> Sweater,81798,189496,4165771,0.01963574,0.04548882,0.25428858,0.431661,1.6975,0.00806845,0.0600239
+-1,Global Baseline,"Blouse, Sweater",Trousers,"Blouse, Sweater",Trousers,"Blouse, Sweater -> Trousers",72956,169657,4165771,0.0175132,0.04072643,0.32741478,0.430021,1.3134,0.00417877,0.04772919
+-1,Global Baseline,"Blouse, T-shirt",Trousers,"Blouse, T-shirt",Trousers,"Blouse, T-shirt -> Trousers",56811,133248,4165771,0.01363757,0.0319864,0.32741478,0.426355,1.3022,0.00316475,0.04151769
+-1,Global Baseline,Hoodie,Sweater,Hoodie,Sweater,Hoodie -> Sweater,97427,228796,4165771,0.02338751,0.05492285,0.25428858,0.425825,1.6746,0.00942125,0.06406563
+-1,Global Baseline,"Blouse, Shirt",Trousers,"Blouse, Shirt",Trousers,"Blouse, Shirt -> Trousers",41734,99638,4165771,0.01001831,0.02391826,0.32741478,0.418856,1.2793,0.00218712,0.03453952
+-1,Global Baseline,"Skirt, Top",Dress,"Skirt, Top",Dress,"Skirt, Top -> Dress",42759,102905,4165771,0.01026437,0.02470251,0.24038479,0.415519,1.7286,0.00432626,0.04225643
+-1,Global Baseline,"Blouse, Top",Trousers,"Blouse, Top",Trousers,"Blouse, Top -> Trousers",69219,166796,4165771,0.01661613,0.04003965,0.32741478,0.414992,1.2675,0.00350656,0.04379386
+-1,Global Baseline,"Sweater, T-shirt",Trousers,"Sweater, T-shirt",Trousers,"Sweater, T-shirt -> Trousers",86185,211472,4165771,0.02068885,0.05076419,0.32741478,0.407548,1.2447,0.0040679,0.04739979
+-1,Global Baseline,"Sweater, Top",Trousers,"Sweater, Top",Trousers,"Sweater, Top -> Trousers",91054,224100,4165771,0.02185766,0.05379556,0.32741478,0.40631,1.241,0.0042442,0.04847098
+-1,Global Baseline,"Skirt, Trousers",Dress,"Skirt, Trousers",Dress,"Skirt, Trousers -> Dress",53210,130982,4165771,0.01277315,0.03144244,0.24038479,0.406239,1.69,0.00521486,0.04543147
+-1,Global Baseline,Shirt,Trousers,Shirt,Trousers,Shirt -> Trousers,150648,372555,4165771,0.03616329,0.08943242,0.32741478,0.404364,1.235,0.0068818,0.06184415
+-1,Global Baseline,"Dress, Sweater",Trousers,"Dress, Sweater",Trousers,"Dress, Sweater -> Trousers",80778,200552,4165771,0.01939089,0.04814283,0.32741478,0.402778,1.2302,0.00362821,0.04498661
+-1,Global Baseline,"Sweater, Vest top",Trousers,"Sweater, Vest top",Trousers,"Sweater, Vest top -> Trousers",43834,109959,4165771,0.01052242,0.02639583,0.32741478,0.398639,1.2175,0.00188004,0.03256625
+-1,Global Baseline,"Blouse, Vest top",Trousers,"Blouse, Vest top",Trousers,"Blouse, Vest top -> Trousers",41801,104892,4165771,0.0100344,0.02517949,0.32741478,0.398515,1.2172,0.00179026,0.03178526
+-1,Global Baseline,Bra,Underwear bottom,Bra,Underwear bottom,Bra -> Underwear bottom,211272,532402,4165771,0.05071618,0.12780395,0.10272744,0.396828,3.8629,0.03758721,0.14134582
+-1,Global Baseline,Sweater,Trousers,Sweater,Trousers,Sweater -> Trousers,414753,1059308,4165771,0.09956212,0.25428858,0.32741478,0.391532,1.1958,0.01630428,0.09717308
+-1,Global Baseline,Swimsuit,Bikini top,Swimsuit,Bikini top,Swimsuit -> Bikini top,44283,113241,4165771,0.01063021,0.02718368,0.10470427,0.391051,3.7348,0.00778396,0.06269292
+-1,Global Baseline,"Dress, Top",Trousers,"Dress, Top",Trousers,"Dress, Top -> Trousers",79600,205825,4165771,0.01910811,0.04940862,0.32741478,0.386736,1.1812,0.00293099,0.04169118
+-1,Global Baseline,Hoodie,Trousers,Hoodie,Trousers,Hoodie -> Trousers,88309,228796,4165771,0.02119872,0.05492285,0.32741478,0.385973,1.1788,0.00321616,0.04376586
+-1,Global Baseline,Swimsuit,Swimwear bottom,Swimsuit,Swimwear bottom,Swimsuit -> Swimwear bottom,43628,113241,4165771,0.01047297,0.02718368,0.10488119,0.385267,3.6734,0.00762191,0.06079207
+-1,Global Baseline,"T-shirt, Top",Trousers,"T-shirt, Top",Trousers,"T-shirt, Top -> Trousers",81460,211445,4165771,0.0195546,0.05075771,0.32741478,0.385254,1.1767,0.00293578,0.04190185
+-1,Global Baseline,Blouse,Trousers,Blouse,Trousers,Blouse -> Trousers,259057,675710,4165771,0.06218705,0.16220527,0.32741478,0.383385,1.1709,0.00907864,0.07411018
+-1,Global Baseline,"Blouse, Dress",Trousers,"Blouse, Dress",Trousers,"Blouse, Dress -> Trousers",79055,206218,4165771,0.01897728,0.04950296,0.32741478,0.383356,1.1709,0.00276928,0.04093457
+-1,Global Baseline,"Dress, T-shirt",Trousers,"Dress, T-shirt",Trousers,"Dress, T-shirt -> Trousers",73612,195322,4165771,0.01767068,0.04688736,0.32741478,0.376875,1.1511,0.00231906,0.0383735
+-1,Global Baseline,"Skirt, Sweater",Trousers,"Skirt, Sweater",Trousers,"Skirt, Sweater -> Trousers",43282,115259,4165771,0.01038991,0.02766811,0.32741478,0.375519,1.1469,0.00133097,0.02924503
+-1,Global Baseline,Cardigan,Trousers,Cardigan,Trousers,Cardigan -> Trousers,70535,189496,4165771,0.01693204,0.04548882,0.32741478,0.372224,1.1369,0.00203833,0.03677847
+-1,Global Baseline,Jacket,Trousers,Jacket,Trousers,Jacket -> Trousers,96601,261504,4165771,0.02318922,0.06277445,0.32741478,0.369405,1.1282,0.00263594,0.04248794
+-1,Global Baseline,Skirt,Dress,Skirt,Dress,Skirt -> Dress,158531,430212,4165771,0.03805562,0.10327308,0.24038479,0.368495,1.5329,0.01323034,0.06680892
+-1,Global Baseline,"Shorts, Trousers",T-shirt,"Shorts, Trousers",T-shirt,"Shorts, Trousers -> T-shirt",44276,120441,4165771,0.01062852,0.02891205,0.20916296,0.367616,1.7576,0.00458119,0.0384429
+-1,Global Baseline,"Top, Vest top",T-shirt,"Top, Vest top",T-shirt,"Top, Vest top -> T-shirt",54486,150586,4165771,0.01307945,0.03614841,0.20916296,0.361826,1.7299,0.00551854,0.0415566
+-1,Global Baseline,"Shorts, Vest top",T-shirt,"Shorts, Vest top",T-shirt,"Shorts, Vest top -> T-shirt",43389,120505,4165771,0.0104156,0.02892742,0.20916296,0.36006,1.7214,0.00436505,0.03678912
+-1,Global Baseline,Top,Trousers,Top,Trousers,Top -> Trousers,278445,774941,4165771,0.06684117,0.18602583,0.32741478,0.359311,1.0974,0.00593356,0.0688081
+-1,Global Baseline,"Blouse, T-shirt",Top,"Blouse, T-shirt",Top,"Blouse, T-shirt -> Top",47591,133248,4165771,0.0114243,0.0319864,0.18602583,0.357161,1.92,0.005474,0.04090709
+-1,Global Baseline,"Top, Vest top",Trousers,"Top, Vest top",Trousers,"Top, Vest top -> Trousers",53546,150586,4165771,0.0128538,0.03614841,0.32741478,0.355584,1.086,0.00101828,0.02964166
+-1,Global Baseline,"Shorts, Trousers",Dress,"Shorts, Trousers",Dress,"Shorts, Trousers -> Dress",42671,120441,4165771,0.01024324,0.02891205,0.24038479,0.35429,1.4738,0.00329322,0.03247855
+-1,Global Baseline,"Shorts, Vest top",Dress,"Shorts, Vest top",Dress,"Shorts, Vest top -> Dress",42403,120505,4165771,0.01017891,0.02892742,0.24038479,0.351878,1.4638,0.0032252,0.03201167
+-1,Global Baseline,T-shirt,Trousers,T-shirt,Trousers,T-shirt -> Trousers,299798,871325,4165771,0.07196699,0.20916296,0.32741478,0.344071,1.0509,0.00348395,0.06629798
+-1,Global Baseline,"Blouse, Top",Dress,"Blouse, Top",Dress,"Blouse, Top -> Dress",57326,166796,4165771,0.0137612,0.04003965,0.24038479,0.343689,1.4297,0.00413628,0.03579339
+-1,Global Baseline,"Dress, Vest top",Trousers,"Dress, Vest top",Trousers,"Dress, Vest top -> Trousers",55535,162009,4165771,0.01333127,0.03889052,0.32741478,0.34279,1.047,0.00059793,0.02835251
+-1,Global Baseline,"Blouse, T-shirt",Dress,"Blouse, T-shirt",Dress,"Blouse, T-shirt -> Dress",44972,133248,4165771,0.0107956,0.0319864,0.24038479,0.337506,1.404,0.00310656,0.03075925
+-1,Global Baseline,"Dress, Skirt",Trousers,"Dress, Skirt",Trousers,"Dress, Skirt -> Trousers",53210,158531,4165771,0.01277315,0.03805562,0.32741478,0.335644,1.0251,0.00031317,0.02676756
+-1,Global Baseline,"T-shirt, Vest top",Trousers,"T-shirt, Vest top",Trousers,"T-shirt, Vest top -> Trousers",57844,174076,4165771,0.01388554,0.04178722,0.32741478,0.332292,1.0149,0.00020379,0.02743157
+-1,Global Baseline,"Skirt, Trousers",Sweater,"Skirt, Trousers",Sweater,"Skirt, Trousers -> Sweater",43282,130982,4165771,0.01038991,0.03144244,0.25428858,0.330442,1.2995,0.00239446,0.02804664
+-1,Global Baseline,"Trousers, Vest top",T-shirt,"Trousers, Vest top",T-shirt,"Trousers, Vest top -> T-shirt",57844,175589,4165771,0.01388554,0.04215042,0.20916296,0.329428,1.575,0.00506924,0.03671654
+-1,Global Baseline,Shorts,T-shirt,Shorts,T-shirt,Shorts -> T-shirt,138838,422434,4165771,0.03332828,0.10140596,0.20916296,0.328662,1.5713,0.01211791,0.05666578
+-1,Global Baseline,"Top, Vest top",Dress,"Top, Vest top",Dress,"Top, Vest top -> Dress",49410,150586,4165771,0.01186095,0.03614841,0.24038479,0.328118,1.365,0.00317142,0.03075919
+-1,Global Baseline,"Dress, Shorts",Trousers,"Dress, Shorts",Trousers,"Dress, Shorts -> Trousers",42671,130465,4165771,0.01024324,0.03131833,0.32741478,0.327069,0.9989,-1.084e-05,0.02292723
+-1,Global Baseline,"Top, Trousers",Sweater,"Top, Trousers",Sweater,"Top, Trousers -> Sweater",91054,278445,4165771,0.02185766,0.06684117,0.25428858,0.327009,1.286,0.00486071,0.03997221
+-1,Global Baseline,"Dress, Shorts",Vest top,"Dress, Shorts",Vest top,"Dress, Shorts -> Vest top",42403,130465,4165771,0.01017891,0.03131833,0.14278797,0.325014,2.2762,0.00570703,0.03891245
+-1,Global Baseline,"Dress, Shorts",T-shirt,"Dress, Shorts",T-shirt,"Dress, Shorts -> T-shirt",42298,130465,4165771,0.0101537,0.03131833,0.20916296,0.32421,1.55,0.00360307,0.03058182
+-1,Global Baseline,Jacket,Sweater,Jacket,Sweater,Jacket -> Sweater,84098,261504,4165771,0.02018786,0.06277445,0.25428858,0.321594,1.2647,0.00422503,0.03735122
+-1,Global Baseline,"Shorts, T-shirt",Trousers,"Shorts, T-shirt",Trousers,"Shorts, T-shirt -> Trousers",44276,138838,4165771,0.01062852,0.03332828,0.32741478,0.318904,0.974,-0.00028365,0.02235872
+-1,Global Baseline,Dress,Trousers,Dress,Trousers,Dress -> Trousers,317856,1001388,4165771,0.07630184,0.24038479,0.32741478,0.317415,0.9695,-0.00240369,0.05942525
+-1,Global Baseline,"Trousers, Vest top",Dress,"Trousers, Vest top",Dress,"Trousers, Vest top -> Dress",55535,175589,4165771,0.01333127,0.04215042,0.24038479,0.316278,1.3157,0.00319895,0.03066474
+-1,Global Baseline,"T-shirt, Vest top",Top,"T-shirt, Vest top",Top,"T-shirt, Vest top -> Top",54486,174076,4165771,0.01307945,0.04178722,0.18602583,0.313001,1.6826,0.00530595,0.0353231
+-1,Global Baseline,"Shorts, T-shirt",Vest top,"Shorts, T-shirt",Vest top,"Shorts, T-shirt -> Vest top",43389,138838,4165771,0.0104156,0.03332828,0.14278797,0.312515,2.1887,0.00565672,0.03698475
+-1,Global Baseline,"Dress, Vest top",T-shirt,"Dress, Vest top",T-shirt,"Dress, Vest top -> T-shirt",50537,162009,4165771,0.01213149,0.03889052,0.20916296,0.311939,1.4914,0.00399703,0.03136308
+-1,Global Baseline,Shorts,Dress,Shorts,Dress,Shorts -> Dress,130465,422434,4165771,0.03131833,0.10140596,0.24038479,0.308841,1.2848,0.00694188,0.0451602
+-1,Global Baseline,"Shirt, Trousers",Sweater,"Shirt, Trousers",Sweater,"Shirt, Trousers -> Sweater",46043,150648,4165771,0.0110527,0.03616329,0.25428858,0.305633,1.2019,0.00185678,0.02536246
+-1,Global Baseline,Blouse,Dress,Blouse,Dress,Blouse -> Dress,206218,675710,4165771,0.04950296,0.16220527,0.24038479,0.305187,1.2696,0.01051128,0.05565196
+-1,Global Baseline,"Blouse, Trousers",Dress,"Blouse, Trousers",Dress,"Blouse, Trousers -> Dress",79055,259057,4165771,0.01897728,0.06218705,0.24038479,0.305165,1.2695,0.00402846,0.03445305
+-1,Global Baseline,"Dress, Vest top",Top,"Dress, Vest top",Top,"Dress, Vest top -> Top",49410,162009,4165771,0.01186095,0.03889052,0.18602583,0.304983,1.6395,0.00462631,0.03223779
+-1,Global Baseline,"Trousers, Vest top",Top,"Trousers, Vest top",Top,"Trousers, Vest top -> Top",53546,175589,4165771,0.0128538,0.04215042,0.18602583,0.304951,1.6393,0.00501274,0.03355413
+-1,Global Baseline,"Shorts, T-shirt",Dress,"Shorts, T-shirt",Dress,"Shorts, T-shirt -> Dress",42298,138838,4165771,0.0101537,0.03332828,0.24038479,0.304657,1.2674,0.00214209,0.02513084
+-1,Global Baseline,Skirt,Trousers,Skirt,Trousers,Skirt -> Trousers,130982,430212,4165771,0.03144244,0.10327308,0.32741478,0.304459,0.9299,-0.00237069,0.03549425
+-1,Global Baseline,Trousers,Sweater,Trousers,Sweater,Trousers -> Sweater,414753,1363935,4165771,0.09956212,0.32741478,0.25428858,0.304086,1.1958,0.01630428,0.07547003
+-1,Global Baseline,"Dress, T-shirt",Top,"Dress, T-shirt",Top,"Dress, T-shirt -> Top",59146,195322,4165771,0.01419809,0.04688736,0.18602583,0.302813,1.6278,0.00547583,0.0348604
+-1,Global Baseline,"T-shirt, Top",Sweater,"T-shirt, Top",Sweater,"T-shirt, Top -> Sweater",63066,211445,4165771,0.01513909,0.05075771,0.25428858,0.298262,1.1729,0.00223199,0.02848076
+-1,Global Baseline,"Sweater, T-shirt",Top,"Sweater, T-shirt",Top,"Sweater, T-shirt -> Top",63066,211472,4165771,0.01513909,0.05076419,0.18602583,0.298224,1.6031,0.00569564,0.03510549
+-1,Global Baseline,Leggings/Tights,Trousers,Leggings/Tights,Trousers,Leggings/Tights -> Trousers,101707,341639,4165771,0.02441493,0.08201099,0.32741478,0.297703,0.9093,-0.00243668,0.03008308
+-1,Global Baseline,Vest top,Trousers,Vest top,Trousers,Vest top -> Trousers,175589,594822,4165771,0.04215042,0.14278797,0.32741478,0.295196,0.9016,-0.00460047,0.03895069
+-1,Global Baseline,Vest top,T-shirt,Vest top,T-shirt,Vest top -> T-shirt,174076,594822,4165771,0.04178722,0.14278797,0.20916296,0.292652,1.3992,0.01192127,0.05235286
+-1,Global Baseline,"Top, Trousers",T-shirt,"Top, Trousers",T-shirt,"Top, Trousers -> T-shirt",81460,278445,4165771,0.0195546,0.06684117,0.20916296,0.292553,1.3987,0.00557391,0.03579302
+-1,Global Baseline,"Blouse, Top",Sweater,"Blouse, Top",Sweater,"Blouse, Top -> Sweater",48628,166796,4165771,0.01167323,0.04003965,0.25428858,0.291542,1.1465,0.0014916,0.02406012
+-1,Global Baseline,"T-shirt, Vest top",Dress,"T-shirt, Vest top",Dress,"T-shirt, Vest top -> Dress",50537,174076,4165771,0.01213149,0.04178722,0.24038479,0.290316,1.2077,0.00208648,0.02532382
+-1,Global Baseline,Top,Sweater,Top,Sweater,Top -> Sweater,224100,774941,4165771,0.05379556,0.18602583,0.25428858,0.289183,1.1372,0.00649132,0.05094234
+-1,Global Baseline,"T-shirt, Trousers",Sweater,"T-shirt, Trousers",Sweater,"T-shirt, Trousers -> Sweater",86185,299798,4165771,0.02068885,0.07196699,0.25428858,0.287477,1.1305,0.00238846,0.03127531
+-1,Global Baseline,"Dress, Top",T-shirt,"Dress, Top",T-shirt,"Dress, Top -> T-shirt",59146,205825,4165771,0.01419809,0.04940862,0.20916296,0.287361,1.3739,0.00386364,0.02960165
+-1,Global Baseline,"Blouse, Sweater",Top,"Blouse, Sweater",Top,"Blouse, Sweater -> Top",48628,169657,4165771,0.01167323,0.04072643,0.18602583,0.286625,1.5408,0.00409706,0.0288766
+-1,Global Baseline,"Top, Trousers",Dress,"Top, Trousers",Dress,"Top, Trousers -> Dress",79600,278445,4165771,0.01910811,0.06684117,0.24038479,0.285873,1.1892,0.00304051,0.03096347
+-1,Global Baseline,"Blouse, Top",T-shirt,"Blouse, Top",T-shirt,"Blouse, Top -> T-shirt",47591,166796,4165771,0.0114243,0.04003965,0.20916296,0.285325,1.3641,0.00304948,0.02623968
+-1,Global Baseline,Shorts,Vest top,Shorts,Vest top,Shorts -> Vest top,120505,422434,4165771,0.02892742,0.10140596,0.14278797,0.285263,1.9978,0.01444787,0.05326684
+-1,Global Baseline,Shorts,Trousers,Shorts,Trousers,Shorts -> Trousers,120441,422434,4165771,0.02891205,0.10140596,0.32741478,0.285112,0.8708,-0.00428976,0.03036563
+-1,Global Baseline,"Blouse, Trousers",Sweater,"Blouse, Trousers",Sweater,"Blouse, Trousers -> Sweater",72956,259057,4165771,0.0175132,0.06218705,0.25428858,0.281621,1.1075,0.00169975,0.02778396
+-1,Global Baseline,"Sweater, Top",T-shirt,"Sweater, Top",T-shirt,"Sweater, Top -> T-shirt",63066,224100,4165771,0.01513909,0.05379556,0.20916296,0.281419,1.3455,0.00388706,0.029518
+-1,Global Baseline,"T-shirt, Top",Dress,"T-shirt, Top",Dress,"T-shirt, Top -> Dress",59146,211445,4165771,0.01419809,0.05075771,0.24038479,0.279723,1.1636,0.00199671,0.02572438
+-1,Global Baseline,Shirt,Sweater,Shirt,Sweater,Shirt -> Sweater,103932,372555,4165771,0.02494904,0.08943242,0.25428858,0.278971,1.0971,0.0022074,0.03263123
+-1,Global Baseline,"Dress, Top",Blouse,"Dress, Top",Blouse,"Dress, Top -> Blouse",57326,205825,4165771,0.0137612,0.04940862,0.16220527,0.278518,1.7171,0.00574686,0.0326579
+-1,Global Baseline,"Blouse, Dress",Top,"Blouse, Dress",Top,"Blouse, Dress -> Top",57326,206218,4165771,0.0137612,0.04950296,0.18602583,0.277987,1.4943,0.00455237,0.0298066
+-1,Global Baseline,"Shirt, Trousers",Blouse,"Shirt, Trousers",Blouse,"Shirt, Trousers -> Blouse",41734,150648,4165771,0.01001831,0.03616329,0.16220527,0.27703,1.7079,0.00415244,0.02762221
+-1,Global Baseline,"Blouse, Sweater",Dress,"Blouse, Sweater",Dress,"Blouse, Sweater -> Dress",46609,169657,4165771,0.01118857,0.04072643,0.24038479,0.274725,1.1429,0.00139855,0.02214723
+-1,Global Baseline,Top,T-shirt,Top,T-shirt,Top -> T-shirt,211445,774941,4165771,0.05075771,0.18602583,0.20916296,0.272853,1.3045,0.011848,0.05132103
+-1,Global Baseline,Vest top,Dress,Vest top,Dress,Vest top -> Dress,162009,594822,4165771,0.03889052,0.14278797,0.24038479,0.272366,1.133,0.00456646,0.04068967
+-1,Global Baseline,"T-shirt, Trousers",Top,"T-shirt, Trousers",Top,"T-shirt, Trousers -> Top",81460,299798,4165771,0.0195546,0.07196699,0.18602583,0.271716,1.4606,0.00616688,0.03421256
+-1,Global Baseline,"Dress, Sweater",Top,"Dress, Sweater",Top,"Dress, Sweater -> Top",54156,200552,4165771,0.01300023,0.04814283,0.18602583,0.270035,1.4516,0.00404442,0.0276097
+-1,Global Baseline,"Dress, Skirt",Top,"Dress, Skirt",Top,"Dress, Skirt -> Top",42759,158531,4165771,0.01026437,0.03805562,0.18602583,0.26972,1.4499,0.00318504,0.02448565
+-1,Global Baseline,Socks,Trousers,Socks,Trousers,Socks -> Trousers,60252,223732,4165771,0.01446359,0.05370722,0.32741478,0.269304,0.8225,-0.00312095,0.01943976
+-1,Global Baseline,Skirt,Sweater,Skirt,Sweater,Skirt -> Sweater,115259,430212,4165771,0.02766811,0.10327308,0.25428858,0.267912,1.0536,0.00140694,0.0320673
+-1,Global Baseline,Shirt,Blouse,Shirt,Blouse,Shirt -> Blouse,99638,372555,4165771,0.02391826,0.08943242,0.16220527,0.267445,1.6488,0.00941185,0.0402909
+-1,Global Baseline,Leggings/Tights,T-shirt,Leggings/Tights,T-shirt,Leggings/Tights -> T-shirt,91359,341639,4165771,0.02193087,0.08201099,0.20916296,0.267414,1.2785,0.00477721,0.03261246
+-1,Global Baseline,"Blouse, Trousers",Top,"Blouse, Trousers",Top,"Blouse, Trousers -> Top",69219,259057,4165771,0.01661613,0.06218705,0.18602583,0.267196,1.4363,0.00504773,0.03067094
+-1,Global Baseline,Top,Dress,Top,Dress,Top -> Dress,205825,774941,4165771,0.04940862,0.18602583,0.24038479,0.265601,1.1049,0.00469084,0.04393998
+-1,Global Baseline,"Dress, Top",Sweater,"Dress, Top",Sweater,"Dress, Top -> Sweater",54156,205825,4165771,0.01300023,0.04940862,0.25428858,0.263117,1.0347,0.00043619,0.02131084
+-1,Global Baseline,"Dress, Vest top",Shorts,"Dress, Vest top",Shorts,"Dress, Vest top -> Shorts",42403,162009,4165771,0.01017891,0.03889052,0.10140596,0.261732,2.581,0.00623518,0.03368529
+-1,Global Baseline,Leggings/Tights,Sweater,Leggings/Tights,Sweater,Leggings/Tights -> Sweater,89154,341639,4165771,0.02140156,0.08201099,0.25428858,0.26096,1.0262,0.0005471,0.02695944
+-1,Global Baseline,"Dress, T-shirt",Vest top,"Dress, T-shirt",Vest top,"Dress, T-shirt -> Vest top",50537,195322,4165771,0.01213149,0.04688736,0.14278797,0.258737,1.812,0.00543654,0.02946439
+-1,Global Baseline,"T-shirt, Top",Vest top,"T-shirt, Top",Vest top,"T-shirt, Top -> Vest top",54486,211445,4165771,0.01307945,0.05075771,0.14278797,0.257684,1.8047,0.00583186,0.03039206
+-1,Global Baseline,"Dress, Trousers",Sweater,"Dress, Trousers",Sweater,"Dress, Trousers -> Sweater",80778,317856,4165771,0.01939089,0.07630184,0.25428858,0.254134,0.9994,-1.18e-05,0.02451864
+-1,Global Baseline,Vest top,Top,Vest top,Top,Vest top -> Top,150586,594822,4165771,0.03614841,0.14278797,0.18602583,0.253161,1.3609,0.00958616,0.04134812
+-1,Global Baseline,Socks,Sweater,Socks,Sweater,Socks -> Sweater,56625,223732,4165771,0.01359292,0.05370722,0.25428858,0.253093,0.9953,-6.421e-05,0.02038378
+-1,Global Baseline,Blazer,Sweater,Blazer,Sweater,Blazer -> Sweater,55666,220005,4165771,0.01336271,0.05281255,0.25428858,0.253022,0.995,-6.692e-05,0.02020061
+-1,Global Baseline,Hoodie,T-shirt,Hoodie,T-shirt,Hoodie -> T-shirt,57583,228796,4165771,0.01382289,0.05492285,0.20916296,0.251678,1.2033,0.00233507,0.02337435
+-1,Global Baseline,Blouse,Sweater,Blouse,Sweater,Blouse -> Sweater,169657,675710,4165771,0.04072643,0.16220527,0.25428858,0.25108,0.9874,-0.00052051,0.03480094
+-1,Global Baseline,"Dress, Trousers",Top,"Dress, Trousers",Top,"Dress, Trousers -> Top",79600,317856,4165771,0.01910811,0.07630184,0.18602583,0.250428,1.3462,0.00491399,0.02952141
+-1,Global Baseline,"Trousers, Vest top",Sweater,"Trousers, Vest top",Sweater,"Trousers, Vest top -> Sweater",43834,175589,4165771,0.01052242,0.04215042,0.25428858,0.24964,0.9817,-0.00019595,0.0175148
+-1,Global Baseline,"T-shirt, Vest top",Shorts,"T-shirt, Vest top",Shorts,"T-shirt, Vest top -> Shorts",43389,174076,4165771,0.0104156,0.04178722,0.10140596,0.249253,2.458,0.00617813,0.03156048
+-1,Global Baseline,"Dress, Trousers",Blouse,"Dress, Trousers",Blouse,"Dress, Trousers -> Blouse",79055,317856,4165771,0.01897728,0.07630184,0.16220527,0.248713,1.5333,0.00660072,0.03184787
+-1,Global Baseline,"Top, Trousers",Blouse,"Top, Trousers",Blouse,"Top, Trousers -> Blouse",69219,278445,4165771,0.01661613,0.06684117,0.16220527,0.248591,1.5326,0.00577414,0.0297767
+-1,Global Baseline,Blouse,Top,Blouse,Top,Blouse -> Top,166796,675710,4165771,0.04003965,0.16220527,0.18602583,0.246846,1.3269,0.00986528,0.04171559
+-1,Global Baseline,"T-shirt, Trousers",Dress,"T-shirt, Trousers",Dress,"T-shirt, Trousers -> Dress",73612,299798,4165771,0.01767068,0.07196699,0.24038479,0.245539,1.0214,0.00037091,0.02297217
+-1,Global Baseline,Cardigan,Dress,Cardigan,Dress,Cardigan -> Dress,46153,189496,4165771,0.0110791,0.04548882,0.24038479,0.243557,1.0132,0.00014428,0.01793817
+-1,Global Baseline,T-shirt,Sweater,T-shirt,Sweater,T-shirt -> Sweater,211472,871325,4165771,0.05076419,0.20916296,0.25428858,0.242702,0.9544,-0.00242356,0.03664303
+-1,Global Baseline,T-shirt,Top,T-shirt,Top,T-shirt -> Top,211445,871325,4165771,0.05075771,0.20916296,0.18602583,0.242671,1.3045,0.011848,0.04564401
+-1,Global Baseline,"Sweater, Top",Dress,"Sweater, Top",Dress,"Sweater, Top -> Dress",54156,224100,4165771,0.01300023,0.05379556,0.24038479,0.24166,1.0053,6.86e-05,0.01917177
+-1,Global Baseline,Jacket,Dress,Jacket,Dress,Jacket -> Dress,63086,261504,4165771,0.0151439,0.06277445,0.24038479,0.241243,1.0036,5.387e-05,0.02063074
+-1,Global Baseline,"Dress, Top",Vest top,"Dress, Top",Vest top,"Dress, Top -> Vest top",49410,205825,4165771,0.01186095,0.04940862,0.14278797,0.240058,1.6812,0.00480599,0.02578538
+-1,Global Baseline,Skirt,Top,Skirt,Top,Skirt -> Top,102905,430212,4165771,0.02470251,0.10327308,0.18602583,0.239196,1.2858,0.00549105,0.03108035
+-1,Global Baseline,"Trousers, Vest top",Blouse,"Trousers, Vest top",Blouse,"Trousers, Vest top -> Blouse",41801,175589,4165771,0.0100344,0.04215042,0.16220527,0.238062,1.4677,0.00319738,0.02154032
+-1,Global Baseline,Trousers,Dress,Trousers,Dress,Trousers -> Dress,317856,1363935,4165771,0.07630184,0.32741478,0.24038479,0.233043,0.9695,-0.00240369,0.04362945
+-1,Global Baseline,"Dress, Sweater",Blouse,"Dress, Sweater",Blouse,"Dress, Sweater -> Blouse",46609,200552,4165771,0.01118857,0.04814283,0.16220527,0.232404,1.4328,0.00337954,0.02185484
+-1,Global Baseline,"Dress, T-shirt",Sweater,"Dress, T-shirt",Sweater,"Dress, T-shirt -> Sweater",45256,195322,4165771,0.01086378,0.04688736,0.25428858,0.231699,0.9112,-0.00105915,0.01564224
+-1,Global Baseline,"Dress, Trousers",T-shirt,"Dress, Trousers",T-shirt,"Dress, Trousers -> T-shirt",73612,317856,4165771,0.01767068,0.07630184,0.20916296,0.231589,1.1072,0.00171116,0.02294648
+-1,Global Baseline,"Dress, T-shirt",Blouse,"Dress, T-shirt",Blouse,"Dress, T-shirt -> Blouse",44972,195322,4165771,0.0107956,0.04688736,0.16220527,0.230245,1.4195,0.00319022,0.02113707
+-1,Global Baseline,Blazer,Blouse,Blazer,Blouse,Blazer -> Blouse,50580,220005,4165771,0.01214181,0.05281255,0.16220527,0.229904,1.4174,0.00357534,0.02236094
+-1,Global Baseline,Shirt,T-shirt,Shirt,T-shirt,Shirt -> T-shirt,84487,372555,4165771,0.02028124,0.08943242,0.20916296,0.226777,1.0842,0.00157529,0.0237178
+-1,Global Baseline,"Blouse, Dress",Sweater,"Blouse, Dress",Sweater,"Blouse, Dress -> Sweater",46609,206218,4165771,0.01118857,0.04950296,0.25428858,0.226018,0.8888,-0.00139947,0.01520396
+-1,Global Baseline,Bra,Trousers,Bra,Trousers,Bra -> Trousers,120164,532402,4165771,0.02884556,0.12780395,0.32741478,0.225702,0.6893,-0.01299934,0.02009962
+-1,Global Baseline,"Dress, Sweater",T-shirt,"Dress, Sweater",T-shirt,"Dress, Sweater -> T-shirt",45256,200552,4165771,0.01086378,0.04814283,0.20916296,0.225657,1.0789,0.00079408,0.01721247
+-1,Global Baseline,"T-shirt, Top",Blouse,"T-shirt, Top",Blouse,"T-shirt, Top -> Blouse",47591,211445,4165771,0.0114243,0.05075771,0.16220527,0.225075,1.3876,0.00319113,0.02093651
+-1,Global Baseline,T-shirt,Dress,T-shirt,Dress,T-shirt -> Dress,195322,871325,4165771,0.04688736,0.20916296,0.24038479,0.224167,0.9325,-0.00339224,0.03197961
+-1,Global Baseline,Skirt,T-shirt,Skirt,T-shirt,Skirt -> T-shirt,96042,430212,4165771,0.02305504,0.10327308,0.20916296,0.223243,1.0673,0.00145413,0.02461779
+-1,Global Baseline,Cardigan,T-shirt,Cardigan,T-shirt,Cardigan -> T-shirt,42151,189496,4165771,0.01011842,0.04548882,0.20916296,0.222437,1.0635,0.00060384,0.01620819
+-1,Global Baseline,Underwear bottom,Trousers,Underwear bottom,Trousers,Underwear bottom -> Trousers,94677,427939,4165771,0.02272737,0.10272744,0.32741478,0.221239,0.6757,-0.01090712,0.01721826
+-1,Global Baseline,Blazer,Dress,Blazer,Dress,Blazer -> Dress,48658,220005,4165771,0.01168043,0.05281255,0.24038479,0.221168,0.9201,-0.0010149,0.01559319
+-1,Global Baseline,Trousers,T-shirt,Trousers,T-shirt,Trousers -> T-shirt,299798,1363935,4165771,0.07196699,0.32741478,0.20916296,0.219804,1.0509,0.00348394,0.04235326
+-1,Global Baseline,"Sweater, Trousers",Top,"Sweater, Trousers",Top,"Sweater, Trousers -> Top",91054,414753,4165771,0.02185766,0.09956212,0.18602583,0.219538,1.1801,0.00333653,0.02529691
+-1,Global Baseline,"Blouse, Trousers",T-shirt,"Blouse, Trousers",T-shirt,"Blouse, Trousers -> T-shirt",56811,259057,4165771,0.01363757,0.06218705,0.20916296,0.219299,1.0485,0.00063034,0.01836448
+-1,Global Baseline,"Blouse, Dress",T-shirt,"Blouse, Dress",T-shirt,"Blouse, Dress -> T-shirt",44972,206218,4165771,0.0107956,0.04950296,0.20916296,0.21808,1.0426,0.00044141,0.01618388
+-1,Global Baseline,Skirt,Blouse,Skirt,Blouse,Skirt -> Blouse,93494,430212,4165771,0.02244338,0.10327308,0.16220527,0.217321,1.3398,0.00569195,0.02767549
+-1,Global Baseline,"Sweater, Top",Blouse,"Sweater, Top",Blouse,"Sweater, Top -> Blouse",48628,224100,4165771,0.01167323,0.05379556,0.16220527,0.216992,1.3378,0.00294731,0.01990891
+-1,Global Baseline,"Dress, T-shirt",Shorts,"Dress, T-shirt",Shorts,"Dress, T-shirt -> Shorts",42298,195322,4165771,0.0101537,0.04688736,0.10140596,0.216555,2.1355,0.00539904,0.02493734
+-1,Global Baseline,Shirt,Dress,Shirt,Dress,Shirt -> Dress,80640,372555,4165771,0.01935776,0.08943242,0.24038479,0.216451,0.9004,-0.00214043,0.01933656
+-1,Global Baseline,Socks,T-shirt,Socks,T-shirt,Socks -> T-shirt,48196,223732,4165771,0.01156953,0.05370722,0.20916296,0.215418,1.0299,0.00033597,0.01640468
+-1,Global Baseline,Top,Blouse,Top,Blouse,Top -> Blouse,166796,774941,4165771,0.04003965,0.18602583,0.16220527,0.215237,1.3269,0.00986528,0.03637392
+-1,Global Baseline,"Sweater, T-shirt",Dress,"Sweater, T-shirt",Dress,"Sweater, T-shirt -> Dress",45256,211472,4165771,0.01086378,0.05076419,0.24038479,0.214005,0.8903,-0.00133916,0.01420228
+-1,Global Baseline,Sweater,Top,Sweater,Top,Sweater -> Top,224100,1059308,4165771,0.05379556,0.25428858,0.18602583,0.211553,1.1372,0.00649132,0.03726708
+-1,Global Baseline,"Sweater, Trousers",T-shirt,"Sweater, Trousers",T-shirt,"Sweater, Trousers -> T-shirt",86185,414753,4165771,0.02068885,0.09956212,0.20916296,0.207798,0.9935,-0.00013586,0.02061977
+-1,Global Baseline,"Dress, Top",Skirt,"Dress, Top",Skirt,"Dress, Top -> Skirt",42759,205825,4165771,0.01026437,0.04940862,0.10327308,0.207744,2.0116,0.00516179,0.02320402
+-1,Global Baseline,Dress,Blouse,Dress,Blouse,Dress -> Blouse,206218,1001388,4165771,0.04950296,0.24038479,0.16220527,0.205932,1.2696,0.01051128,0.03755246
+-1,Global Baseline,Dress,Top,Dress,Top,Dress -> Top,205825,1001388,4165771,0.04940862,0.24038479,0.18602583,0.20554,1.1049,0.00469084,0.03400369
+-1,Global Baseline,Leggings/Tights,Bra,Leggings/Tights,Bra,Leggings/Tights -> Bra,70061,341639,4165771,0.01681826,0.08201099,0.12780395,0.205073,1.6046,0.00633693,0.02545872
+-1,Global Baseline,Leggings/Tights,Dress,Leggings/Tights,Dress,Leggings/Tights -> Dress,69760,341639,4165771,0.016746,0.08201099,0.24038479,0.204192,0.8494,-0.0029682,0.0162475
+-1,Global Baseline,Trousers,Top,Trousers,Top,Trousers -> Top,278445,1363935,4165771,0.06684117,0.32741478,0.18602583,0.204148,1.0974,0.00593356,0.0390944
+-1,Global Baseline,Vest top,Shorts,Vest top,Shorts,Vest top -> Shorts,120505,594822,4165771,0.02892742,0.14278797,0.10140596,0.20259,1.9978,0.01444787,0.03782934
+-1,Global Baseline,Dress,Sweater,Dress,Sweater,Dress -> Sweater,200552,1001388,4165771,0.04814283,0.24038479,0.25428858,0.200274,0.7876,-0.01298428,0.02552503
+-1,Global Baseline,T-shirt,Vest top,T-shirt,Vest top,T-shirt -> Vest top,174076,871325,4165771,0.04178722,0.20916296,0.14278797,0.199783,1.3992,0.01192127,0.0357394
+-1,Global Baseline,Sweater,T-shirt,Sweater,T-shirt,Sweater -> T-shirt,211472,1059308,4165771,0.05076419,0.25428858,0.20916296,0.199632,0.9544,-0.00242356,0.03014042
+-1,Global Baseline,Socks,Underwear bottom,Socks,Underwear bottom,Socks -> Underwear bottom,44411,223732,4165771,0.01066093,0.05370722,0.10272744,0.198501,1.9323,0.00514373,0.02204892
+-1,Global Baseline,Shorts,Top,Shorts,Top,Shorts -> Top,83666,422434,4165771,0.02008416,0.10140596,0.18602583,0.198057,1.0647,0.00122003,0.02034879
+-1,Global Baseline,Blouse,T-shirt,Blouse,T-shirt,Blouse -> T-shirt,133248,675710,4165771,0.0319864,0.16220527,0.20916296,0.197197,0.9428,-0.00194094,0.0234225
+-1,Global Baseline,Blazer,Top,Blazer,Top,Blazer -> Top,43130,220005,4165771,0.01035343,0.05281255,0.18602583,0.196041,1.0538,0.00052893,0.01435643
+-1,Global Baseline,Leggings/Tights,Vest top,Leggings/Tights,Vest top,Leggings/Tights -> Vest top,66831,341639,4165771,0.01604289,0.08201099,0.14278797,0.195619,1.37,0.00433271,0.02137992
+-1,Global Baseline,Bikini top,Dress,Bikini top,Dress,Bikini top -> Dress,85171,436174,4165771,0.02044543,0.10470427,0.24038479,0.195268,0.8123,-0.00472388,0.01660195
+-1,Global Baseline,Dress,T-shirt,Dress,T-shirt,Dress -> T-shirt,195322,1001388,4165771,0.04688736,0.24038479,0.20916296,0.195051,0.9325,-0.00339224,0.02782601
+-1,Global Baseline,Jacket,T-shirt,Jacket,T-shirt,Jacket -> T-shirt,50934,261504,4165771,0.01222679,0.06277445,0.20916296,0.194773,0.9312,-0.0009033,0.01417445
+-1,Global Baseline,"Sweater, Trousers",Dress,"Sweater, Trousers",Dress,"Sweater, Trousers -> Dress",80778,414753,4165771,0.01939089,0.09956212,0.24038479,0.194762,0.8102,-0.00454233,0.01609461
+-1,Global Baseline,Top,Vest top,Top,Vest top,Top -> Vest top,150586,774941,4165771,0.03614841,0.18602583,0.14278797,0.194319,1.3609,0.00958616,0.0317376
+-1,Global Baseline,"T-shirt, Trousers",Vest top,"T-shirt, Trousers",Vest top,"T-shirt, Trousers -> Vest top",57844,299798,4165771,0.01388554,0.07196699,0.14278797,0.192943,1.3513,0.00360952,0.01943801
+-1,Global Baseline,"Top, Trousers",Vest top,"Top, Trousers",Vest top,"Top, Trousers -> Vest top",53546,278445,4165771,0.0128538,0.06684117,0.14278797,0.192304,1.3468,0.00330969,0.01859835
+-1,Global Baseline,Swimwear bottom,Dress,Swimwear bottom,Dress,Swimwear bottom -> Dress,83887,436911,4165771,0.02013721,0.10488119,0.24038479,0.192,0.7987,-0.00507463,0.0159954
+-1,Global Baseline,Skirt,Vest top,Skirt,Vest top,Skirt -> Vest top,82048,430212,4165771,0.01969575,0.10327308,0.14278797,0.190715,1.3357,0.0049496,0.02270477
+-1,Global Baseline,Trousers,Blouse,Trousers,Blouse,Trousers -> Blouse,259057,1363935,4165771,0.06218705,0.32741478,0.16220527,0.189934,1.1709,0.00907865,0.03671509
+-1,Global Baseline,"T-shirt, Trousers",Blouse,"T-shirt, Trousers",Blouse,"T-shirt, Trousers -> Blouse",56811,299798,4165771,0.01363757,0.07196699,0.16220527,0.189498,1.1683,0.00196415,0.01712658
+-1,Global Baseline,Sweater,Dress,Sweater,Dress,Sweater -> Dress,200552,1059308,4165771,0.04814283,0.25428858,0.24038479,0.189324,0.7876,-0.01298428,0.02412939
+-1,Global Baseline,Leggings/Tights,Top,Leggings/Tights,Top,Leggings/Tights -> Top,63325,341639,4165771,0.01520127,0.08201099,0.18602583,0.185356,0.9964,-5.489e-05,0.0157995
+-1,Global Baseline,Vest top,Sweater,Vest top,Sweater,Vest top -> Sweater,109959,594822,4165771,0.02639583,0.14278797,0.25428858,0.18486,0.727,-0.00991352,0.01640958
+-1,Global Baseline,Bra,Sweater,Bra,Sweater,Bra -> Sweater,97175,532402,4165771,0.02332701,0.12780395,0.25428858,0.182522,0.7178,-0.00917207,0.01508223
+-1,Global Baseline,Jacket,Top,Jacket,Top,Jacket -> Top,47489,261504,4165771,0.01139981,0.06277445,0.18602583,0.1816,0.9762,-0.00027786,0.01320762
+-1,Global Baseline,Shirt,Top,Shirt,Top,Shirt -> Top,67408,372555,4165771,0.0161814,0.08943242,0.18602583,0.180934,0.9726,-0.00045534,0.0156363
+-1,Global Baseline,"Bikini top, Swimwear bottom",Dress,"Bikini top, Swimwear bottom",Dress,"Bikini top, Swimwear bottom -> Dress",67115,371500,4165771,0.01611106,0.08917917,0.24038479,0.180659,0.7515,-0.00532625,0.01285275
+-1,Global Baseline,Underwear bottom,Sweater,Underwear bottom,Sweater,Underwear bottom -> Sweater,75573,427939,4165771,0.01814142,0.10272744,0.25428858,0.176598,0.6945,-0.007981,0.01254409
+-1,Global Baseline,Vest top,Blouse,Vest top,Blouse,Vest top -> Blouse,104892,594822,4165771,0.02517949,0.14278797,0.16220527,0.176342,1.0872,0.00201853,0.02058918
+-1,Global Baseline,"Sweater, Trousers",Blouse,"Sweater, Trousers",Blouse,"Sweater, Trousers -> Blouse",72956,414753,4165771,0.0175132,0.09956212,0.16220527,0.175902,1.0844,0.0013637,0.01709806
+-1,Global Baseline,Bra,T-shirt,Bra,T-shirt,Bra -> T-shirt,93419,532402,4165771,0.02242538,0.12780395,0.20916296,0.175467,0.8389,-0.00430647,0.01600673
+-1,Global Baseline,Bra,Dress,Bra,Dress,Bra -> Dress,93307,532402,4165771,0.02239849,0.12780395,0.24038479,0.175257,0.7291,-0.00832363,0.0143626
+-1,Global Baseline,"Dress, Trousers",Vest top,"Dress, Trousers",Vest top,"Dress, Trousers -> Vest top",55535,317856,4165771,0.01333127,0.07630184,0.14278797,0.174717,1.2236,0.00243628,0.01612099
+-1,Global Baseline,Bra,Vest top,Bra,Vest top,Bra -> Vest top,91732,532402,4165771,0.02202041,0.12780395,0.14278797,0.172298,1.2067,0.00377155,0.02023658
+-1,Global Baseline,"Dress, Trousers",Skirt,"Dress, Trousers",Skirt,"Dress, Trousers -> Skirt",53210,317856,4165771,0.01277315,0.07630184,0.10327308,0.167403,1.621,0.00489322,0.01822989
+-1,Global Baseline,Jacket,Blouse,Jacket,Blouse,Jacket -> Blouse,42778,261504,4165771,0.01026893,0.06277445,0.16220527,0.163584,1.0085,8.658e-05,0.01156059
+-1,Global Baseline,Shorts,Blouse,Shorts,Blouse,Shorts -> Blouse,68456,422434,4165771,0.01643297,0.10140596,0.16220527,0.162051,0.9991,-1.561e-05,0.01438927
+-1,Global Baseline,Underwear bottom,Dress,Underwear bottom,Dress,Underwear bottom -> Dress,69295,427939,4165771,0.01663438,0.10272744,0.24038479,0.161927,0.6736,-0.00805974,0.01075523
+-1,Global Baseline,Dress,Vest top,Dress,Vest top,Dress -> Vest top,162009,1001388,4165771,0.03889052,0.24038479,0.14278797,0.161784,1.133,0.00456646,0.02416956
+-1,Global Baseline,Underwear bottom,T-shirt,Underwear bottom,T-shirt,Underwear bottom -> T-shirt,69112,427939,4165771,0.01659045,0.10272744,0.20916296,0.1615,0.7721,-0.00489633,0.01190234
+-1,Global Baseline,"Blouse, Trousers",Vest top,"Blouse, Trousers",Vest top,"Blouse, Trousers -> Vest top",41801,259057,4165771,0.0100344,0.06218705,0.14278797,0.161358,1.1301,0.00115483,0.01222204
+-1,Global Baseline,"Blouse, Trousers",Shirt,"Blouse, Trousers",Shirt,"Blouse, Trousers -> Shirt",41734,259057,4165771,0.01001831,0.06218705,0.08943242,0.1611,1.8014,0.00445677,0.01661013
+-1,Global Baseline,Sweater,Blouse,Sweater,Blouse,Sweater -> Blouse,169657,1059308,4165771,0.04072643,0.25428858,0.16220527,0.160158,0.9874,-0.00052051,0.02219878
+-1,Global Baseline,T-shirt,Shorts,T-shirt,Shorts,T-shirt -> Shorts,138838,871325,4165771,0.03332828,0.20916296,0.10140596,0.159341,1.5713,0.01211791,0.02747259
+-1,Global Baseline,Dress,Skirt,Dress,Skirt,Dress -> Skirt,158531,1001388,4165771,0.03805562,0.24038479,0.10327308,0.158311,1.5329,0.01323034,0.02870216
+-1,Global Baseline,Blouse,Vest top,Blouse,Vest top,Blouse -> Vest top,104892,675710,4165771,0.02517949,0.16220527,0.14278797,0.155232,1.0872,0.00201853,0.01812448
+-1,Global Baseline,Vest top,Bra,Vest top,Bra,Vest top -> Bra,91732,594822,4165771,0.02202041,0.14278797,0.12780395,0.154218,1.2067,0.00377155,0.01811297
+-1,Global Baseline,T-shirt,Blouse,T-shirt,Blouse,T-shirt -> Blouse,133248,871325,4165771,0.0319864,0.20916296,0.16220527,0.152926,0.9428,-0.00194094,0.01816408
+-1,Global Baseline,Bra,Top,Bra,Top,Bra -> Top,80637,532402,4165771,0.01935704,0.12780395,0.18602583,0.151459,0.8142,-0.00441779,0.01255146
+-1,Global Baseline,Swimwear bottom,Trousers,Swimwear bottom,Trousers,Swimwear bottom -> Trousers,65730,436911,4165771,0.01577859,0.10488119,0.32741478,0.150443,0.4595,-0.01856106,0.00714486
+-1,Global Baseline,Shorts,Swimwear bottom,Shorts,Swimwear bottom,Shorts -> Swimwear bottom,62963,422434,4165771,0.01511437,0.10140596,0.10488119,0.149048,1.4211,0.00447879,0.01620264
+-1,Global Baseline,"T-shirt, Trousers",Shorts,"T-shirt, Trousers",Shorts,"T-shirt, Trousers -> Shorts",44276,299798,4165771,0.01062852,0.07196699,0.10140596,0.147686,1.4564,0.00333064,0.01368316
+-1,Global Baseline,Bikini top,Trousers,Bikini top,Trousers,Bikini top -> Trousers,64376,436174,4165771,0.01545356,0.10470427,0.32741478,0.147592,0.4508,-0.01882816,0.00682717
+-1,Global Baseline,Blouse,Shirt,Blouse,Shirt,Blouse -> Shirt,99638,675710,4165771,0.02391826,0.16220527,0.08943242,0.147457,1.6488,0.00941185,0.02221453
+-1,Global Baseline,Swimwear bottom,Shorts,Swimwear bottom,Shorts,Swimwear bottom -> Shorts,62963,436911,4165771,0.01511437,0.10488119,0.10140596,0.144109,1.4211,0.00447879,0.01566577
+-1,Global Baseline,Blouse,Skirt,Blouse,Skirt,Blouse -> Skirt,93494,675710,4165771,0.02244338,0.16220527,0.10327308,0.138364,1.3398,0.00569195,0.01762047
+-1,Global Baseline,Shorts,Bikini top,Shorts,Bikini top,Shorts -> Bikini top,58307,422434,4165771,0.01399669,0.10140596,0.10470427,0.138026,1.3182,0.00337905,0.01373009
+-1,Global Baseline,Vest top,Skirt,Vest top,Skirt,Vest top -> Skirt,82048,594822,4165771,0.01969575,0.14278797,0.10327308,0.137937,1.3357,0.0049496,0.01642149
+-1,Global Baseline,"Bikini top, Swimwear bottom",Trousers,"Bikini top, Swimwear bottom",Trousers,"Bikini top, Swimwear bottom -> Trousers",50535,371500,4165771,0.01213101,0.08917917,0.32741478,0.13603,0.4155,-0.01706757,0.00520577
+-1,Global Baseline,Shorts,Skirt,Shorts,Skirt,Shorts -> Skirt,57215,422434,4165771,0.01373455,0.10140596,0.10327308,0.135441,1.3115,0.00326205,0.01329982
+-1,Global Baseline,Bikini top,Vest top,Bikini top,Vest top,Bikini top -> Vest top,58816,436174,4165771,0.01411887,0.10470427,0.14278797,0.134845,0.9444,-0.00083164,0.01065414
+-1,Global Baseline,"Dress, Trousers",Shorts,"Dress, Trousers",Shorts,"Dress, Trousers -> Shorts",42671,317856,4165771,0.01024324,0.07630184,0.10140596,0.134246,1.3239,0.00250578,0.01145684
+-1,Global Baseline,Bikini top,Shorts,Bikini top,Shorts,Bikini top -> Shorts,58307,436174,4165771,0.01399669,0.10470427,0.10140596,0.133678,1.3182,0.00337905,0.01329758
+-1,Global Baseline,Swimwear bottom,Vest top,Swimwear bottom,Vest top,Swimwear bottom -> Vest top,58346,436911,4165771,0.01400605,0.10488119,0.14278797,0.133542,0.9352,-0.00096972,0.01043457
+-1,Global Baseline,Skirt,Shorts,Skirt,Shorts,Skirt -> Shorts,57215,430212,4165771,0.01373455,0.10327308,0.10140596,0.132993,1.3115,0.00326205,0.01305937
+-1,Global Baseline,Top,Skirt,Top,Skirt,Top -> Skirt,102905,774941,4165771,0.02470251,0.18602583,0.10327308,0.132791,1.2858,0.00549105,0.01725439
+-1,Global Baseline,Swimwear bottom,T-shirt,Swimwear bottom,T-shirt,Swimwear bottom -> T-shirt,57740,436911,4165771,0.01386058,0.10488119,0.20916296,0.132155,0.6318,-0.00807668,0.00761913
+-1,Global Baseline,Bra,Leggings/Tights,Bra,Leggings/Tights,Bra -> Leggings/Tights,70061,532402,4165771,0.01681826,0.12780395,0.08201099,0.131594,1.6046,0.00633693,0.0163367
+-1,Global Baseline,Dress,Shorts,Dress,Shorts,Dress -> Shorts,130465,1001388,4165771,0.03131833,0.24038479,0.10140596,0.130284,1.2848,0.00694188,0.01905076
+-1,Global Baseline,Underwear bottom,Vest top,Underwear bottom,Vest top,Underwear bottom -> Vest top,55247,427939,4165771,0.01326213,0.10272744,0.14278797,0.1291,0.9041,-0.00140611,0.00957502
+-1,Global Baseline,Trousers,Vest top,Trousers,Vest top,Trousers -> Vest top,175589,1363935,4165771,0.04215042,0.32741478,0.14278797,0.128737,0.9016,-0.00460047,0.01698668
+-1,Global Baseline,Underwear bottom,Top,Underwear bottom,Top,Underwear bottom -> Top,54429,427939,4165771,0.01306577,0.10272744,0.18602583,0.127189,0.6837,-0.00604419,0.00757454
+-1,Global Baseline,"Bikini top, Swimwear bottom",Shorts,"Bikini top, Swimwear bottom",Shorts,"Bikini top, Swimwear bottom -> Shorts",46686,371500,4165771,0.01120705,0.08917917,0.10140596,0.125669,1.2393,0.00216375,0.01072478
+-1,Global Baseline,"Bikini top, Swimwear bottom",Vest top,"Bikini top, Swimwear bottom",Vest top,"Bikini top, Swimwear bottom -> Vest top",46314,371500,4165771,0.01111775,0.08917917,0.14278797,0.124668,0.8731,-0.00161596,0.00824973
+-1,Global Baseline,Bikini top,T-shirt,Bikini top,T-shirt,Bikini top -> T-shirt,54313,436174,4165771,0.01303792,0.10470427,0.20916296,0.124521,0.5953,-0.00886233,0.00664112
+-1,Global Baseline,Shirt,Vest top,Shirt,Vest top,Shirt -> Vest top,44234,372555,4165771,0.01061844,0.08943242,0.14278797,0.118731,0.8315,-0.00215143,0.00740385
+-1,Global Baseline,"Bikini top, Swimwear bottom",T-shirt,"Bikini top, Swimwear bottom",T-shirt,"Bikini top, Swimwear bottom -> T-shirt",42490,371500,4165771,0.01019979,0.08917917,0.20916296,0.114374,0.5468,-0.00845319,0.00503859
+-1,Global Baseline,Shorts,Sweater,Shorts,Sweater,Shorts -> Sweater,47661,422434,4165771,0.0114411,0.10140596,0.25428858,0.112825,0.4437,-0.01434528,0.00443141
+-1,Global Baseline,Vest top,Leggings/Tights,Vest top,Leggings/Tights,Vest top -> Leggings/Tights,66831,594822,4165771,0.01604289,0.14278797,0.08201099,0.112355,1.37,0.00433271,0.01227966
+-1,Global Baseline,"Sweater, Trousers",Shirt,"Sweater, Trousers",Shirt,"Sweater, Trousers -> Shirt",46043,414753,4165771,0.0110527,0.09956212,0.08943242,0.111013,1.2413,0.00214861,0.00941919
+-1,Global Baseline,Trousers,Shirt,Trousers,Shirt,Trousers -> Shirt,150648,1363935,4165771,0.03616329,0.32741478,0.08943242,0.110451,1.235,0.0068818,0.01689255
+-1,Global Baseline,T-shirt,Skirt,T-shirt,Skirt,T-shirt -> Skirt,96042,871325,4165771,0.02305504,0.20916296,0.10327308,0.110225,1.0673,0.00145413,0.0121549
+-1,Global Baseline,Shorts,Bra,Shorts,Bra,Shorts -> Bra,46320,422434,4165771,0.01111919,0.10140596,0.12780395,0.10965,0.858,-0.00184089,0.00716262
+-1,Global Baseline,Bra,Blouse,Bra,Blouse,Bra -> Blouse,58259,532402,4165771,0.01398517,0.12780395,0.16220527,0.109427,0.6746,-0.00674531,0.00667203
+-1,Global Baseline,Sweater,Skirt,Sweater,Skirt,Sweater -> Skirt,115259,1059308,4165771,0.02766811,0.25428858,0.10327308,0.108806,1.0536,0.00140694,0.01302335
+-1,Global Baseline,Top,Shorts,Top,Shorts,Top -> Shorts,83666,774941,4165771,0.02008416,0.18602583,0.10140596,0.107964,1.0647,0.00122003,0.01109248
+-1,Global Baseline,Bikini top,Top,Bikini top,Top,Bikini top -> Top,46866,436174,4165771,0.01125026,0.10470427,0.18602583,0.107448,0.5776,-0.00822744,0.00519579
+-1,Global Baseline,T-shirt,Bra,T-shirt,Bra,T-shirt -> Bra,93419,871325,4165771,0.02242538,0.20916296,0.12780395,0.107215,0.8389,-0.00430647,0.00978052
+-1,Global Baseline,"Sweater, Trousers",Vest top,"Sweater, Trousers",Vest top,"Sweater, Trousers -> Vest top",43834,414753,4165771,0.01052242,0.09956212,0.14278797,0.105687,0.7402,-0.00369385,0.00600585
+-1,Global Baseline,Swimwear bottom,Top,Swimwear bottom,Top,Swimwear bottom -> Top,46069,436911,4165771,0.01105894,0.10488119,0.18602583,0.105443,0.5668,-0.00845167,0.00497924
+-1,Global Baseline,T-shirt,Leggings/Tights,T-shirt,Leggings/Tights,T-shirt -> Leggings/Tights,91359,871325,4165771,0.02193087,0.20916296,0.08201099,0.104851,1.2785,0.00477721,0.01278706
+-1,Global Baseline,Bikini top,Bra,Bikini top,Bra,Bikini top -> Bra,45585,436174,4165771,0.01094275,0.10470427,0.12780395,0.104511,0.8177,-0.00243887,0.00653332
+-1,Global Baseline,"Sweater, Trousers",Skirt,"Sweater, Trousers",Skirt,"Sweater, Trousers -> Skirt",43282,414753,4165771,0.01038991,0.09956212,0.10327308,0.104356,1.0105,0.00010783,0.00742871
+-1,Global Baseline,Top,Bra,Top,Bra,Top -> Bra,80637,774941,4165771,0.01935704,0.18602583,0.12780395,0.104056,0.8142,-0.0044178,0.00862313
+-1,Global Baseline,Sweater,Vest top,Sweater,Vest top,Sweater -> Vest top,109959,1059308,4165771,0.02639583,0.25428858,0.14278797,0.103803,0.727,-0.00991352,0.0092143
+-1,Global Baseline,Underwear bottom,Socks,Underwear bottom,Socks,Underwear bottom -> Socks,44411,427939,4165771,0.01066093,0.10272744,0.05370722,0.103779,1.9323,0.00514373,0.01152746
+-1,Global Baseline,Bikini top,Swimsuit,Bikini top,Swimsuit,Bikini top -> Swimsuit,44283,436174,4165771,0.01063021,0.10470427,0.02718368,0.101526,3.7348,0.00778396,0.01627655
+-1,Global Baseline,Blouse,Shorts,Blouse,Shorts,Blouse -> Shorts,68456,675710,4165771,0.01643297,0.16220527,0.10140596,0.10131,0.9991,-1.561e-05,0.00899575
+-1,Global Baseline,Underwear bottom,Blouse,Underwear bottom,Blouse,Underwear bottom -> Blouse,42808,427939,4165771,0.01027613,0.10272744,0.16220527,0.100033,0.6167,-0.0063868,0.00487138
+-1,Global Baseline,Swimwear bottom,Swimsuit,Swimwear bottom,Swimsuit,Swimwear bottom -> Swimsuit,43628,436911,4165771,0.01047297,0.10488119,0.02718368,0.099856,3.6734,0.00762191,0.01575642
+-1,Global Baseline,Vest top,Bikini top,Vest top,Bikini top,Vest top -> Bikini top,58816,594822,4165771,0.01411887,0.14278797,0.10470427,0.09888,0.9444,-0.00083163,0.00781252
+-1,Global Baseline,Sweater,Shirt,Sweater,Shirt,Sweater -> Shirt,103932,1059308,4165771,0.02494904,0.25428858,0.08943242,0.098113,1.0971,0.0022074,0.01147629
+-1,Global Baseline,Vest top,Swimwear bottom,Vest top,Swimwear bottom,Vest top -> Swimwear bottom,58346,594822,4165771,0.01400605,0.14278797,0.10488119,0.09809,0.9352,-0.00096972,0.00766444
+-1,Global Baseline,T-shirt,Shirt,T-shirt,Shirt,T-shirt -> Shirt,84487,871325,4165771,0.02028124,0.20916296,0.08943242,0.096964,1.0842,0.00157529,0.01014109
+-1,Global Baseline,Swimwear bottom,Bra,Swimwear bottom,Bra,Swimwear bottom -> Bra,42261,436911,4165771,0.01014482,0.10488119,0.12780395,0.096727,0.7568,-0.00325941,0.00549003
+-1,Global Baseline,Trousers,Skirt,Trousers,Skirt,Trousers -> Skirt,130982,1363935,4165771,0.03144244,0.32741478,0.10327308,0.096032,0.9299,-0.00237069,0.01119559
+-1,Global Baseline,Dress,Bra,Dress,Bra,Dress -> Bra,93307,1001388,4165771,0.02239849,0.24038479,0.12780395,0.093178,0.7291,-0.00832363,0.00763608
+-1,Global Baseline,Vest top,Underwear bottom,Vest top,Underwear bottom,Vest top -> Underwear bottom,55247,594822,4165771,0.01326213,0.14278797,0.10272744,0.09288,0.9041,-0.00140611,0.00688865
+-1,Global Baseline,Sweater,Hoodie,Sweater,Hoodie,Sweater -> Hoodie,97427,1059308,4165771,0.02338751,0.25428858,0.05492285,0.091972,1.6746,0.00942125,0.0138373
+-1,Global Baseline,Sweater,Bra,Sweater,Bra,Sweater -> Bra,97175,1059308,4165771,0.02332701,0.25428858,0.12780395,0.091734,0.7178,-0.00917207,0.00758024
+-1,Global Baseline,Trousers,Shorts,Trousers,Shorts,Trousers -> Shorts,120441,1363935,4165771,0.02891205,0.32741478,0.10140596,0.088304,0.8708,-0.00428975,0.00940476
+-1,Global Baseline,Trousers,Bra,Trousers,Bra,Trousers -> Bra,120164,1363935,4165771,0.02884556,0.32741478,0.12780395,0.088101,0.6893,-0.01299934,0.00784574
+-1,Global Baseline,Bra,Shorts,Bra,Shorts,Bra -> Shorts,46320,532402,4165771,0.01111919,0.12780395,0.10140596,0.087002,0.858,-0.00184089,0.00568317
+-1,Global Baseline,Top,Shirt,Top,Shirt,Top -> Shirt,67408,774941,4165771,0.0161814,0.18602583,0.08943242,0.086985,0.9726,-0.00045534,0.00751719
+-1,Global Baseline,Blouse,Bra,Blouse,Bra,Blouse -> Bra,58259,675710,4165771,0.01398517,0.16220527,0.12780395,0.086219,0.6746,-0.00674531,0.00525699
+-1,Global Baseline,Bra,Bikini top,Bra,Bikini top,Bra -> Bikini top,45585,532402,4165771,0.01094275,0.12780395,0.10470427,0.085621,0.8177,-0.00243887,0.00535246
+-1,Global Baseline,Dress,Bikini top,Dress,Bikini top,Dress -> Bikini top,85171,1001388,4165771,0.02044543,0.24038479,0.10470427,0.085053,0.8123,-0.00472388,0.0072313
+-1,Global Baseline,Sweater,Leggings/Tights,Sweater,Leggings/Tights,Sweater -> Leggings/Tights,89154,1059308,4165771,0.02140156,0.25428858,0.08201099,0.084162,1.0262,0.0005471,0.00869473
+-1,Global Baseline,Dress,Swimwear bottom,Dress,Swimwear bottom,Dress -> Swimwear bottom,83887,1001388,4165771,0.02013721,0.24038479,0.10488119,0.083771,0.7987,-0.00507463,0.00697888
+-1,Global Baseline,Top,Leggings/Tights,Top,Leggings/Tights,Top -> Leggings/Tights,63325,774941,4165771,0.01520127,0.18602583,0.08201099,0.081716,0.9964,-5.489e-05,0.00696534
+-1,Global Baseline,Dress,Shirt,Dress,Shirt,Dress -> Shirt,80640,1001388,4165771,0.01935776,0.24038479,0.08943242,0.080528,0.9004,-0.00214043,0.00719395
+-1,Global Baseline,Sweater,Jacket,Sweater,Jacket,Sweater -> Jacket,84098,1059308,4165771,0.02018786,0.25428858,0.06277445,0.07939,1.2647,0.00422503,0.00922064
+-1,Global Baseline,Bra,Swimwear bottom,Bra,Swimwear bottom,Bra -> Swimwear bottom,42261,532402,4165771,0.01014482,0.12780395,0.10488119,0.079378,0.7568,-0.00325941,0.00450534
+-1,Global Baseline,T-shirt,Underwear bottom,T-shirt,Underwear bottom,T-shirt -> Underwear bottom,69112,871325,4165771,0.01659045,0.20916296,0.10272744,0.079318,0.7721,-0.00489633,0.00584566
+-1,Global Baseline,Sweater,Cardigan,Sweater,Cardigan,Sweater -> Cardigan,81798,1059308,4165771,0.01963574,0.25428858,0.04548882,0.077218,1.6975,0.00806845,0.01073747
+-1,Global Baseline,Trousers,Blazer,Trousers,Blazer,Trousers -> Blazer,104804,1363935,4165771,0.02515837,0.32741478,0.05281255,0.076839,1.4549,0.00786676,0.01094593
+-1,Global Baseline,Blouse,Blazer,Blouse,Blazer,Blouse -> Blazer,50580,675710,4165771,0.01214181,0.16220527,0.05281255,0.074855,1.4174,0.00357534,0.00728052
+-1,Global Baseline,Trousers,Leggings/Tights,Trousers,Leggings/Tights,Trousers -> Leggings/Tights,101707,1363935,4165771,0.02441493,0.32741478,0.08201099,0.074569,0.9093,-0.00243668,0.00753522
+-1,Global Baseline,Vest top,Shirt,Vest top,Shirt,Vest top -> Shirt,44234,594822,4165771,0.01061844,0.14278797,0.08943242,0.074365,0.8315,-0.00215143,0.00463726
+-1,Global Baseline,Sweater,Underwear bottom,Sweater,Underwear bottom,Sweater -> Underwear bottom,75573,1059308,4165771,0.01814142,0.25428858,0.10272744,0.071342,0.6945,-0.007981,0.00506756
+-1,Global Baseline,Trousers,Jacket,Trousers,Jacket,Trousers -> Jacket,96601,1363935,4165771,0.02318922,0.32741478,0.06277445,0.070825,1.1282,0.00263594,0.00814611
+-1,Global Baseline,Top,Underwear bottom,Top,Underwear bottom,Top -> Underwear bottom,54429,774941,4165771,0.01306577,0.18602583,0.10272744,0.070236,0.6837,-0.00604419,0.00418282
+-1,Global Baseline,Dress,Leggings/Tights,Dress,Leggings/Tights,Dress -> Leggings/Tights,69760,1001388,4165771,0.016746,0.24038479,0.08201099,0.069663,0.8494,-0.00296819,0.00554309
+-1,Global Baseline,Trousers,Underwear bottom,Trousers,Underwear bottom,Trousers -> Underwear bottom,94677,1363935,4165771,0.02272737,0.32741478,0.10272744,0.069415,0.6757,-0.01090712,0.00540229
+-1,Global Baseline,Dress,Underwear bottom,Dress,Underwear bottom,Dress -> Underwear bottom,69295,1001388,4165771,0.01663438,0.24038479,0.10272744,0.069199,0.6736,-0.00805974,0.0045962
+-1,Global Baseline,T-shirt,Swimwear bottom,T-shirt,Swimwear bottom,T-shirt -> Swimwear bottom,57740,871325,4165771,0.01386058,0.20916296,0.10488119,0.066267,0.6318,-0.00807668,0.00382048
+-1,Global Baseline,T-shirt,Hoodie,T-shirt,Hoodie,T-shirt -> Hoodie,57583,871325,4165771,0.01382289,0.20916296,0.05492285,0.066087,1.2033,0.00233507,0.00613773
+-1,Global Baseline,Trousers,Hoodie,Trousers,Hoodie,Trousers -> Hoodie,88309,1363935,4165771,0.02119872,0.32741478,0.05492285,0.064746,1.1788,0.00321617,0.00734159
+-1,Global Baseline,Blouse,Underwear bottom,Blouse,Underwear bottom,Blouse -> Underwear bottom,42808,675710,4165771,0.01027613,0.16220527,0.10272744,0.063353,0.6167,-0.0063868,0.00308513
+-1,Global Baseline,Blouse,Jacket,Blouse,Jacket,Blouse -> Jacket,42778,675710,4165771,0.01026893,0.16220527,0.06277445,0.063308,1.0085,8.658e-05,0.00447402
+-1,Global Baseline,Dress,Jacket,Dress,Jacket,Dress -> Jacket,63086,1001388,4165771,0.0151439,0.24038479,0.06277445,0.062999,1.0036,5.387e-05,0.00538754
+-1,Global Baseline,T-shirt,Bikini top,T-shirt,Bikini top,T-shirt -> Bikini top,54313,871325,4165771,0.01303792,0.20916296,0.10470427,0.062334,0.5953,-0.00886233,0.00332446
+-1,Global Baseline,Top,Jacket,Top,Jacket,Top -> Jacket,47489,774941,4165771,0.01139981,0.18602583,0.06277445,0.061281,0.9762,-0.00027786,0.00445691
+-1,Global Baseline,Top,Bikini top,Top,Bikini top,Top -> Bikini top,46866,774941,4165771,0.01125026,0.18602583,0.10470427,0.060477,0.5776,-0.00822744,0.00292444
+-1,Global Baseline,Top,Swimwear bottom,Top,Swimwear bottom,Top -> Swimwear bottom,46069,774941,4165771,0.01105894,0.18602583,0.10488119,0.059448,0.5668,-0.00845167,0.00280729
+-1,Global Baseline,T-shirt,Jacket,T-shirt,Jacket,T-shirt -> Jacket,50934,871325,4165771,0.01222679,0.20916296,0.06277445,0.058456,0.9312,-0.0009033,0.00425407
+-1,Global Baseline,Top,Blazer,Top,Blazer,Top -> Blazer,43130,774941,4165771,0.01035343,0.18602583,0.05281255,0.055656,1.0538,0.00052893,0.00407578
+-1,Global Baseline,T-shirt,Socks,T-shirt,Socks,T-shirt -> Socks,48196,871325,4165771,0.01156953,0.20916296,0.05370722,0.055313,1.0299,0.00033596,0.00421227
+-1,Global Baseline,Sweater,Socks,Sweater,Socks,Sweater -> Socks,56625,1059308,4165771,0.01359292,0.25428858,0.05370722,0.053455,0.9953,-6.421e-05,0.00430517
+-1,Global Baseline,Dress,Jumpsuit/Playsuit,Dress,Jumpsuit/Playsuit,Dress -> Jumpsuit/Playsuit,53035,1001388,4165771,0.01273114,0.24038479,0.02785343,0.052961,1.9014,0.0060356,0.00636542
+-1,Global Baseline,Sweater,Blazer,Sweater,Blazer,Sweater -> Blazer,55666,1059308,4165771,0.01336271,0.25428858,0.05281255,0.052549,0.995,-6.692e-05,0.00419541
+-1,Global Baseline,Trousers,Cardigan,Trousers,Cardigan,Trousers -> Cardigan,70535,1363935,4165771,0.01693204,0.32741478,0.04548882,0.051714,1.1369,0.00203833,0.00510975

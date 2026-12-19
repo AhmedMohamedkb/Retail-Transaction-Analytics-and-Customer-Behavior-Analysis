@@ -1,0 +1,102 @@
+{
+  "question": "Pieces sold and revenue per section and day of week, for baskets bought on days 0 and 1 (Sunday and Monday)",
+  "window": {
+    "days_of_week": [
+      0,
+      1
+    ]
+  },
+  "computing_environment": {
+    "spark_version": "4.0.0",
+    "master": "local[*]",
+    "default_parallelism": 4,
+    "environment_note": "Single machine (local[*]). Speed-ups come from reading less data and avoiding shuffles, not from adding machines."
+  },
+  "dataset_scale": {
+    "bronze_rows": 31788324,
+    "rows_in_window": 7208348
+  },
+  "timings": {
+    "n_repeats": 3,
+    "baseline_median_sec": 146.1647,
+    "silver_unoptimized_median_sec": 28.2871,
+    "optimized_cold_median_sec": 2.4643,
+    "optimized_warm_median_sec": 1.7782,
+    "cache_materialization_sec": 3.5043,
+    "speedup_lakehouse_storage_only": 5.17,
+    "speedup_join_and_aqe_only": 11.48,
+    "speedup_cold_vs_baseline": 59.31,
+    "speedup_warm_vs_baseline": 82.2
+  },
+  "result_correctness": {
+    "output_row_count": 20,
+    "exact_equivalence_verified": true
+  },
+  "physical_plans": {
+    "baseline_physical_plan": "== Physical Plan ==\n*(11) Sort [department#266382 ASC NULLS FIRST, order_dow#266364 ASC NULLS FIRST], true, 0\n+- Exchange rangepartitioning(department#266382 ASC NULLS FIRST, order_dow#266364 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=27206]\n   +- *(10) HashAggregate(keys=[department#266382, order_dow#266364], functions=[sum(1), sum(revenue#266371)])\n      +- Exchange hashpartitioning(department#266382, order_dow#266364, 200), ENSURE_REQUIREMENTS, [plan_id=27202]\n         +- *(9) HashAggregate(keys=[department#266382, order_dow#266364], functions=[partial_sum(1), partial_sum(revenue#266371)])\n            +- *(9) Project [department#266382, order_dow#266364, price#266361 AS revenue#266371]\n               +- *(9) SortMergeJoin [customer_id#266359], [customer_id#266368], Inner\n                  :- *(6) Sort [customer_id#266359 ASC NULLS FIRST], false, 0\n                  :  +- Exchange hashpartitioning(customer_id#266359, 200), ENSURE_REQUIREMENTS, [plan_id=27181]\n                  :     +- *(5) Project [customer_id#266359, price#266361, order_dow#266364, department#266382]\n                  :        +- *(5) SortMergeJoin [product_id#266360L], [product_id#266365L], Inner\n                  :           :- *(2) Sort [product_id#266360L ASC NULLS FIRST], false, 0\n                  :           :  +- Exchange hashpartitioning(product_id#266360L, 200), ENSURE_REQUIREMENTS, [plan_id=27159]\n                  :           :     +- *(1) Project [lower(trim(customer_id#266266, None)) AS customer_id#266359, CASE WHEN RLIKE(trim(article_id#266267, None), ^\\d+$) THEN cast(trim(article_id#266267, None) as bigint) END AS product_id#266360L, CASE WHEN RLIKE(trim(price#266268, None), ^\\d+(\\.\\d+)?([eE]-?\\d+)?$) THEN cast(trim(price#266268, None) as double) END AS price#266361, CASE WHEN RLIKE(trim(t_dat#266265, None), ^\\d{4}-\\d{2}-\\d{2}$) THEN (dayofweek(cast(gettimestamp(trim(t_dat#266265, None), yyyy-MM-dd, TimestampType, try_to_date, Some(UTC), false) as date)) - 1) END AS order_dow#266364]\n                  :           :        +- *(1) Filter (((((CASE WHEN RLIKE(trim(t_dat#266265, None), ^\\d{4}-\\d{2}-\\d{2}$) THEN isnotnull(cast(gettimestamp(trim(t_dat#266265, None), yyyy-MM-dd, TimestampType, try_to_date, Some(UTC), false) as date)) ELSE false END AND RLIKE(lower(trim(customer_id#266266, None)), ^[0-9a-f]{8,64}$)) AND CASE WHEN RLIKE(trim(article_id#266267, None), ^\\d+$) THEN isnotnull(cast(trim(article_id#266267, None) as bigint)) ELSE false END) AND CASE WHEN RLIKE(trim(price#266268, None), ^\\d+(\\.\\d+)?([eE]-?\\d+)?$) THEN (cast(trim(price#266268, None) as double) > 0.0) ELSE false END) AND CASE WHEN RLIKE(trim(sales_channel_id#266269, None), ^\\d+$) THEN cast(trim(sales_channel_id#266269, None) as bigint) END IN (1,2)) AND CASE WHEN RLIKE(trim(t_dat#266265, None), ^\\d{4}-\\d{2}-\\d{2}$) THEN (dayofweek(cast(gettimestamp(trim(t_dat#266265, None), yyyy-MM-dd, TimestampType, try_to_date, Some(UTC), false) as date)) - 1) END IN (0,1))\n                  :           :           +- *(1) ColumnarToRow\n                  :           :              +- FileScan parquet [t_dat#266265,customer_id#266266,article_id#266267,price#266268,sales_channel_id#266269,_month#266272] Batched: true, DataFilters: [CASE WHEN RLIKE(trim(t_dat#266265, None), ^\\d{4}-\\d{2}-\\d{2}$) THEN isnotnull(cast(gettimestamp(..., Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/bronze/transactions], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<t_dat:string,customer_id:string,article_id:string,price:string,sales_channel_id:string>\n                  :           +- SortAggregate(key=[product_id#266365L], functions=[first(department#266366, false)])\n                  :              +- *(4) Sort [product_id#266365L ASC NULLS FIRST], false, 0\n                  :                 +- Exchange hashpartitioning(product_id#266365L, 200), ENSURE_REQUIREMENTS, [plan_id=27172]\n                  :                    +- SortAggregate(key=[product_id#266365L], functions=[partial_first(department#266366, false)])\n                  :                       +- *(3) Sort [product_id#266365L ASC NULLS FIRST], false, 0\n                  :                          +- *(3) Project [CASE WHEN RLIKE(trim(article_id#266273, None), ^\\d+$) THEN cast(trim(article_id#266273, None) as bigint) END AS product_id#266365L, coalesce(if ((_common_expr_11#266380 = )) null else _common_expr_11#266380, Unknown) AS department#266366]\n                  :                             +- *(3) Project [article_id#266273, trim(index_name#266290, None) AS _common_expr_11#266380]\n                  :                                +- *(3) Filter CASE WHEN RLIKE(trim(article_id#266273, None), ^\\d+$) THEN isnotnull(cast(trim(article_id#266273, None) as bigint)) ELSE false END\n                  :                                   +- *(3) ColumnarToRow\n                  :                                      +- FileScan parquet [article_id#266273,index_name#266290] Batched: true, DataFilters: [CASE WHEN RLIKE(trim(article_id#266273, None), ^\\d+$) THEN isnotnull(cast(trim(article_id#266273..., Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/bronze/articles], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<article_id:string,index_name:string>\n                  +- *(8) Sort [customer_id#266368 ASC NULLS FIRST], false, 0\n                     +- *(8) HashAggregate(keys=[customer_id#266368], functions=[])\n                        +- Exchange hashpartitioning(customer_id#266368, 200), ENSURE_REQUIREMENTS, [plan_id=27192]\n                           +- *(7) HashAggregate(keys=[customer_id#266368], functions=[])\n                              +- *(7) Project [lower(trim(customer_id#266300, None)) AS customer_id#266368]\n                                 +- *(7) Filter RLIKE(lower(trim(customer_id#266300, None)), ^[0-9a-f]{8,64}$)\n                                    +- *(7) ColumnarToRow\n                                       +- FileScan parquet [customer_id#266300] Batched: true, DataFilters: [RLIKE(lower(trim(customer_id#266300, None)), ^[0-9a-f]{8,64}$)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/bronze/customers], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<customer_id:string>\n\n",
+    "silver_unoptimized_physical_plan": "== Physical Plan ==\n*(11) Sort [department#266351 ASC NULLS FIRST, order_dow#266344 ASC NULLS FIRST], true, 0\n+- Exchange rangepartitioning(department#266351 ASC NULLS FIRST, order_dow#266344 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=28575]\n   +- *(10) HashAggregate(keys=[department#266351, order_dow#266344], functions=[sum(units#267813L), sum(revenue#267814)])\n      +- Exchange hashpartitioning(department#266351, order_dow#266344, 200), ENSURE_REQUIREMENTS, [plan_id=28571]\n         +- *(9) HashAggregate(keys=[department#266351, order_dow#266344], functions=[partial_sum(units#267813L), partial_sum(revenue#267814)])\n            +- *(9) Project [units#267813L, revenue#267814, order_dow#266344, department#266351]\n               +- *(9) SortMergeJoin [product_id#266319L], [product_id#266347L], Inner\n                  :- *(6) Sort [product_id#266319L ASC NULLS FIRST], false, 0\n                  :  +- Exchange hashpartitioning(product_id#266319L, 200), ENSURE_REQUIREMENTS, [plan_id=28553]\n                  :     +- *(5) Project [product_id#266319L, units#267813L, revenue#267814, order_dow#266344]\n                  :        +- *(5) SortMergeJoin [order_id#266309L], [order_id#266340L], Inner\n                  :           :- *(2) Sort [order_id#266309L ASC NULLS FIRST], false, 0\n                  :           :  +- Exchange hashpartitioning(order_id#266309L, 200), ENSURE_REQUIREMENTS, [plan_id=28536]\n                  :           :     +- *(1) Project [order_id#266309L, product_id#266319L, quantity#266322L AS units#267813L, spend#266324 AS revenue#267814]\n                  :           :        +- *(1) Filter (isnotnull(order_id#266309L) AND isnotnull(product_id#266319L))\n                  :           :           +- *(1) ColumnarToRow\n                  :           :              +- FileScan parquet [order_id#266309L,product_id#266319L,quantity#266322L,spend#266324,order_dow#266316] Batched: true, DataFilters: [isnotnull(order_id#266309L), isnotnull(product_id#266319L)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/silver/order_items], PartitionFilters: [], PushedFilters: [IsNotNull(order_id), IsNotNull(product_id)], ReadSchema: struct<order_id:bigint,product_id:bigint,quantity:bigint,spend:double>\n                  :           +- *(4) Sort [order_id#266340L ASC NULLS FIRST], false, 0\n                  :              +- Exchange hashpartitioning(order_id#266340L, 200), ENSURE_REQUIREMENTS, [plan_id=28545]\n                  :                 +- *(3) Filter (order_dow#266344 IN (0,1) AND isnotnull(order_id#266340L))\n                  :                    +- *(3) ColumnarToRow\n                  :                       +- FileScan parquet [order_id#266340L,order_dow#266344] Batched: true, DataFilters: [order_dow#266344 IN (0,1), isnotnull(order_id#266340L)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/silver/orders], PartitionFilters: [], PushedFilters: [In(order_dow, [0,1]), IsNotNull(order_id)], ReadSchema: struct<order_id:bigint,order_dow:int>\n                  +- *(8) Sort [product_id#266347L ASC NULLS FIRST], false, 0\n                     +- Exchange hashpartitioning(product_id#266347L, 200), ENSURE_REQUIREMENTS, [plan_id=28562]\n                        +- *(7) Filter isnotnull(product_id#266347L)\n                           +- *(7) ColumnarToRow\n                              +- FileScan parquet [product_id#266347L,department#266351] Batched: true, DataFilters: [isnotnull(product_id#266347L)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/silver/products], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:bigint,department:string>\n\n",
+    "optimized_physical_plan": "== Physical Plan ==\nAdaptiveSparkPlan isFinalPlan=false\n+- Sort [department#266351 ASC NULLS FIRST, order_dow#266316 ASC NULLS FIRST], true, 0\n   +- Exchange rangepartitioning(department#266351 ASC NULLS FIRST, order_dow#266316 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=29484]\n      +- HashAggregate(keys=[department#266351, order_dow#266316], functions=[sum(units#269200L), sum(revenue#269201)])\n         +- Exchange hashpartitioning(department#266351, order_dow#266316, 200), ENSURE_REQUIREMENTS, [plan_id=29481]\n            +- HashAggregate(keys=[department#266351, order_dow#266316], functions=[partial_sum(units#269200L), partial_sum(revenue#269201)])\n               +- Project [units#269200L, revenue#269201, order_dow#266316, department#266351]\n                  +- BroadcastHashJoin [product_id#266319L], [product_id#266347L], Inner, BuildRight, false\n                     :- Project [product_id#266319L, quantity#266322L AS units#269200L, spend#266324 AS revenue#269201, order_dow#266316]\n                     :  +- Filter isnotnull(product_id#266319L)\n                     :     +- FileScan parquet [product_id#266319L,quantity#266322L,spend#266324,order_dow#266316] Batched: true, DataFilters: [isnotnull(product_id#266319L)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/silver/order_items], PartitionFilters: [order_dow#266316 IN (0,1)], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:bigint,quantity:bigint,spend:double>\n                     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=29476]\n                        +- Filter isnotnull(product_id#266347L)\n                           +- FileScan parquet [product_id#266347L,department#266351] Batched: true, DataFilters: [isnotnull(product_id#266347L)], Format: Parquet, Location: PreparedDeltaFileIndex(1 paths)[file:/tmp/project/01_Dataset/lakehouse/silver/products], PartitionFilters: [], PushedFilters: [IsNotNull(product_id)], ReadSchema: struct<product_id:bigint,department:string>\n\n"
+  },
+  "comparison_table": [
+    {
+      "query_variant": "1. Baseline (raw Bronze text, 2 SortMergeJoins, AQE off)",
+      "input_rows_scanned": 31788324,
+      "median_runtime_sec": 146.1647,
+      "min_runtime_sec": 138.6482,
+      "max_runtime_sec": 151.6282,
+      "speedup_vs_baseline": 1.0,
+      "join_strategy": "SortMergeJoin",
+      "partition_pruning": "No",
+      "column_pruning": "No (all text columns parsed)",
+      "aqe_enabled": "false",
+      "cache_state": "none",
+      "output_rows": 20,
+      "result_equivalence_verified": true
+    },
+    {
+      "query_variant": "1b. Silver tables, SortMergeJoin, AQE off",
+      "input_rows_scanned": 28575395,
+      "median_runtime_sec": 28.2871,
+      "min_runtime_sec": 28.0425,
+      "max_runtime_sec": 34.12,
+      "speedup_vs_baseline": 5.17,
+      "join_strategy": "SortMergeJoin",
+      "partition_pruning": "No (day taken from a join)",
+      "column_pruning": "Automatic only",
+      "aqe_enabled": "false",
+      "cache_state": "none",
+      "output_rows": 20,
+      "result_equivalence_verified": true
+    },
+    {
+      "query_variant": "2. Optimized (partition + column pruning, broadcast join, AQE)",
+      "input_rows_scanned": 7208348,
+      "median_runtime_sec": 2.4643,
+      "min_runtime_sec": 2.3454,
+      "max_runtime_sec": 2.6772,
+      "speedup_vs_baseline": 59.31,
+      "join_strategy": "BroadcastHashJoin",
+      "partition_pruning": "Yes (2 of 7 day partitions)",
+      "column_pruning": "Yes (4 columns)",
+      "aqe_enabled": "true",
+      "cache_state": "none",
+      "output_rows": 20,
+      "result_equivalence_verified": true
+    },
+    {
+      "query_variant": "3. Optimized + cache",
+      "input_rows_scanned": 7208348,
+      "median_runtime_sec": 1.7782,
+      "min_runtime_sec": 1.7738,
+      "max_runtime_sec": 2.1818,
+      "speedup_vs_baseline": 82.2,
+      "join_strategy": "BroadcastHashJoin",
+      "partition_pruning": "Yes",
+      "column_pruning": "Yes (4 columns cached)",
+      "aqe_enabled": "true",
+      "cache_state": "warm (fill 3.5043s)",
+      "output_rows": 20,
+      "result_equivalence_verified": true
+    }
+  ]
+}

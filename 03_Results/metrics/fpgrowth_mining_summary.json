@@ -1,0 +1,137 @@
+{
+  "global_baseline": {
+    "segment_id": -1,
+    "segment_name": "Global Baseline",
+    "total_baskets": 4950523,
+    "min_confidence": 0.01,
+    "min_cooccurrence_count": 150,
+    "effective_min_support": 5e-05,
+    "frequent_itemsets_count": 23035,
+    "rules_count": 3336
+  },
+  "rfm_segments": [
+    {
+      "segment_id": 0,
+      "segment_name": "Segment 0: Lapsed Customers",
+      "total_baskets": 599026,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00025041,
+      "frequent_itemsets_count": 3216,
+      "rules_count": 310,
+      "status": "mined"
+    },
+    {
+      "segment_id": 1,
+      "segment_name": "Segment 1: Regular Shoppers",
+      "total_baskets": 1757528,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 8.535e-05,
+      "frequent_itemsets_count": 12661,
+      "rules_count": 1341,
+      "status": "mined"
+    },
+    {
+      "segment_id": 2,
+      "segment_name": "Segment 2: New or Recent Shoppers",
+      "total_baskets": 244555,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00061336,
+      "frequent_itemsets_count": 987,
+      "rules_count": 120,
+      "status": "mined"
+    },
+    {
+      "segment_id": 3,
+      "segment_name": "Segment 3: Loyal Big Spenders",
+      "total_baskets": 2349414,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 6.385e-05,
+      "frequent_itemsets_count": 20937,
+      "rules_count": 2465,
+      "status": "mined"
+    }
+  ],
+  "taste_segments": [
+    {
+      "segment_id": 0,
+      "segment_name": "Taste 0: Ladieswear + Divided",
+      "total_baskets": 3448824,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 5e-05,
+      "frequent_itemsets_count": 23589,
+      "rules_count": 3221,
+      "status": "mined"
+    },
+    {
+      "segment_id": 1,
+      "segment_name": "Taste 1: Mostly Sport",
+      "total_baskets": 124497,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00120485,
+      "frequent_itemsets_count": 331,
+      "rules_count": 0,
+      "status": "mined"
+    },
+    {
+      "segment_id": 2,
+      "segment_name": "Taste 2: Ladieswear shoppers",
+      "total_baskets": 684830,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00021903,
+      "frequent_itemsets_count": 4335,
+      "rules_count": 160,
+      "status": "mined"
+    },
+    {
+      "segment_id": 3,
+      "segment_name": "Taste 3: Lingeries/Tights shoppers",
+      "total_baskets": 301358,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00049775,
+      "frequent_itemsets_count": 1987,
+      "rules_count": 707,
+      "status": "mined"
+    },
+    {
+      "segment_id": 4,
+      "segment_name": "Taste 4: Ladies Accessories shoppers",
+      "total_baskets": 13518,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.01109632,
+      "frequent_itemsets_count": 1,
+      "rules_count": 0,
+      "status": "mined"
+    },
+    {
+      "segment_id": 5,
+      "segment_name": "Taste 5: Divided shoppers",
+      "total_baskets": 277398,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00054074,
+      "frequent_itemsets_count": 1181,
+      "rules_count": 83,
+      "status": "mined"
+    },
+    {
+      "segment_id": 6,
+      "segment_name": "Taste 6: Menswear shoppers",
+      "total_baskets": 100098,
+      "min_confidence": 0.01,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.00149853,
+      "frequent_itemsets_count": 206,
+      "rules_count": 2,
+      "status": "mined"
+    }
+  ]
+}

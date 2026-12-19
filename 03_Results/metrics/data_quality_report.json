@@ -1,0 +1,36 @@
+{
+  "original_bronze_row_count": 31788324,
+  "clean_silver_row_count": 31788324,
+  "rejected_quarantine_row_count": 0,
+  "reconciliation_passed": true,
+  "retention_rate_pct": 100.0,
+  "rejection_reasons_breakdown": {},
+  "orders_rejected_count": 0,
+  "orders_rejection_reasons": {},
+  "silver_tables": {
+    "raw_rows_kept": 31788324,
+    "order_lines": 28575395,
+    "rows_merged_into_quantity": 3212929,
+    "orders": 9080179,
+    "products": 105542,
+    "customers_in_catalog": 1371980,
+    "baskets": 9080179,
+    "customers": 1362281
+  },
+  "filled_values": {
+    "products_without_name": 0,
+    "products_with_unknown_type": 121,
+    "products_without_description": 416,
+    "order_lines_with_unknown_type": 84858,
+    "customers_without_valid_age": 15861,
+    "order_lines_without_customer_age": 126453
+  },
+  "transformation_decisions": [
+    "Bronze keeps the raw files as text, plus source file name and load time; the transactions are stored in one folder per month.",
+    "Purchase rows with an invalid date, customer id, article id, price or sales channel, or an article / customer missing from the other files, are moved to Quarantine with the reason.",
+    "H&M writes one row per piece: identical rows (same customer, day and article) are merged into one order line with a quantity and the summed spend. Bronze rows = units in Silver + rows in Quarantine.",
+    "A basket (order) = one customer's purchases on one day. Each basket gets its number in the customer's history, its day of week and the days since the previous basket.",
+    "Each order line gets the article (name with colour, product type, section, product group) and the customer's age, so analytics never need to join again.",
+    "An age outside 16-99 or a missing product type is kept as unknown; no purchase is dropped for it."
+  ]
+}

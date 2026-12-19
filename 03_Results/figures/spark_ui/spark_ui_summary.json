@@ -1,0 +1,13 @@
+{
+  "shuffle_read_gib": 122.5,
+  "stages_skipped": 52,
+  "duration_hours": 5.26,
+  "input_gib": 470,
+  "jobs": 2102,
+  "shuffle_write_gib": 119.6,
+  "failed_tasks": 0,
+  "cores": 4,
+  "app_id": "local-1797628509363",
+  "stages_complete": 2709,
+  "tasks": 400680
+}

@@ -40,30 +40,30 @@ def _save(fig, path: Path) -> Path:
 # ---------------------------------------------------------------------------------------------------------------------
 # EDA
 # ---------------------------------------------------------------------------------------------------------------------
-def eda_baskets(baskets: pd.DataFrame, cart: pd.DataFrame, out: Path) -> Path:
-    """Two panels: how many products an order has, and how often an item is a reorder by its place in the cart."""
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(WIDTH, 3.3))
+def eda_baskets(baskets: pd.DataFrame, by_month: pd.DataFrame, out: Path) -> Path:
+    """Two panels: how many articles a basket has, and how many baskets were bought each month."""
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(WIDTH, 3.0))
     b = baskets.sort_values("basket_size")
-    b = b[b["basket_size"] <= 50]
-    a1.bar(b["basket_size"], b["orders"] / 1e3, color=SERIES[0], width=0.8)
-    a1.set_xlabel("Products in the order (50 = 50 or more)")
-    a1.set_ylabel("Orders (thousands)")
-    a1.set_title("(a) Basket size distribution (all 3.35 M orders)")
+    total = b["orders"].sum()
+    a1.bar(b["basket_size"], b["orders"] / 1e6, color=SERIES[0], width=0.8)
+    a1.set_xlabel("Articles in the basket (30 = 30 or more)")
+    a1.set_ylabel("Baskets (millions)")
+    a1.set_title(f"(a) Basket size distribution (all {total / 1e6:.2f} M baskets)")
     a1.grid(axis="x", visible=False)
-    c = cart.sort_values("cart_position")
-    c = c[c["cart_position"] <= 30]
-    a2.plot(c["cart_position"], c["reorder_rate_pct"], color=SERIES[2], marker="o", ms=2.5)
-    a2.set_ylim(0, 75)
-    a2.set_xlabel("Position in the cart (1 = added first, 30 = 30 or later)")
-    a2.set_ylabel("Reordered items (%)")
-    a2.set_title("(b) Reorder rate by position in the cart")
+    m = by_month.sort_values("order_month")
+    a2.plot(range(len(m)), m["baskets"] / 1e3, color=SERIES[2], marker="o", ms=2)
+    ticks = list(range(0, len(m), 3))
+    a2.set_xticks(ticks, [m["order_month"].iloc[i] for i in ticks], rotation=45, ha="right")
+    a2.set_ylabel("Baskets (thousands)")
+    a2.set_title("(b) Baskets per month (seasons and sales periods)")
     fig.tight_layout(h_pad=1.2)
     return _save(fig, out / "fig_eda_baskets.png")
 
 
-NICE = {"orders": "Orders", "items": "Items bought", "avg_basket_items": "Avg basket size",
-        "distinct_products": "Different products", "reorder_rate_pct": "Reorder rate",
-        "organic_share_pct": "Organic share", "avg_days_between_orders": "Days between orders"}
+NICE = {"orders": "Baskets", "items": "Pieces bought", "avg_basket_items": "Avg basket size",
+        "distinct_products": "Different articles", "reorder_rate_pct": "Bought-again rate",
+        "online_share_pct": "Online share", "total_spend": "Money spent",
+        "avg_days_between_orders": "Days between baskets", "customer_age": "Age"}
 
 
 def eda_correlations(corr: pd.DataFrame, out: Path) -> Path:
@@ -75,21 +75,21 @@ def eda_correlations(corr: pd.DataFrame, out: Path) -> Path:
     for r in c.itertuples(index=False):
         i, j = feats.index(r.feature_a), feats.index(r.feature_b)
         m[max(i, j), min(i, j)] = r.pearson                  # lower triangle only, without the diagonal of ones
-    fig, ax = plt.subplots(figsize=(WIDTH, 2.5))
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.1))
     cmap = matplotlib.colors.LinearSegmentedColormap.from_list("div", ["#c8543f", "#f4f4f1", "#2a78d6"])
     grid = np.ma.masked_invalid(m[1:, :-1])                  # rows 2..k against columns 1..k-1
     im = ax.imshow(grid, cmap=cmap, vmin=-1, vmax=1, aspect="auto")
     for i in range(k - 1):
         for j in range(i + 1):
             v = grid[i, j]
-            ax.text(j, i, f"{v:.2f}".replace("-", "\u2212"), ha="center", va="center", fontsize=7,
+            ax.text(j, i, f"{v:.2f}".replace("-", "\u2212"), ha="center", va="center", fontsize=5.6,
                     fontweight="bold" if abs(v) >= 0.5 else "normal", color="white" if abs(v) >= 0.75 else INK)
     ax.set_xticks(np.arange(-0.5, k - 1), minor=True)        # white lines between the cells
     ax.set_yticks(np.arange(-0.5, k - 1), minor=True)
     ax.grid(False)
     ax.grid(which="minor", color="white", linewidth=1.6)
     names = [NICE.get(f, f) for f in feats]
-    ax.set_xticks(range(k - 1), [n.replace("Avg basket size", "Basket size").replace(" ", "\n", 1) for n in names[:-1]])
+    ax.set_xticks(range(k - 1), names[:-1], rotation=40, ha="right", rotation_mode="anchor")
     ax.set_yticks(range(k - 1), names[1:])
     ax.tick_params(which="both", length=0)
     for s in ax.spines.values():
@@ -107,15 +107,16 @@ def eda_correlations(corr: pd.DataFrame, out: Path) -> Path:
 # Architecture
 # ---------------------------------------------------------------------------------------------------------------------
 def architecture(out: Path) -> Path:
-    """The pipeline from the CSV files to the website, top to bottom, with the tool used at each stage."""
+    """The pipeline from the raw files to the website, top to bottom, with the tool used at each stage."""
     steps = [   # (stage, what happens, tool, box colour)
-        ("1. Ingestion", "six CSV files from the Kaggle input (680 MB)", "Spark CSV reader", "#eef4fb"),
+        ("1. Ingestion", "3 CSV files + 105,100 photos from the Kaggle input (34.56 GB)", "Spark CSV / image",
+         "#eef4fb"),
         ("2. Storage: Bronze", "an exact text copy of every row", "Delta Lake", "#f3e3d3"),
-        ("3. Preprocessing: Silver", "typed, checked and joined; bad rows go to Quarantine", "Spark DataFrames",
+        ("3. Preprocessing: Silver", "typed, checked, merged, joined; photos checked", "Spark DataFrames",
          "#ececea"),
         ("4. Analytics: Gold", "EDA statistics and retail summary tables", "Spark SQL", "#fff3c4"),
         ("5. Models", "K-Means segments (RFM, taste); FP-Growth rules", "Spark MLlib", "#ede9fb"),
-        ("6. Evaluation", "tune on validation orders, test once on last orders", "Spark + Python", "#e8f5ee"),
+        ("6. Evaluation", "tune on validation baskets, test once on last baskets", "Spark + Python", "#e8f5ee"),
         ("7. Visualisation", "interactive website and this report", "Streamlit, Plotly", "#eef4fb"),
     ]
     h, gap = 0.78, 0.32                                   # box height and space for the arrow between boxes
@@ -157,9 +158,10 @@ def scalability(df: pd.DataFrame, out: Path) -> Path:
     a1.set_ylabel("Time (minutes)")
     a2.set_title("(b) First three stages only (like for like with pandas)")
     a2.set_ylabel("Time (seconds)")
+    full_rows = df.loc[df["data_pct"] == df["data_pct"].max(), "rows"].max()
     for ax in (a1, a2):
         ax.set_xticks([25, 50, 100], ["25%", "50%", "100%"])
-        ax.set_xlabel("Share of customers (100% = 33.8 M order items)")
+        ax.set_xlabel(f"Share of customers (100% = {full_rows / 1e6:.1f} M order lines)")
         ax.set_ylim(0, ax.get_ylim()[1] * 1.28)               # room above the lines for the legend
         ax.legend(frameon=False, loc="upper left", ncol=2)
     fig.tight_layout(h_pad=1.2)
@@ -208,7 +210,7 @@ def hit_at_5(levels: List, out: Path) -> Path:
 # Segments
 # ---------------------------------------------------------------------------------------------------------------------
 def taste_segments(taste: Dict, out: Path) -> Optional[Path]:
-    """What each taste segment buys: share of items from the main departments (stacked bars)."""
+    """What each taste segment buys: share of items from the main sections (stacked bars)."""
     import re
     profiles, groups = taste.get("cluster_profiles", []), taste.get("groups", [])
     if not profiles or not groups:

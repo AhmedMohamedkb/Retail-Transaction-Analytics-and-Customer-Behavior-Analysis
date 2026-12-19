@@ -1,0 +1,6 @@
+activity_tier,customer_count,avg_items,total_items,total_spend,avg_basket_items,avg_reorder_rate_pct
+1. 1 basket,447973,3.5,1550285,42137.27,3.09,0.0
+2. 2-3 baskets,296985,8.4,2497328,68596.68,3.14,3.4
+3. 4-10 baskets,352338,22.4,7886217,215250.8,3.19,3.5
+4. 11-30 baskets,224522,60.4,13570576,374811.0,3.19,4.4
+5. 31+ baskets,40463,155.3,6283918,183850.17,3.06,6.8

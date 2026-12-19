@@ -1,0 +1,845 @@
+{
+  "level": "category",
+  "protocol": [
+    "Rules are mined only on training baskets (each customer's earlier baskets); the test baskets (each customer's last basket) are used once, for the final test.",
+    "Thresholds (and shrinkage for segment rules) are chosen on validation baskets inside the training data (each customer's last training basket). Each method keeps its own best setting from the same grid.",
+    "Next item: hide one item of the basket (fixed hash) and check whether the rules suggest it from the rest.",
+    "New customers (held out of training) have no RFM segment; they are placed in the nearest taste segment from their basket."
+  ],
+  "tuning": {
+    "validation_rule": "each customer's last training basket (customers with 2+ training baskets); the test baskets are not used for tuning",
+    "fit_baskets": 3640081,
+    "validation_baskets_total": 525690,
+    "validation_baskets": 20000,
+    "mining_note": "FP-Growth mined once at min_support=0.01; higher supports are exact subsets",
+    "support_grid_used": [
+      0.05,
+      0.03,
+      0.02,
+      0.01
+    ],
+    "support_grid_dropped": [],
+    "tuning_rules": 3226,
+    "tuning_mining_sec": 465.6,
+    "grid_size": {
+      "global": 12,
+      "segment_methods": 36
+    },
+    "selection_metric": "highest validation Hit@5 (ties: Hit@3, then coverage, then fewer rules)",
+    "global": {
+      "method": "global",
+      "min_support": 0.01,
+      "min_confidence": 0.05,
+      "shrinkage_m": 0.0,
+      "rules_count": 331,
+      "eligible_test_baskets": 20000,
+      "covered_test_baskets": 18448,
+      "test_basket_coverage_pct": 92.24,
+      "hit_rate_at_1_pct": 23.65,
+      "hit_rate_at_3_pct": 40.77,
+      "hit_rate_at_5_pct": 53.3,
+      "precision_at_5_pct": 10.84,
+      "recall_at_5_pct": 53.3,
+      "f1_at_5_pct": 17.97
+    },
+    "rfm": {
+      "method": "rfm",
+      "min_support": 0.01,
+      "min_confidence": 0.05,
+      "shrinkage_m": 0.0,
+      "rules_count": 1155,
+      "eligible_test_baskets": 20000,
+      "covered_test_baskets": 18444,
+      "test_basket_coverage_pct": 92.22,
+      "hit_rate_at_1_pct": 23.73,
+      "hit_rate_at_3_pct": 40.91,
+      "hit_rate_at_5_pct": 53.03,
+      "precision_at_5_pct": 10.94,
+      "recall_at_5_pct": 53.03,
+      "f1_at_5_pct": 18.06
+    },
+    "taste": {
+      "method": "taste",
+      "min_support": 0.01,
+      "min_confidence": 0.05,
+      "shrinkage_m": 0.0,
+      "rules_count": 1630,
+      "eligible_test_baskets": 20000,
+      "covered_test_baskets": 18504,
+      "test_basket_coverage_pct": 92.52,
+      "hit_rate_at_1_pct": 24.14,
+      "hit_rate_at_3_pct": 42.14,
+      "hit_rate_at_5_pct": 53.98,
+      "precision_at_5_pct": 11.27,
+      "recall_at_5_pct": 53.98,
+      "f1_at_5_pct": 18.47
+    }
+  },
+  "chosen_settings": {
+    "global": {
+      "min_support": 0.01,
+      "min_confidence": 0.05,
+      "shrinkage_m": 0.0
+    },
+    "rfm": {
+      "min_support": 0.01,
+      "min_confidence": 0.05,
+      "shrinkage_m": 0.0
+    },
+    "taste": {
+      "min_support": 0.01,
+      "min_confidence": 0.05,
+      "shrinkage_m": 0.0
+    },
+    "hybrid": "taste-segment rules (taste settings) first, then global rules (global settings)"
+  },
+  "test_population": {
+    "test_multi_item_baskets": 499942,
+    "returning_customer_baskets": 450047,
+    "new_customer_baskets": 49895,
+    "returning_share_pct": 90.02,
+    "new_customer_share_pct": 9.98,
+    "evaluated_baskets": 499942,
+    "evaluated_returning_baskets": 450047,
+    "evaluated_new_customer_baskets": 49895,
+    "evaluation_note": "Every test basket with 2+ items is evaluated; one item (chosen by a fixed hash) is hidden and must be guessed from the rest of the basket."
+  },
+  "methods": {
+    "global": {
+      "label": "Global rules (baseline)",
+      "rules_count": 331,
+      "training_averages": {
+        "support": 0.02103307,
+        "confidence": 0.2364,
+        "lift": 1.4433,
+        "leverage": 0.00232475
+      },
+      "rule_stability_pct": 67.98,
+      "returning_customers": {
+        "eligible_test_baskets": 450047,
+        "covered_test_baskets": 414994,
+        "test_basket_coverage_pct": 92.21,
+        "hit_rate_at_1_pct": 23.8,
+        "hit_rate_at_3_pct": 41.01,
+        "hit_rate_at_5_pct": 52.6,
+        "precision_at_5_pct": 10.75,
+        "recall_at_5_pct": 52.6,
+        "f1_at_5_pct": 17.79
+      },
+      "new_customers": {
+        "eligible_test_baskets": 49895,
+        "covered_test_baskets": 46000,
+        "test_basket_coverage_pct": 92.19,
+        "hit_rate_at_1_pct": 23.91,
+        "hit_rate_at_3_pct": 41.27,
+        "hit_rate_at_5_pct": 52.83,
+        "precision_at_5_pct": 10.8,
+        "recall_at_5_pct": 52.83,
+        "f1_at_5_pct": 17.87
+      },
+      "all_customers": {
+        "eligible_test_baskets": 499942,
+        "covered_test_baskets": 460994,
+        "test_basket_coverage_pct": 92.21,
+        "hit_rate_at_1_pct": 23.81,
+        "hit_rate_at_3_pct": 41.04,
+        "hit_rate_at_5_pct": 52.62,
+        "precision_at_5_pct": 10.75,
+        "recall_at_5_pct": 52.62,
+        "f1_at_5_pct": 17.8
+      }
+    },
+    "rfm": {
+      "label": "RFM-segment rules",
+      "rules_count": 1157,
+      "training_averages": {
+        "support": 0.02159686,
+        "confidence": 0.2325,
+        "lift": 1.3983,
+        "leverage": 0.00211166
+      },
+      "rule_stability_pct": 65.77,
+      "returning_customers": {
+        "eligible_test_baskets": 450047,
+        "covered_test_baskets": 415151,
+        "test_basket_coverage_pct": 92.25,
+        "hit_rate_at_1_pct": 23.77,
+        "hit_rate_at_3_pct": 40.87,
+        "hit_rate_at_5_pct": 52.52,
+        "precision_at_5_pct": 10.91,
+        "recall_at_5_pct": 52.52,
+        "f1_at_5_pct": 17.96
+      },
+      "new_customers": {
+        "eligible_test_baskets": 49895,
+        "covered_test_baskets": 0,
+        "test_basket_coverage_pct": 0.0,
+        "hit_rate_at_1_pct": 0.0,
+        "hit_rate_at_3_pct": 0.0,
+        "hit_rate_at_5_pct": 0.0,
+        "precision_at_5_pct": 0.0,
+        "recall_at_5_pct": 0.0,
+        "f1_at_5_pct": 0.0
+      },
+      "all_customers": {
+        "eligible_test_baskets": 499942,
+        "covered_test_baskets": 415151,
+        "test_basket_coverage_pct": 83.04,
+        "hit_rate_at_1_pct": 21.4,
+        "hit_rate_at_3_pct": 36.79,
+        "hit_rate_at_5_pct": 47.28,
+        "precision_at_5_pct": 9.82,
+        "recall_at_5_pct": 47.28,
+        "f1_at_5_pct": 16.17
+      }
+    },
+    "taste": {
+      "label": "Taste-segment rules (proposed)",
+      "rules_count": 1592,
+      "training_averages": {
+        "support": 0.02376506,
+        "confidence": 0.2521,
+        "lift": 1.3726,
+        "leverage": 0.00120823
+      },
+      "rule_stability_pct": 64.45,
+      "returning_customers": {
+        "eligible_test_baskets": 450047,
+        "covered_test_baskets": 410545,
+        "test_basket_coverage_pct": 91.22,
+        "hit_rate_at_1_pct": 22.88,
+        "hit_rate_at_3_pct": 39.36,
+        "hit_rate_at_5_pct": 50.75,
+        "precision_at_5_pct": 11.2,
+        "recall_at_5_pct": 50.75,
+        "f1_at_5_pct": 17.88
+      },
+      "new_customers": {
+        "eligible_test_baskets": 49895,
+        "covered_test_baskets": 47783,
+        "test_basket_coverage_pct": 95.77,
+        "hit_rate_at_1_pct": 25.13,
+        "hit_rate_at_3_pct": 42.97,
+        "hit_rate_at_5_pct": 54.95,
+        "precision_at_5_pct": 11.44,
+        "recall_at_5_pct": 54.95,
+        "f1_at_5_pct": 18.79
+      },
+      "all_customers": {
+        "eligible_test_baskets": 499942,
+        "covered_test_baskets": 458328,
+        "test_basket_coverage_pct": 91.68,
+        "hit_rate_at_1_pct": 23.1,
+        "hit_rate_at_3_pct": 39.72,
+        "hit_rate_at_5_pct": 51.17,
+        "precision_at_5_pct": 11.22,
+        "recall_at_5_pct": 51.17,
+        "f1_at_5_pct": 17.97
+      }
+    },
+    "hybrid": {
+      "label": "Hybrid: taste segment + global (proposed)",
+      "rules_count": 1923,
+      "training_averages": {
+        "support": 0.02329482,
+        "confidence": 0.2494,
+        "lift": 1.3848,
+        "leverage": 0.00140041
+      },
+      "rule_stability_pct": 65.05,
+      "returning_customers": {
+        "eligible_test_baskets": 450047,
+        "covered_test_baskets": 417341,
+        "test_basket_coverage_pct": 92.73,
+        "hit_rate_at_1_pct": 23.16,
+        "hit_rate_at_3_pct": 40.31,
+        "hit_rate_at_5_pct": 52.17,
+        "precision_at_5_pct": 10.65,
+        "recall_at_5_pct": 52.17,
+        "f1_at_5_pct": 17.62
+      },
+      "new_customers": {
+        "eligible_test_baskets": 49895,
+        "covered_test_baskets": 47983,
+        "test_basket_coverage_pct": 96.17,
+        "hit_rate_at_1_pct": 25.19,
+        "hit_rate_at_3_pct": 43.21,
+        "hit_rate_at_5_pct": 55.48,
+        "precision_at_5_pct": 11.41,
+        "recall_at_5_pct": 55.48,
+        "f1_at_5_pct": 18.81
+      },
+      "all_customers": {
+        "eligible_test_baskets": 499942,
+        "covered_test_baskets": 465324,
+        "test_basket_coverage_pct": 93.08,
+        "hit_rate_at_1_pct": 23.36,
+        "hit_rate_at_3_pct": 40.6,
+        "hit_rate_at_5_pct": 52.5,
+        "precision_at_5_pct": 10.73,
+        "recall_at_5_pct": 52.5,
+        "f1_at_5_pct": 17.74
+      }
+    }
+  },
+  "popularity_baseline": {
+    "label": "Most popular items (no rules)",
+    "definition": "suggest the items that appear in the most training baskets, skipping items already in the basket; the same test baskets and the same hidden item as the rule methods",
+    "top_items": [
+      {
+        "item": "Trousers",
+        "training_baskets": 1363935
+      },
+      {
+        "item": "Sweater",
+        "training_baskets": 1059308
+      },
+      {
+        "item": "Dress",
+        "training_baskets": 1001388
+      },
+      {
+        "item": "T-shirt",
+        "training_baskets": 871325
+      },
+      {
+        "item": "Top",
+        "training_baskets": 774941
+      },
+      {
+        "item": "Blouse",
+        "training_baskets": 675710
+      },
+      {
+        "item": "Vest top",
+        "training_baskets": 594822
+      },
+      {
+        "item": "Bra",
+        "training_baskets": 532402
+      },
+      {
+        "item": "Swimwear bottom",
+        "training_baskets": 436911
+      },
+      {
+        "item": "Bikini top",
+        "training_baskets": 436174
+      }
+    ],
+    "returning_customers": {
+      "eligible_test_baskets": 450047,
+      "covered_test_baskets": 450047,
+      "test_basket_coverage_pct": 100.0,
+      "hit_rate_at_1_pct": 13.63,
+      "hit_rate_at_3_pct": 30.68,
+      "hit_rate_at_5_pct": 43.56,
+      "precision_at_5_pct": 8.71,
+      "recall_at_5_pct": 43.56,
+      "f1_at_5_pct": 14.52
+    },
+    "new_customers": {
+      "eligible_test_baskets": 49895,
+      "covered_test_baskets": 49895,
+      "test_basket_coverage_pct": 100.0,
+      "hit_rate_at_1_pct": 13.59,
+      "hit_rate_at_3_pct": 30.48,
+      "hit_rate_at_5_pct": 43.38,
+      "precision_at_5_pct": 8.68,
+      "recall_at_5_pct": 43.38,
+      "f1_at_5_pct": 14.46
+    },
+    "all_customers": {
+      "eligible_test_baskets": 499942,
+      "covered_test_baskets": 499942,
+      "test_basket_coverage_pct": 100.0,
+      "hit_rate_at_1_pct": 13.63,
+      "hit_rate_at_3_pct": 30.66,
+      "hit_rate_at_5_pct": 43.54,
+      "precision_at_5_pct": 8.71,
+      "recall_at_5_pct": 43.54,
+      "f1_at_5_pct": 14.51
+    },
+    "cost": {
+      "mining_sec": 5.3,
+      "model_memory_mb": 0.0
+    }
+  },
+  "cost": {
+    "note": "mining_sec = FP-Growth on all training baskets (Spark); model_memory_mb = Python memory of the rule index used to answer a basket (tracemalloc peak); scoring = time to answer every test basket",
+    "global": {
+      "mining_sec": 103.0,
+      "model_memory_mb": 0.0,
+      "scoring_sec": 7.2,
+      "ms_per_order": 0.014
+    },
+    "rfm": {
+      "mining_sec": 188.3,
+      "model_memory_mb": 0.0,
+      "scoring_sec": 6.5,
+      "ms_per_order": 0.013
+    },
+    "taste": {
+      "mining_sec": 203.8,
+      "model_memory_mb": 0.1,
+      "scoring_sec": 8.8,
+      "ms_per_order": 0.018
+    },
+    "hybrid": {
+      "mining_sec": 306.8,
+      "model_memory_mb": 0.1,
+      "scoring_sec": 9.4,
+      "ms_per_order": 0.019
+    }
+  },
+  "global_rule_stability": {
+    "evaluated_rules_count": 331,
+    "retained_rules_count": 225,
+    "rule_stability_pct": 67.98,
+    "mean_test_support": 0.018861,
+    "mean_test_confidence": 0.223011,
+    "mean_test_lift": 1.395,
+    "mean_test_leverage": 0.001824,
+    "mean_lift_drift": 0.1324
+  },
+  "per_segment": [
+    {
+      "segmentation": "rfm",
+      "segment_id": 0,
+      "segment_name": "Segment 0: Lapsed Customers",
+      "test_baskets_count": 161757,
+      "rules_count": 246,
+      "evaluated_rules_count": 246,
+      "retained_rules_count": 167,
+      "rule_stability_pct": 67.89,
+      "mean_test_support": 0.021672,
+      "mean_test_confidence": 0.210352,
+      "mean_test_lift": 1.2889,
+      "mean_test_leverage": 0.002412,
+      "mean_lift_drift": 0.1339,
+      "hit_rate_at_5_pct": 54.4,
+      "test_basket_coverage_pct": 92.16
+    },
+    {
+      "segmentation": "rfm",
+      "segment_id": 1,
+      "segment_name": "Segment 1: Regular Shoppers",
+      "test_baskets_count": 163030,
+      "rules_count": 241,
+      "evaluated_rules_count": 241,
+      "retained_rules_count": 152,
+      "rule_stability_pct": 63.07,
+      "mean_test_support": 0.022204,
+      "mean_test_confidence": 0.220927,
+      "mean_test_lift": 1.366,
+      "mean_test_leverage": 0.002002,
+      "mean_lift_drift": 0.1508,
+      "hit_rate_at_5_pct": 51.42,
+      "test_basket_coverage_pct": 91.82
+    },
+    {
+      "segmentation": "rfm",
+      "segment_id": 2,
+      "segment_name": "Segment 2: New or Recent Shoppers",
+      "test_baskets_count": 50579,
+      "rules_count": 258,
+      "evaluated_rules_count": 258,
+      "retained_rules_count": 156,
+      "rule_stability_pct": 60.47,
+      "mean_test_support": 0.017312,
+      "mean_test_confidence": 0.20136,
+      "mean_test_lift": 1.3181,
+      "mean_test_leverage": 0.000345,
+      "mean_lift_drift": 0.1131,
+      "hit_rate_at_5_pct": 51.83,
+      "test_basket_coverage_pct": 91.99
+    },
+    {
+      "segmentation": "rfm",
+      "segment_id": 3,
+      "segment_name": "Segment 3: Loyal Big Spenders",
+      "test_baskets_count": 74681,
+      "rules_count": 412,
+      "evaluated_rules_count": 412,
+      "retained_rules_count": 286,
+      "rule_stability_pct": 69.42,
+      "mean_test_support": 0.020032,
+      "mean_test_confidence": 0.245794,
+      "mean_test_lift": 1.5812,
+      "mean_test_leverage": 0.00234,
+      "mean_lift_drift": 0.2359,
+      "hit_rate_at_5_pct": 51.32,
+      "test_basket_coverage_pct": 93.54
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 0,
+      "segment_name": "Taste 0: Ladieswear + Divided",
+      "test_baskets_count": 238687,
+      "rules_count": 366,
+      "evaluated_rules_count": 366,
+      "retained_rules_count": 251,
+      "rule_stability_pct": 68.58,
+      "mean_test_support": 0.019377,
+      "mean_test_confidence": 0.233446,
+      "mean_test_lift": 1.4492,
+      "mean_test_leverage": 0.002057,
+      "mean_lift_drift": 0.1194,
+      "hit_rate_at_5_pct": 51.78,
+      "test_basket_coverage_pct": 92.21
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 1,
+      "segment_name": "Taste 1: Mostly Sport",
+      "test_baskets_count": 22979,
+      "rules_count": 327,
+      "evaluated_rules_count": 327,
+      "retained_rules_count": 229,
+      "rule_stability_pct": 70.03,
+      "mean_test_support": 0.017946,
+      "mean_test_confidence": 0.223922,
+      "mean_test_lift": 1.2739,
+      "mean_test_leverage": 0.00224,
+      "mean_lift_drift": 0.2405,
+      "hit_rate_at_5_pct": 50.34,
+      "test_basket_coverage_pct": 91.36
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 2,
+      "segment_name": "Taste 2: Ladieswear shoppers",
+      "test_baskets_count": 78079,
+      "rules_count": 256,
+      "evaluated_rules_count": 256,
+      "retained_rules_count": 149,
+      "rule_stability_pct": 58.2,
+      "mean_test_support": 0.020444,
+      "mean_test_confidence": 0.222597,
+      "mean_test_lift": 1.1808,
+      "mean_test_leverage": 0.000963,
+      "mean_lift_drift": 0.3963,
+      "hit_rate_at_5_pct": 52.14,
+      "test_basket_coverage_pct": 90.86
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 3,
+      "segment_name": "Taste 3: Lingeries/Tights shoppers",
+      "test_baskets_count": 48132,
+      "rules_count": 156,
+      "evaluated_rules_count": 156,
+      "retained_rules_count": 85,
+      "rule_stability_pct": 54.49,
+      "mean_test_support": 0.020719,
+      "mean_test_confidence": 0.281784,
+      "mean_test_lift": 1.4598,
+      "mean_test_leverage": -3.8e-05,
+      "mean_lift_drift": 0.5074,
+      "hit_rate_at_5_pct": 44.8,
+      "test_basket_coverage_pct": 89.61
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 4,
+      "segment_name": "Taste 4: Ladies Accessories shoppers",
+      "test_baskets_count": 4323,
+      "rules_count": 47,
+      "evaluated_rules_count": 47,
+      "retained_rules_count": 35,
+      "rule_stability_pct": 74.47,
+      "mean_test_support": 0.008465,
+      "mean_test_confidence": 0.156811,
+      "mean_test_lift": 3.7219,
+      "mean_test_leverage": 0.005005,
+      "mean_lift_drift": 3.7074,
+      "hit_rate_at_5_pct": 12.47,
+      "test_basket_coverage_pct": 53.53
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 5,
+      "segment_name": "Taste 5: Divided shoppers",
+      "test_baskets_count": 43722,
+      "rules_count": 257,
+      "evaluated_rules_count": 257,
+      "retained_rules_count": 163,
+      "rule_stability_pct": 63.42,
+      "mean_test_support": 0.019555,
+      "mean_test_confidence": 0.211419,
+      "mean_test_lift": 1.2248,
+      "mean_test_leverage": 0.001912,
+      "mean_lift_drift": 0.2307,
+      "hit_rate_at_5_pct": 54.34,
+      "test_basket_coverage_pct": 92.09
+    },
+    {
+      "segmentation": "taste",
+      "segment_id": 6,
+      "segment_name": "Taste 6: Menswear shoppers",
+      "test_baskets_count": 14125,
+      "rules_count": 183,
+      "evaluated_rules_count": 183,
+      "retained_rules_count": 114,
+      "rule_stability_pct": 62.3,
+      "mean_test_support": 0.020851,
+      "mean_test_confidence": 0.210271,
+      "mean_test_lift": 1.2765,
+      "mean_test_leverage": 0.001573,
+      "mean_lift_drift": 0.2604,
+      "hit_rate_at_5_pct": 47.26,
+      "test_basket_coverage_pct": 90.67
+    }
+  ],
+  "comparison_table": [
+    {
+      "metric": "Rules",
+      "global": 331.0,
+      "rfm": 1157.0,
+      "taste": 1592.0,
+      "hybrid": 1923.0,
+      "meaning": "number of rules mined on the training period"
+    },
+    {
+      "metric": "Mean confidence (train)",
+      "global": 0.2364,
+      "rfm": 0.2325,
+      "taste": 0.2521,
+      "hybrid": 0.2494,
+      "meaning": "P(B | A) on training data"
+    },
+    {
+      "metric": "Mean lift (train)",
+      "global": 1.4433,
+      "rfm": 1.3983,
+      "taste": 1.3726,
+      "hybrid": 1.3848,
+      "meaning": "> 1 means bought together more than by chance"
+    },
+    {
+      "metric": "Rules still valid in test (%)",
+      "global": 67.98,
+      "rfm": 65.77,
+      "taste": 64.45,
+      "hybrid": 65.05,
+      "meaning": "rules with lift > 1 on test-period baskets"
+    },
+    {
+      "metric": "Coverage, returning (%)",
+      "global": 92.21,
+      "rfm": 92.25,
+      "taste": 91.22,
+      "hybrid": 92.73,
+      "meaning": "test baskets where at least one rule fires"
+    },
+    {
+      "metric": "Hit@1, returning (%)",
+      "global": 23.8,
+      "rfm": 23.77,
+      "taste": 22.88,
+      "hybrid": 23.16,
+      "meaning": "hidden item is the first suggestion"
+    },
+    {
+      "metric": "Hit@3, returning (%)",
+      "global": 41.01,
+      "rfm": 40.87,
+      "taste": 39.36,
+      "hybrid": 40.31,
+      "meaning": "hidden item is in the top 3"
+    },
+    {
+      "metric": "Hit@5, returning (%)",
+      "global": 52.6,
+      "rfm": 52.52,
+      "taste": 50.75,
+      "hybrid": 52.17,
+      "meaning": "hidden item is in the top 5"
+    },
+    {
+      "metric": "Precision@5, returning (%)",
+      "global": 10.75,
+      "rfm": 10.91,
+      "taste": 11.2,
+      "hybrid": 10.65,
+      "meaning": "share of the suggestions shown (at most 5) that were the hidden item"
+    },
+    {
+      "metric": "Recall@5, returning (%)",
+      "global": 52.6,
+      "rfm": 52.52,
+      "taste": 50.75,
+      "hybrid": 52.17,
+      "meaning": "share of hidden items found in the top 5 (one hidden item per basket, so = Hit@5)"
+    },
+    {
+      "metric": "F1@5, returning (%)",
+      "global": 17.79,
+      "rfm": 17.96,
+      "taste": 17.88,
+      "hybrid": 17.62,
+      "meaning": "harmonic mean of precision and recall, per basket"
+    },
+    {
+      "metric": "Hit@5, new customers (%)",
+      "global": 52.83,
+      "rfm": 0.0,
+      "taste": 54.95,
+      "hybrid": 55.48,
+      "meaning": "customers with no training history"
+    },
+    {
+      "metric": "Coverage, all customers (%)",
+      "global": 92.21,
+      "rfm": 83.04,
+      "taste": 91.68,
+      "hybrid": 93.08,
+      "meaning": "returning + new customers"
+    },
+    {
+      "metric": "Hit@5, all customers (%)",
+      "global": 52.62,
+      "rfm": 47.28,
+      "taste": 51.17,
+      "hybrid": 52.5,
+      "meaning": "returning + new customers"
+    }
+  ],
+  "mining_summary": {
+    "global": {
+      "segment_id": -1,
+      "segment_name": "Global Baseline",
+      "total_baskets": 4165771,
+      "min_confidence": 0.05,
+      "min_cooccurrence_count": 150,
+      "effective_min_support": 0.01,
+      "frequent_itemsets_count": 188,
+      "rules_count": 331
+    },
+    "rfm": [
+      {
+        "segment_id": 0,
+        "segment_name": "Segment 0: Lapsed Customers",
+        "total_baskets": 486839,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 152,
+        "rules_count": 246,
+        "status": "mined"
+      },
+      {
+        "segment_id": 1,
+        "segment_name": "Segment 1: Regular Shoppers",
+        "total_baskets": 1472905,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 152,
+        "rules_count": 241,
+        "status": "mined"
+      },
+      {
+        "segment_id": 2,
+        "segment_name": "Segment 2: New or Recent Shoppers",
+        "total_baskets": 199347,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 154,
+        "rules_count": 258,
+        "status": "mined"
+      },
+      {
+        "segment_id": 3,
+        "segment_name": "Segment 3: Loyal Big Spenders",
+        "total_baskets": 2006680,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 223,
+        "rules_count": 412,
+        "status": "mined"
+      }
+    ],
+    "taste": [
+      {
+        "segment_id": 0,
+        "segment_name": "Taste 0: Ladieswear + Divided",
+        "total_baskets": 2953277,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 202,
+        "rules_count": 366,
+        "status": "mined"
+      },
+      {
+        "segment_id": 1,
+        "segment_name": "Taste 1: Mostly Sport",
+        "total_baskets": 106414,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 183,
+        "rules_count": 327,
+        "status": "mined"
+      },
+      {
+        "segment_id": 2,
+        "segment_name": "Taste 2: Ladieswear shoppers",
+        "total_baskets": 543941,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 143,
+        "rules_count": 256,
+        "status": "mined"
+      },
+      {
+        "segment_id": 3,
+        "segment_name": "Taste 3: Lingeries/Tights shoppers",
+        "total_baskets": 255503,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 115,
+        "rules_count": 156,
+        "status": "mined"
+      },
+      {
+        "segment_id": 4,
+        "segment_name": "Taste 4: Ladies Accessories shoppers",
+        "total_baskets": 10346,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01449836,
+        "frequent_itemsets_count": 69,
+        "rules_count": 47,
+        "status": "mined"
+      },
+      {
+        "segment_id": 5,
+        "segment_name": "Taste 5: Divided shoppers",
+        "total_baskets": 219367,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 153,
+        "rules_count": 257,
+        "status": "mined"
+      },
+      {
+        "segment_id": 6,
+        "segment_name": "Taste 6: Menswear shoppers",
+        "total_baskets": 76923,
+        "min_confidence": 0.05,
+        "min_cooccurrence_count": 150,
+        "effective_min_support": 0.01,
+        "frequent_itemsets_count": 126,
+        "rules_count": 183,
+        "status": "mined"
+      }
+    ]
+  }
+}

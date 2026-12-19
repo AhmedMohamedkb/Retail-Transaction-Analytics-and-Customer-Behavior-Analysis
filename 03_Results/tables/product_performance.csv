@@ -1,0 +1,501 @@
+product_id,product_name,aisle,department,product_group,colour,units,customers,revenue,avg_price,reorder_rate_pct,article_code
+706016001,"Jade HW Skinny Denim TRS, black",Trousers,Divided,Garment Lower body,Black,50287,32251,1631.732,0.03245,23.48,0706016001
+706016002,"Jade HW Skinny Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,35043,25485,1136.321,0.03243,16.56,0706016002
+372860001,"7p Basic Shaftless, black",Socks,Lingeries/Tights,Socks & Tights,Black,31718,25559,411.004,0.01296,12.41,0372860001
+610776002,"Tilly (1), black",T-shirt,Ladieswear,Garment Upper body,Black,30199,22571,244.102,0.00808,9.63,0610776002
+759871002,"Tilda tank, black",Vest top,Divided,Garment Upper body,Black,26329,21613,147.576,0.00561,8.34,0759871002
+464297007,"Greta Thong Mynta Low 3p, black",Underwear bottom,Lingeries/Tights,Underwear,Black,25025,18554,405.193,0.01619,13.76,0464297007
+372860002,"7p Basic Shaftless, white",Socks,Lingeries/Tights,Socks & Tights,White,24458,20038,297.285,0.01215,10.17,0372860002
+610776001,"Tilly (1), white",T-shirt,Ladieswear,Garment Upper body,White,22451,16854,181.382,0.00808,9.3,0610776001
+399223001,"Curvy Jeggings HW Ankle, black",Trousers,Divided,Garment Lower body,Black,22236,15929,686.485,0.03087,17.87,0399223001
+706016003,"Jade HW Skinny Denim TRS, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,21241,16235,692.196,0.03259,12.18,0706016003
+720125001,"SUPREME RW tights, black",Leggings/Tights,Sport,Garment Lower body,Black,21063,17611,683.607,0.03246,6.36,0720125001
+156231001,"Box 4p Tights, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,21013,10252,137.873,0.00656,23.68,0156231001
+562245046,"Luna skinny RW, black",Trousers,Ladieswear,Garment Lower body,Black,20719,16032,656.214,0.03167,10.03,0562245046
+562245001,"Luna skinny RW, black",Trousers,Ladieswear,Garment Lower body,Black,20464,14982,535.72,0.02618,11.34,0562245001
+351484002,"Lazer Razer Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,20415,14996,411.181,0.02014,9.78,0351484002
+399256001,"Skinny Ankle R.W Brooklyn, black",Trousers,Ladieswear,Garment Lower body,Black,20242,15047,326.665,0.01614,14.77,0399256001
+673396002,"Ringo hipbelt, black",Belt,Ladies Accessories,Accessories,Black,19834,17147,258.538,0.01304,6.84,0673396002
+568601006,"Mariette Blazer, black",Blazer,Ladieswear,Garment Upper body,Black,19379,15158,939.269,0.04847,9.14,0568601006
+448509014,"Perrie Slim Mom Denim TRS, blue",Trousers,Divided,Garment Lower body,Blue,19216,13843,781.478,0.04067,13.05,0448509014
+673677002,"Henry polo. (1), black",Sweater,Ladieswear,Garment Upper body,Black,19143,16694,406.846,0.02125,6.83,0673677002
+751471001,"Pluto RW slacks (1), black",Trousers,Ladieswear,Garment Lower body,Black,18263,14025,590.64,0.03234,10.38,0751471001
+608776002,"Scallop 5p Socks, black",Socks,Lingeries/Tights,Socks & Tights,Black,17886,14181,229.562,0.01283,11.88,0608776002
+160442007,"3p Sneaker Socks, black",Socks,Lingeries/Tights,Socks & Tights,Black,17866,9873,230.58,0.01291,24.31,0160442007
+688537004,"Simple as that Cheeky Tanga, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,17754,13924,289.948,0.01633,5.57,0688537004
+573716012,"Kanta slacks RW, black",Trousers,Ladieswear,Garment Lower body,Black,16690,12875,385.933,0.02312,9.36,0573716012
+158340001,"Highwaist 30 den 1p Tights, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,16533,8956,203.321,0.0123,18.71,0158340001
+590928001,"New Girl Push Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,15906,12108,463.793,0.02916,6.97,0590928001
+579541001,"Calista cardigan., black",Cardigan,Ladieswear,Garment Upper body,Black,15612,13490,253.47,0.01624,6.86,0579541001
+706016015,"Jade HW Skinny Denim TRS, dark grey",Trousers,Divided,Garment Lower body,Dark Grey,15571,11998,506.608,0.03254,12.63,0706016015
+554450001,"Julia RW Skinny Denim TRS, black",Trousers,Divided,Garment Lower body,Black,15245,10950,494.066,0.03241,14.96,0554450001
+599580017,"Timeless Midrise Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,15230,11956,248.477,0.01631,5.26,0599580017
+484398001,"SUPREME tights, black",Leggings/Tights,Sport,Garment Lower body,Black,15205,12153,363.826,0.02393,7.19,0484398001
+507909001,"Rebecca or Delphine shirt, white",Shirt,Ladieswear,Garment Upper body,White,15145,10904,360.773,0.02382,9.22,0507909001
+160442010,"3p Sneaker Socks, white",Socks,Lingeries/Tights,Socks & Tights,White,15091,8505,195.571,0.01296,22.56,0160442010
+562245018,"Luna skinny RW, blue",Trousers,Ladieswear,Garment Lower body,Blue,14873,11668,405.521,0.02727,9.54,0562245018
+741356002,"Pamela Shorts HW, blue",Shorts,Ladieswear,Garment Lower body,Blue,14454,10952,472.29,0.03268,9.64,0741356002
+684209004,"Simple as That Triangle Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,14378,11731,350.964,0.02441,4.97,0684209004
+111586001,"Shape Up 30 den 1p Tights, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,14191,7903,170.807,0.01204,19.41,0111586001
+636323001,"Skinny H.W Ankle Queens, black",Trousers,Divided,Garment Lower body,Black,13893,9947,224.118,0.01613,13.98,0636323001
+111593001,"Support 40 den 1p Tights, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,13888,7647,169.221,0.01218,21.33,0111593001
+572797001,"ESSENTIAL TANKTOP LACE TVP, black",Vest top,Ladieswear,Garment Upper body,Black,13692,9680,144.203,0.01053,9.47,0572797001
+783346001,"Primo slacks, black",Trousers,Ladieswear,Garment Lower body,Black,13631,10650,334.348,0.02453,8.36,0783346001
+565379001,"Moa tank, black",Vest top,Ladieswear,Garment Upper body,Black,13557,8500,106.819,0.00788,6.8,0565379001
+717490008,"Cat Tee., pink",T-shirt,Divided,Garment Upper body,Pink,13378,11871,109.637,0.0082,3.49,0717490008
+228257001,"20 den 2p Tights, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,13360,6775,100.898,0.00755,19.25,0228257001
+749699002,"Chestnut strap top, off white",Vest top,Ladieswear,Garment Upper body,Off White,12863,10691,315.143,0.0245,7.36,0749699002
+706016006,"Jade HW Skinny Denim TRS, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,12846,10392,417.91,0.03253,10.42,0706016006
+688537011,"Simple as that Cheeky Tanga, dark green",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Green,12778,10174,203.853,0.01595,6.11,0688537011
+399256005,"Skinny Ankle R.W Brooklyn, white",Trousers,Ladieswear,Garment Lower body,White,12540,9413,197.679,0.01576,9.64,0399256005
+678942001,"Harrison short sleeve top CN, black",Top,Ladieswear,Garment Upper body,Black,12519,10528,204.457,0.01633,9.37,0678942001
+759871001,"Tilda tank, white",Vest top,Divided,Garment Upper body,White,12226,10363,67.794,0.00555,5.71,0759871001
+600886001,"Timeless Highwaist, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,12083,9659,292.882,0.02424,4.21,0600886001
+695632002,"Gyda blouse, white",Blouse,Ladieswear,Garment Upper body,White,11974,9944,366.122,0.03058,6.76,0695632002
+572797002,"ESSENTIAL TANKTOP LACE TVP, white",Vest top,Ladieswear,Garment Upper body,White,11965,8665,125.645,0.0105,9.5,0572797002
+711053003,"Tess Tee., black",T-shirt,Divided,Garment Upper body,Black,11641,8982,150.961,0.01297,10.57,0711053003
+537116001,"Tara turtleneck top, black",Sweater,Ladieswear,Garment Upper body,Black,11598,9829,185.02,0.01595,4.29,0537116001
+179123001,"Long Leggings, black",Leggings/Tights,Ladieswear,Garment Lower body,Black,11518,7679,170.158,0.01477,13.69,0179123001
+749699001,"Chestnut strap top, black",Vest top,Ladieswear,Garment Upper body,Black,11515,9802,282.993,0.02458,6.01,0749699001
+685814001,"RICHIE HOOD, black",Hoodie,Menswear,Garment Upper body,Black,11358,9241,364.605,0.0321,8.04,0685814001
+684209013,"Simple as That Triangle Top, dark green",Bikini top,Lingeries/Tights,Swimwear,Dark Green,11315,9262,267.574,0.02365,4.83,0684209013
+536139006,"Alex Jogger (J), black",Pyjama bottom,Lingeries/Tights,Nightwear,Black,11296,9195,181.572,0.01607,8.86,0536139006
+841383002,"Vanessa 2-pack, black",Vest top,Ladieswear,Garment Upper body,Black,10986,7127,89.141,0.00811,5.6,0841383002
+719655001,"Greta Ch hipster ctn 3p, black",Underwear bottom,Lingeries/Tights,Underwear,Black,10979,8783,232.05,0.02114,9.82,0719655001
+723469001,"Kelly 2pk Melbourne push ct, black",Bra,Lingeries/Tights,Underwear,Black,10978,9272,266.525,0.02428,7.71,0723469001
+778064003,"Claudine t-shirt, white",T-shirt,Ladieswear,Garment Upper body,White,10913,7999,88.03,0.00807,8.53,0778064003
+507910001,"Isabella, white",Shirt,Ladieswear,Garment Upper body,White,10908,8414,257.568,0.02361,6.98,0507910001
+108775015,"Strap top, black",Vest top,Ladieswear,Garment Upper body,Black,10841,6885,88.263,0.00814,5.72,0108775015
+685816002,"RONNY REG RN T-SHIRT, black",T-shirt,Menswear,Garment Upper body,Black,10808,6918,87.313,0.00808,11.16,0685816002
+695632001,"Gyda blouse, black",Blouse,Ladieswear,Garment Upper body,Black,10805,9117,346.138,0.03203,5.47,0695632001
+554479001,"Ozzy Denim Shorts, black",Shorts,Divided,Garment Lower body,Black,10716,8359,257.367,0.02402,8.17,0554479001
+448509001,"Perrie Slim Mom Denim TRS, black",Trousers,Divided,Garment Lower body,Black,10649,7886,428.626,0.04025,10.89,0448509001
+803757001,"Bradley trousers, black",Trousers,Ladieswear,Garment Lower body,Black,10495,8393,169.405,0.01614,7.99,0803757001
+568597006,"Hayes slim trouser, black",Trousers,Ladieswear,Garment Lower body,Black,10485,8349,423.247,0.04037,8.06,0568597006
+778064001,"Claudine t-shirt, black",T-shirt,Ladieswear,Garment Upper body,Black,10463,7718,84.838,0.00811,6.99,0778064001
+554598001,"Nora T-shirt, black",T-shirt,Ladieswear,Garment Upper body,Black,10423,8455,169.663,0.01628,9.22,0554598001
+562245050,"Luna skinny RW, white",Trousers,Ladieswear,Garment Lower body,White,10394,7101,325.096,0.03128,10.94,0562245050
+685816001,"RONNY REG RN T-SHIRT, white",T-shirt,Menswear,Garment Upper body,White,10279,6424,82.905,0.00807,10.47,0685816001
+806388002,"Therese tee, white",T-shirt,Divided,Garment Upper body,White,10210,8272,132.197,0.01295,9.32,0806388002
+699080001,"Lazer Razer Padded Wire, black",Bikini top,Lingeries/Tights,Swimwear,Black,10172,8272,298.83,0.02938,5.56,0699080001
+539723005,"Jade Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,10151,8244,281.888,0.02777,7.27,0539723005
+565379002,"Moa tank, white",Vest top,Ladieswear,Garment Upper body,White,10137,6957,81.05,0.008,6.47,0565379002
+689109001,"Timeless Sports Top, beige",Bikini top,Lingeries/Tights,Swimwear,Beige,10107,6910,168.003,0.01662,13.81,0689109001
+599580038,"Timeless Midrise Brief, red",Swimwear bottom,Lingeries/Tights,Swimwear,Red,10083,7598,161.245,0.01599,8.15,0599580038
+768912001,"Long leggings update, black",Leggings/Tights,Ladieswear,Garment Lower body,Black,10059,6326,163.759,0.01628,16.92,0768912001
+806388001,"Therese tee, black",T-shirt,Divided,Garment Upper body,Black,10039,8141,130.211,0.01297,9.33,0806388001
+624486001,"Brit Baby Tee, black",T-shirt,Divided,Garment Upper body,Black,10029,8757,130.73,0.01304,5.38,0624486001
+611415001,"Charlotte Brazilian Aza.Low 2p, black",Underwear bottom,Lingeries/Tights,Underwear,Black,9996,8351,161.905,0.0162,7.99,0611415001
+759465001,"TILDA HIP BELT, black",Belt,Divided,Accessories,Black,9985,8525,108.342,0.01085,5.94,0759465001
+573085028,"Madison skinny HW, black",Trousers,Ladieswear,Garment Lower body,Black,9977,8104,324.955,0.03257,7.31,0573085028
+399223029,"Curvy Jeggings HW Ankle, black",Trousers,Divided,Garment Lower body,Black,9961,7333,317.847,0.03191,13.86,0399223029
+564786001,"KARIN sports bra, black",Bra,Sport,Underwear,Black,9924,8066,129.756,0.01307,5.42,0564786001
+436261001,"Control Top 30 den 1p Tights, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,9778,6696,123.493,0.01263,10.31,0436261001
+723529001,"Lazer Razer Adj. push triangle, black",Bikini top,Lingeries/Tights,Swimwear,Black,9772,7773,233.375,0.02388,5.52,0723529001
+730683001,"HAVANA HW tights, black",Leggings/Tights,Sport,Garment Lower body,Black,9763,8404,396.028,0.04056,6.06,0730683001
+733749001,"Cissi tube top, black",Top,Divided,Garment Upper body,Black,9738,8278,47.073,0.00483,5.88,0733749001
+753737001,"Twenty HW tapered, black",Trousers,Ladieswear,Garment Lower body,Black,9723,7826,379.499,0.03903,6.11,0753737001
+762846001,"Lucy blouse, white",Shirt,Ladieswear,Garment Upper body,White,9663,7981,234.573,0.02428,7.39,0762846001
+685813001,"PETAR SWEATSHIRT, black",Sweater,Menswear,Garment Upper body,Black,9579,7010,154.428,0.01612,10.47,0685813001
+716672001,"Jennifer Top, white",Vest top,Ladieswear,Garment Upper body,White,9394,8072,217.443,0.02315,6.04,0716672001
+599580055,"Timeless Midrise Brief, dark green",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Green,9387,7070,143.412,0.01528,8.92,0599580055
+599580020,"Timeless Midrise Brief, red",Swimwear bottom,Lingeries/Tights,Swimwear,Red,9344,7468,150.628,0.01612,4.61,0599580020
+579302001,"Clarence Push Wireless Farg, black",Bra,Lingeries/Tights,Underwear,Black,9323,7544,301.415,0.03233,7.39,0579302001
+554479005,"Ozzy Denim Shorts, light blue",Shorts,Divided,Garment Lower body,Light Blue,9316,7703,225.123,0.02417,5.36,0554479005
+787946002,"Moa 2 pack tank, black",Vest top,Ladieswear,Garment Upper body,Black,9314,7422,151.297,0.01624,5.78,0787946002
+664074001,"Charlie Top, black",Top,Ladieswear,Garment Upper body,Black,9294,8347,151.02,0.01625,4.28,0664074001
+554450027,"Julia RW Skinny Denim TRS, dark grey",Trousers,Divided,Garment Lower body,Dark Grey,9273,7207,283.699,0.03059,11.34,0554450027
+618800001,"Leona, black",Vest top,Ladieswear,Garment Upper body,Black,9240,7554,268.385,0.02905,6.17,0618800001
+736530007,"Hazelnut Push Melbourne, dark red",Bra,Lingeries/Tights,Underwear,Dark Red,9222,8204,222.93,0.02417,3.65,0736530007
+683662005,"Doris L/S, black",Top,Divided,Garment Upper body,Black,9191,8264,109.774,0.01194,2.67,0683662005
+762846008,"Lucy blouse, light pink",Shirt,Ladieswear,Garment Upper body,Light Pink,9122,7753,220.956,0.02422,6.21,0762846008
+656763001,"Kajsa HW, black",Shorts,Ladieswear,Garment Lower body,Black,9079,7707,212.549,0.02341,4.59,0656763001
+772902001,"Haze LS, black",Top,Divided,Garment Upper body,Black,8832,7542,110.834,0.01255,4.0,0772902001
+806388003,"Therese tee, beige",T-shirt,Divided,Garment Upper body,Beige,8803,7728,113.775,0.01292,5.42,0806388003
+692930001,"The Low Line Highwaist, beige",Swimwear bottom,Lingeries/Tights,Swimwear,Beige,8782,6280,145.99,0.01662,8.8,0692930001
+200182001,"40 den 2p Tights, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,8778,6183,96.748,0.01102,10.27,0200182001
+179950001,"Austin basic leather hip belt, black",Belt,Ladies Accessories,Accessories,Black,8724,7703,211.727,0.02427,5.91,0179950001
+685814003,"RICHIE HOOD, white",Hoodie,Menswear,Garment Upper body,White,8704,7365,279.149,0.03207,7.1,0685814003
+715624001,"Becka hoodie, black",Hoodie,Divided,Garment Upper body,Black,8616,7733,210.891,0.02448,2.9,0715624001
+539723001,"Jade Denim TRS, black",Trousers,Divided,Garment Lower body,Black,8601,6992,245.67,0.02856,7.85,0539723001
+599580052,"Timeless Midrise Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,8552,6629,139.204,0.01628,5.8,0599580052
+689109003,"Timeless Sports Top, dark green",Bikini top,Lingeries/Tights,Swimwear,Dark Green,8535,6057,139.733,0.01637,11.33,0689109003
+561445005,"Billie, black",T-shirt,Ladieswear,Garment Upper body,Black,8477,5722,68.341,0.00806,6.88,0561445005
+850917001,"Sadie Shirt, white",Shirt,Ladieswear,Garment Upper body,White,8448,6296,206.861,0.02449,6.28,0850917001
+568601007,"Mariette Blazer, dark blue",Blazer,Ladieswear,Garment Upper body,Dark Blue,8446,7254,384.814,0.04556,5.56,0568601007
+736870001,"Strap Top 2 pack, black",Vest top,Ladieswear,Garment Upper body,Black,8425,7087,135.655,0.0161,5.23,0736870001
+699081001,"Lazer Razer High Rise Hipster, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,8417,6667,206.815,0.02457,6.41,0699081001
+554450004,"Julia RW Skinny Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,8375,6900,268.977,0.03212,8.38,0554450004
+399223033,"Jeggings H.W, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,8361,6369,256.898,0.03073,14.51,0399223033
+507883009,"Ellen Thong (Malva) L 3pk, black",Underwear bottom,Lingeries/Tights,Underwear,Black,8318,6599,107.762,0.01296,8.73,0507883009
+796210001,"Enter HW leggings, black",Trousers,Ladieswear,Garment Lower body,Black,8295,6142,202.023,0.02435,8.56,0796210001
+611415005,"Charlotte Brazilian Aza.Low 2p, dark red",Underwear bottom,Lingeries/Tights,Underwear,Dark Red,8268,7447,133.844,0.01619,3.82,0611415005
+841383003,"Vanessa 2-pack, white",Vest top,Ladieswear,Garment Upper body,White,8172,5874,66.382,0.00812,6.05,0841383003
+714790020,"Mom Fit Ultra HW, blue",Trousers,Divided,Garment Lower body,Blue,8152,6388,381.869,0.04684,8.11,0714790020
+542402001,"Control Lt 40 den 2p Tights, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,8140,5933,109.183,0.01341,8.93,0542402001
+684209001,"Simple as That Triangle Top, red",Bikini top,Lingeries/Tights,Swimwear,Red,8139,6593,198.347,0.02437,4.81,0684209001
+470789001,"OP Brazilian 2p Low (Acacia), black",Underwear bottom,Lingeries/Tights,Underwear,Black,8137,5908,130.982,0.0161,13.54,0470789001
+717464001,"Nicky long., black",Vest top,Divided,Garment Upper body,Black,8066,3629,65.243,0.00809,14.09,0717464001
+573085004,"Madison skinny HW (1), blue",Trousers,Ladieswear,Garment Lower body,Blue,7992,6355,259.827,0.03251,8.43,0573085004
+712587003,"Bow HW paperwaist, black",Trousers,Ladieswear,Garment Lower body,Black,7990,6433,254.811,0.03189,5.47,0712587003
+575347003,"7pk basic R sneaker socks, black",Socks,Menswear,Socks & Tights,Black,7964,6602,102.942,0.01293,6.15,0575347003
+612481002,"ED Pamela (1), blue",Shorts,Ladieswear,Garment Lower body,Blue,7949,6267,182.488,0.02296,6.74,0612481002
+748355003,"Rose thong 7-pack(1), black",Underwear bottom,Divided,Underwear,Black,7890,6945,165.145,0.02093,3.64,0748355003
+189616006,"Heavy jsy long leg, black",Leggings/Tights,Divided,Garment Lower body,Black,7864,6377,117.858,0.01499,10.17,0189616006
+739144004,"Kelso HW fancy, black",Shorts,Ladieswear,Garment Lower body,Black,7860,6931,119.009,0.01514,3.08,0739144004
+767834001,"Strap Top., black",Vest top,Ladieswear,Garment Upper body,Black,7843,4372,62.752,0.008,7.86,0767834001
+655784001,"Noa skinny trouser, black",Trousers,Ladieswear,Garment Lower body,Black,7833,5967,253.87,0.03241,10.77,0655784001
+799365002,"Vintage Slim HW ankle consc., blue",Trousers,Divided,Garment Lower body,Blue,7774,6021,374.958,0.04823,9.74,0799365002
+795440001,"Juan, black",Vest top,Ladieswear,Garment Upper body,Black,7756,6607,184.042,0.02373,4.7,0795440001
+547780001,"Basic sweatpants, black",Trousers,Divided,Garment Lower body,Black,7715,6637,187.026,0.02424,6.31,0547780001
+591334003,"Flock (1), black",Sweater,Ladieswear,Garment Upper body,Black,7708,6781,123.742,0.01605,6.03,0591334003
+297067002,"Small dot 1p Tights, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,7679,5874,101.865,0.01327,10.28,0297067002
+717490010,"Cat Tee., white",T-shirt,Divided,Garment Upper body,White,7665,6838,62.616,0.00817,4.18,0717490010
+684341001,"Love Affair High Rise Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,7639,5902,136.141,0.01782,5.63,0684341001
+729928001,"JESSY JERSEY SKIRT, black",Skirt,Divided,Garment Lower body,Black,7636,6346,182.986,0.02396,6.1,0729928001
+554450036,"Julia RW Skinny Denim TRS, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,7611,5818,247.629,0.03254,10.86,0554450036
+688558001,"Brittany LS, black",Top,Divided,Garment Upper body,Black,7568,6480,122.299,0.01616,5.39,0688558001
+538699001,"V-neck strap top, black",Vest top,Ladieswear,Garment Upper body,Black,7548,5796,61.022,0.00808,6.59,0538699001
+610776033,"Tilly, off white",T-shirt,Ladieswear,Garment Upper body,Off White,7535,6977,60.795,0.00807,2.77,0610776033
+692930003,"The Low Line Highwaist, dark green",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Green,7529,5495,121.66,0.01616,8.46,0692930003
+767869001,"V-neck Strap Top., black",Vest top,Ladieswear,Garment Upper body,Black,7477,5428,59.856,0.00801,5.62,0767869001
+788261001,"Amanda Tank, black",Vest top,Ladieswear,Garment Upper body,Black,7455,4857,60.034,0.00805,5.85,0788261001
+684340001,"Love Affair Triangle Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,7368,5769,174.328,0.02366,5.01,0684340001
+785018003,"Shenzi LP, black",Top,Ladieswear,Garment Upper body,Black,7362,6473,117.681,0.01598,4.09,0785018003
+714790003,"Mom Fit Ultra HW, blue",Trousers,Divided,Garment Lower body,Blue,7353,5999,358.112,0.0487,6.83,0714790003
+762846006,"Lucy blouse, black",Shirt,Ladieswear,Garment Upper body,Black,7331,6079,179.331,0.02446,6.84,0762846006
+610776022,"Tilly, light beige",T-shirt,Ladieswear,Garment Upper body,Light Beige,7322,6852,59.369,0.00811,2.59,0610776022
+783346018,"Primo slacks, dark blue",Trousers,Ladieswear,Garment Lower body,Dark Blue,7311,5863,174.889,0.02392,7.45,0783346018
+253448003,"OP Push Melbourne^, light beige",Bra,Lingeries/Tights,Underwear,Light Beige,7307,6111,173.109,0.02369,9.37,0253448003
+752814003,"Milk RW slack, black",Trousers,Ladieswear,Garment Lower body,Black,7297,5782,237.267,0.03252,8.05,0752814003
+718278001,"Bird tee, black",T-shirt,Divided,Garment Upper body,Black,7293,6045,58.863,0.00807,4.44,0718278001
+355072001,"Anita Tank (1), black",Vest top,Divided,Garment Upper body,Black,7283,4358,51.753,0.00711,5.69,0355072001
+714790008,"Mom HW Ankle Consc, light blue",Trousers,Divided,Garment Lower body,Light Blue,7275,5568,337.745,0.04643,8.0,0714790008
+399087014,"S.Skinny L.W Epic, blue",Trousers,Divided,Garment Lower body,Blue,7270,4966,207.724,0.02857,19.45,0399087014
+760084003,"Victorville HW Pull-on TRS, black",Trousers,Divided,Garment Lower body,Black,7256,5577,178.551,0.02461,7.1,0760084003
+108775044,"Strap top, white",Vest top,Ladieswear,Garment Upper body,White,7250,5284,58.826,0.00811,4.6,0108775044
+599580014,"Timeless Midrise Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,7241,5413,104.112,0.01438,6.59,0599580014
+572998001,"Beverly HW Loose Mom Fit Dnm, blue",Trousers,Divided,Garment Lower body,Blue,7232,5720,327.526,0.04529,8.36,0572998001
+615141002,"Juanos, black",Top,Ladieswear,Garment Upper body,Black,7221,6247,159.596,0.0221,4.23,0615141002
+571706001,"Timeless High Rise Hipster, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,7172,5518,152.329,0.02124,5.43,0571706001
+507909003,"Rebecca or Delphine shirt, black",Shirt,Ladieswear,Garment Upper body,Black,7149,5290,170.681,0.02387,7.36,0507909003
+772005009,"Tilly., white",T-shirt,Ladieswear,Garment Upper body,White,7129,5371,56.681,0.00795,4.89,0772005009
+372860024,"Basic 7p Shaftless, light grey",Socks,Lingeries/Tights,Socks & Tights,Light Grey,7095,6236,87.644,0.01235,6.38,0372860024
+728162002,"Talia (1), white",T-shirt,Ladieswear,Garment Upper body,White,7081,5814,57.069,0.00806,6.18,0728162002
+600886011,"Timeless Highwaist, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,7075,5935,172.819,0.02443,3.42,0600886011
+739590002,"Timeles Cheeky Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,7067,5572,114.49,0.0162,3.6,0739590002
+697564010,"KELLY SHIRT, white",Shirt,Divided,Garment Upper body,White,7053,5979,113.064,0.01603,3.55,0697564010
+728162001,"Talia (1), black",T-shirt,Ladieswear,Garment Upper body,Black,7050,5740,57.012,0.00809,5.64,0728162001
+720125007,"SUPREME RW tights, black",Leggings/Tights,Sport,Garment Lower body,Black,7034,6282,229.048,0.03256,4.28,0720125007
+664405002,"Virgo Hip belt, black",Belt,Ladies Accessories,Accessories,Black,7014,6458,89.962,0.01283,3.83,0664405002
+687704001,"Embrace S.Skinny Ankle H.W, black",Trousers,Divided,Garment Lower body,Black,7011,5829,449.873,0.06417,9.33,0687704001
+573085043,"Madison skinny HW (1), blue",Trousers,Ladieswear,Garment Lower body,Blue,7008,5583,228.489,0.0326,8.26,0573085043
+578476001,"Vichy 5pkt slim trouser, black",Trousers,Ladieswear,Garment Lower body,Black,6966,5195,335.988,0.04823,16.2,0578476001
+658030011,"Push Up Jegging L.W, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,6965,5296,336.817,0.04836,13.9,0658030011
+399087010,"Super Skinny L.W Epic, blue",Trousers,Divided,Garment Lower body,Blue,6964,4371,158.171,0.02271,21.72,0399087010
+589599031,"Shake it in Balconette, red",Bikini top,Lingeries/Tights,Swimwear,Red,6959,5744,163.286,0.02346,4.79,0589599031
+640021005,"Perrie Trash HW Denim TRS, blue",Trousers,Divided,Garment Lower body,Blue,6899,5359,331.848,0.0481,9.89,0640021005
+866383001,"Push it Push Bra., black",Bikini top,Lingeries/Tights,Swimwear,Black,6831,5119,165.919,0.02429,10.15,0866383001
+605690001,"Buckle Up Cheeky Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,6734,5246,97.645,0.0145,5.77,0605690001
+658298001,"Skirt Mini, black",Skirt,Ladieswear,Garment Lower body,Black,6731,5494,212.076,0.03151,5.55,0658298001
+554598003,"Nora T-shirt, white",T-shirt,Ladieswear,Garment Upper body,White,6728,5694,106.633,0.01585,7.52,0554598003
+679854001,"Maja Cardigan TVP, black",Cardigan,Divided,Garment Upper body,Black,6719,5859,107.591,0.01601,5.71,0679854001
+791587001,"Speedy tee (C), black",Top,Sport,Garment Upper body,Black,6711,5832,165.325,0.02463,4.11,0791587001
+556539003,"Velvet scrunchie, pink",Hair ties,Ladies Accessories,Accessories,Pink,6685,6353,34.349,0.00514,2.37,0556539003
+727029001,"S Timeless High Wide Side Brie, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,6681,5185,134.211,0.02009,4.9,0727029001
+827968001,"Antonia heavy t-shirt, white",T-shirt,Ladieswear,Garment Upper body,White,6677,5441,109.168,0.01635,7.95,0827968001
+684209027,"Simple as That Triangle Top, red",Bikini top,Lingeries/Tights,Swimwear,Red,6675,5466,162.54,0.02435,3.85,0684209027
+179208001,"Control Top 100 den 1p Tights, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,6672,4488,85.657,0.01284,10.74,0179208001
+621381012,"Jade Trash HW Skinny Denim TRS, black",Trousers,Divided,Garment Lower body,Black,6663,5171,217.093,0.03258,9.5,0621381012
+408875001,"Goldie tank top, black",Vest top,Divided,Garment Upper body,Black,6646,5793,86.765,0.01306,4.41,0408875001
+123173001,"Control Top 50 den 1p Tights, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,6645,4236,80.809,0.01216,14.91,0123173001
+399201005,"Shaping Skinny H.W, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,6597,4910,389.324,0.05902,10.53,0399201005
+688105002,"Skirt Mini Bea, black",Skirt,Divided,Garment Lower body,Black,6597,5401,181.376,0.02749,5.28,0688105002
+355072002,"Anita Tank (1), white",Vest top,Divided,Garment Upper body,White,6586,4369,39.796,0.00604,6.06,0355072002
+680262001,"SUPREME tights, black",Leggings/Tights,Sport,Garment Lower body,Black,6578,5880,214.314,0.03258,3.38,0680262001
+568597007,"Hayes slim trouser, dark blue",Trousers,Ladieswear,Garment Lower body,Dark Blue,6575,5419,260.007,0.03954,7.46,0568597007
+719957006,"Ginger Ch hipster ctn 3p, black",Unknown,Lingeries/Tights,Unknown,Black,6568,5239,138.51,0.02109,7.27,0719957006
+758034001,"Ivory ch brazilian 5pk, black",Underwear bottom,Lingeries/Tights,Underwear,Black,6563,5712,160.207,0.02441,4.61,0758034001
+677930023,"Queen Sweater, white",Sweater,Divided,Garment Upper body,White,6549,5849,106.735,0.0163,3.08,0677930023
+824337001,"Perrie Slim HW Denim Shorts, blue",Shorts,Divided,Garment Lower body,Blue,6549,5176,198.589,0.03032,7.32,0824337001
+305931001,"Fake 1p Leggings, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,6545,4970,190.53,0.02911,9.7,0305931001
+673677004,"Henry polo (1), light beige",Sweater,Ladieswear,Garment Upper body,Light Beige,6529,5898,137.808,0.02111,4.3,0673677004
+717490002,"Cat Tee., white",T-shirt,Divided,Garment Upper body,White,6529,5300,52.452,0.00803,5.07,0717490002
+448509018,"Perrie Slim Mom Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,6527,4998,266.257,0.04079,8.66,0448509018
+554598047,"Nora T-shirt, dark blue",T-shirt,Ladieswear,Garment Upper body,Dark Blue,6522,5670,106.641,0.01635,7.37,0554598047
+516859008,"James basic hip belt, black",Belt,Ladies Accessories,Accessories,Black,6517,6048,84.149,0.01291,4.08,0516859008
+399256023,"Skinny Ankle R.W Brooklyn, light blue",Trousers,Ladieswear,Garment Lower body,Light Blue,6511,5610,105.451,0.0162,7.99,0399256023
+800691007,"Claudine rib t-shirt, white",T-shirt,Ladieswear,Garment Upper body,White,6508,5241,74.683,0.01148,7.39,0800691007
+636323002,"Skinny H.W Ankle Queens, white",Trousers,Divided,Garment Lower body,White,6478,5005,103.251,0.01594,7.21,0636323002
+715624010,"Becka hoodie, white",Hoodie,Divided,Garment Upper body,White,6476,5701,158.474,0.02447,3.37,0715624010
+621381001,"Jade Trash HW Skinny Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,6453,5371,208.754,0.03235,7.32,0621381001
+640021011,"Perrie Trash HW Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,6425,4875,313.93,0.04886,11.49,0640021011
+718278002,"Bird tee, white",T-shirt,Divided,Garment Upper body,White,6415,5340,50.288,0.00784,4.69,0718278002
+396135007,"Glamping, black",Shorts,Ladieswear,Garment Lower body,Black,6414,5240,101.404,0.01581,5.47,0396135007
+778064005,"Claudine, white",T-shirt,Ladieswear,Garment Upper body,White,6410,5176,50.068,0.00781,7.62,0778064005
+740519002,"SORRENTO RW trs, black",Trousers,Sport,Garment Lower body,Black,6407,4722,292.666,0.04568,13.74,0740519002
+148033001,"Nouvelle 1p Stay Up, black",Leggings/Tights,Lingeries/Tights,Garment Lower body,Black,6403,4289,70.036,0.01094,9.23,0148033001
+776237011,"Shake it in Balconette, red",Bikini top,Lingeries/Tights,Swimwear,Red,6399,5061,148.183,0.02316,6.14,0776237011
+399201022,"Shaping Skinny H.W, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,6318,4993,391.377,0.06195,9.14,0399201022
+355569001,"Nicky Long, black",Vest top,Divided,Garment Upper body,Black,6317,3661,42.951,0.0068,8.11,0355569001
+591334019,"Flock (1), dark blue",Sweater,Ladieswear,Garment Upper body,Dark Blue,6262,5526,99.439,0.01588,5.55,0591334019
+562245004,"Luna skinny RW, blue",Trousers,Ladieswear,Garment Lower body,Blue,6255,5037,136.506,0.02182,6.69,0562245004
+629758005,"Granny Tie Tanga, light blue",Swimwear bottom,Lingeries/Tights,Swimwear,Light Blue,6206,5026,104.773,0.01688,4.48,0629758005
+589599047,"Shake it in Balconette, black",Bikini top,Lingeries/Tights,Swimwear,Black,6199,4988,140.353,0.02264,5.82,0589599047
+399136009,"Shaping Skinny R.W., black",Trousers,Divided,Garment Lower body,Black,6198,4713,470.45,0.0759,12.22,0399136009
+688537001,"Simple as that Cheeky Tanga, red",Swimwear bottom,Lingeries/Tights,Swimwear,Red,6196,5069,85.854,0.01386,4.03,0688537001
+566140001,"Timeless Tie Tanga, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,6189,5225,92.893,0.01501,3.08,0566140001
+399201002,"Shaping Skinny H.W, black",Trousers,Divided,Garment Lower body,Black,6188,4321,496.565,0.08025,15.74,0399201002
+772773001,"Brody, black",T-shirt,Ladieswear,Garment Upper body,Black,6176,4532,49.742,0.00805,6.25,0772773001
+658030001,"Push Up Jegging L.W, black",Trousers,Divided,Garment Lower body,Black,6164,4572,298.242,0.04838,15.96,0658030001
+736531006,"Hazelnut Brazilian Azalea Low, dark red",Underwear bottom,Lingeries/Tights,Underwear,Dark Red,6153,4934,59.491,0.00967,3.9,0736531006
+759469001,"STAR western belt, black",Belt,Divided,Accessories,Black,6150,5131,98.901,0.01608,8.36,0759469001
+767862001,"Bob v-neck 2-pack, black",T-shirt,Ladieswear,Garment Upper body,Black,6143,5255,98.704,0.01607,4.21,0767862001
+554772002,"Bob V-neck, black",T-shirt,Ladieswear,Garment Upper body,Black,6124,4540,46.253,0.00755,5.42,0554772002
+610776028,"Tilly (1), grey",T-shirt,Ladieswear,Garment Upper body,Grey,6121,5354,49.781,0.00813,5.05,0610776028
+240561001,"Support 70 den 1p Tights, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,6107,3953,76.264,0.01249,14.59,0240561001
+717490001,"Cat Tee., black",T-shirt,Divided,Garment Upper body,Black,6087,4845,49.0,0.00805,5.09,0717490001
+557599022,"Samantha 2p Brazilian (Acacia), black",Underwear bottom,Lingeries/Tights,Underwear,Black,6084,4961,98.942,0.01626,6.02,0557599022
+739144003,"Kelso HW fancy, dark blue",Shorts,Ladieswear,Garment Lower body,Dark Blue,6056,5555,94.58,0.01562,2.87,0739144003
+189634001,"Long Leg Leggings, black",Leggings/Tights,Divided,Garment Lower body,Black,6052,4126,66.254,0.01095,9.85,0189634001
+603582001,"Tequila shorts (1), black",Shorts,Ladieswear,Garment Lower body,Black,6043,5285,78.704,0.01302,3.01,0603582001
+574109011,"Rachel LS TVP, black",Sweater,Divided,Garment Upper body,Black,6036,5469,146.329,0.02424,3.36,0574109011
+599580012,"Timeless Midrise Brief, white",Swimwear bottom,Lingeries/Tights,Swimwear,White,6024,4992,92.518,0.01536,4.44,0599580012
+781613006,"Jennifer, black",Blazer,Ladieswear,Garment Upper body,Black,6006,4802,288.962,0.04811,6.05,0781613006
+697054014,"Despacito 1, black",Blouse,Ladieswear,Garment Upper body,Black,5993,5384,143.735,0.02398,3.06,0697054014
+573716053,"Kanta slacks RW, white",Trousers,Ladieswear,Garment Lower body,White,5991,5261,141.815,0.02367,4.21,0573716053
+803772002,"Amanda Rib, white",Vest top,Ladieswear,Garment Upper body,White,5991,4536,68.524,0.01144,10.14,0803772002
+556539001,"Velvet scrunchie, black",Hair ties,Ladies Accessories,Accessories,Black,5985,5553,30.223,0.00505,3.27,0556539001
+675068002,"Melrose, white",Shirt,Ladieswear,Garment Upper body,White,5943,4877,143.313,0.02411,3.35,0675068002
+695545001,"Milk RW slacks, black",Trousers,Ladieswear,Garment Lower body,Black,5942,4492,181.572,0.03056,8.01,0695545001
+399256018,"Skinny Ankle R.W Brooklyn, blue",Trousers,Ladieswear,Garment Lower body,Blue,5908,4924,95.298,0.01613,8.61,0399256018
+636455003,"Jennifer (1), black",Blazer,Ladieswear,Garment Upper body,Black,5896,4944,284.826,0.04831,5.41,0636455003
+465655010,"Ginger Thong Maple Low 3p, black",Underwear bottom,Lingeries/Tights,Underwear,Black,5891,4732,95.804,0.01626,5.77,0465655010
+160442043,"3p Sneaker Socks, light grey",Socks,Lingeries/Tights,Socks & Tights,Light Grey,5890,3754,76.018,0.01291,19.8,0160442043
+757303012,"Honey seamless bra, black",Bra,Sport,Underwear,Black,5877,5095,171.16,0.02912,4.66,0757303012
+806388005,"Therese tee, beige",T-shirt,Divided,Garment Upper body,Beige,5874,5239,76.164,0.01297,4.17,0806388005
+673638001,"Son V-neck, black",Sweater,Ladieswear,Garment Upper body,Black,5864,5304,92.389,0.01576,3.49,0673638001
+717490064,"Cat Tee., black",T-shirt,Divided,Garment Upper body,Black,5854,5349,47.945,0.00819,2.78,0717490064
+720137001,"Cornelia Thong LP, black",Underwear bottom,Lingeries/Tights,Underwear,Black,5851,3504,18.14,0.0031,5.04,0720137001
+706016007,"Jade HW Skinny Denim TRS, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,5850,4975,141.491,0.02419,5.49,0706016007
+573937001,"ED Madison Skinny HW, black",Trousers,Ladieswear,Garment Lower body,Black,5848,3517,258.029,0.04412,24.96,0573937001
+351933001,"Kelly Lace Padded Idro 2p, white",Bra,Lingeries/Tights,Underwear,White,5847,5029,110.215,0.01885,5.96,0351933001
+278811006,"Hilly Biker 2pk HW LS, black",Underwear bottom,Lingeries/Tights,Underwear,Black,5835,5093,187.717,0.03217,6.21,0278811006
+795675001,"Gabbi tank/nina/nelia, black",Vest top,Divided,Garment Upper body,Black,5834,3883,46.726,0.00801,5.61,0795675001
+739144007,"Kelso HW fancy, black",Shorts,Ladieswear,Garment Lower body,Black,5829,5216,87.313,0.01498,3.07,0739144007
+399061008,"Jacket Slim, light blue",Jacket,Ladieswear,Garment Upper body,Light Blue,5817,4949,324.313,0.05575,6.43,0399061008
+800691008,"Claudine rib t-shirt, black",T-shirt,Ladieswear,Garment Upper body,Black,5807,4901,66.62,0.01147,4.87,0800691008
+573716050,"Kanta slacks RW, dark blue",Trousers,Ladieswear,Garment Lower body,Dark Blue,5804,4757,133.192,0.02295,6.51,0573716050
+487722001,"Charlotte Body Push Melbourne, black",Underwear body,Lingeries/Tights,Underwear,Black,5799,5038,228.287,0.03937,4.2,0487722001
+349301001,"GLASSIG ESPADRILLE, black",Ballerinas,Ladies Accessories,Shoes,Black,5798,4885,83.448,0.01439,5.51,0349301001
+751664001,"Space 5 pkt RW tregging, black",Trousers,Ladieswear,Garment Lower body,Black,5798,3996,142.452,0.02457,12.87,0751664001
+747939002,"Love Shack Cheeky Brief, off white",Swimwear bottom,Lingeries/Tights,Swimwear,Off White,5785,4406,88.956,0.01538,6.47,0747939002
+706016019,"Jade HW Skinny Denim TRS, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,5784,4751,186.323,0.03221,7.1,0706016019
+603584018,"Khloe RW, blue",Shorts,Ladieswear,Garment Lower body,Blue,5778,4727,170.089,0.02944,3.83,0603584018
+554477005,"Victoria RW Pull- On TRS, black",Trousers,Divided,Garment Lower body,Black,5775,4648,83.201,0.01441,7.3,0554477005
+610776026,"Tilly, off white",T-shirt,Ladieswear,Garment Upper body,Off White,5774,5117,47.112,0.00816,3.16,0610776026
+542464001,"Buckle Up Triangle Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5758,4266,132.332,0.02298,6.73,0542464001
+699075001,"Sweet and Bitter Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5751,4361,169.363,0.02945,6.42,0699075001
+776237020,"Shake it in Balconette, dark green",Bikini top,Lingeries/Tights,Swimwear,Dark Green,5751,4359,138.033,0.024,8.48,0776237020
+803757004,"Bradley., dark grey",Trousers,Ladieswear,Garment Lower body,Dark Grey,5750,4724,89.912,0.01564,5.84,0803757004
+679853001,"Sirpa Basic TVP, black",Sweater,Divided,Garment Upper body,Black,5739,5092,89.415,0.01558,3.72,0679853001
+715343003,"Lazer Razer Roundneck swimsuit, black",Swimsuit,Lingeries/Tights,Swimwear,Black,5733,4670,224.827,0.03922,6.11,0715343003
+253448001,"OP Push Melbourne^, black",Bra,Lingeries/Tights,Underwear,Black,5717,4612,136.783,0.02393,11.0,0253448001
+658298007,"Skirt Mini, light blue",Skirt,Ladieswear,Garment Lower body,Light Blue,5713,4499,196.974,0.03448,7.71,0658298007
+470789019,"OP Brazilian 2p Low (Acacia), light beige",Underwear bottom,Lingeries/Tights,Underwear,Light Beige,5691,4861,91.203,0.01603,6.3,0470789019
+684340002,"Love Affair Triangle Top, dark red",Bikini top,Lingeries/Tights,Swimwear,Dark Red,5688,4533,128.19,0.02254,4.87,0684340002
+832361001,"Mona, white",Top,Ladieswear,Garment Upper body,White,5687,5077,85.265,0.01499,3.24,0832361001
+316441001,"Lee (1), black",Top,Ladieswear,Garment Upper body,Black,5682,4268,91.899,0.01617,7.14,0316441001
+708021001,"PINKY Loose Fitted Tank, black",Vest top,Sport,Garment Upper body,Black,5660,4546,92.945,0.01642,6.65,0708021001
+759871004,"Tilda tank, pink",Vest top,Divided,Garment Upper body,Pink,5657,5186,32.598,0.00576,2.68,0759871004
+748269003,"Laura short sleeve polo, black",Top,Ladieswear,Garment Upper body,Black,5628,5022,131.582,0.02338,5.05,0748269003
+796210010,"Enter(1), black",Trousers,Ladieswear,Garment Lower body,Black,5622,4622,130.555,0.02322,5.09,0796210010
+678687001,"KARIN SPORTS BRA, black",Bra,Sport,Underwear,Black,5618,4714,97.075,0.01728,4.23,0678687001
+684341002,"Love Affair High Rise Brief, dark red",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Red,5611,4318,90.503,0.01613,6.44,0684341002
+610776040,"Tilly, black",T-shirt,Ladieswear,Garment Upper body,Black,5610,5074,44.427,0.00792,3.19,0610776040
+772773002,"Brody, white",T-shirt,Ladieswear,Garment Upper body,White,5608,4161,45.235,0.00807,6.91,0772773002
+660599002,"Baraboom (1), grey",Cardigan,Ladieswear,Garment Upper body,Grey,5602,5057,173.081,0.0309,4.93,0660599002
+684209014,"Simple as That Triangle Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5602,4478,124.605,0.02224,4.72,0684209014
+719530003,"Maja HW  WovenTRS, black",Trousers,Divided,Garment Lower body,Black,5602,4266,180.437,0.03221,10.85,0719530003
+732842001,"Embrace S.Skinny H.W Trash, black",Trousers,Divided,Garment Lower body,Black,5597,4462,362.102,0.0647,9.24,0732842001
+732842002,"Embrace S.Skinny H.W Trash, light blue",Trousers,Divided,Garment Lower body,Light Blue,5596,4597,355.806,0.06358,8.15,0732842002
+778064028,"Claudine, off white",T-shirt,Ladieswear,Garment Upper body,Off White,5593,4953,41.181,0.00736,3.36,0778064028
+524529004,"Olga Tank TVP, black",Vest top,Divided,Garment Upper body,Black,5592,5155,91.128,0.0163,2.81,0524529004
+739590032,"Timeless Cheeky Brief, light blue",Swimwear bottom,Lingeries/Tights,Swimwear,Light Blue,5577,4443,91.252,0.01636,7.05,0739590032
+661306008,"Enter treggings, yellowish brown",Trousers,Ladieswear,Garment Lower body,Yellowish Brown,5552,4684,87.323,0.01573,5.74,0661306008
+664319021,"Tiblisi paperwaist tapered, black",Trousers,Ladieswear,Garment Lower body,Black,5549,4749,134.473,0.02423,3.69,0664319021
+516000001,"Agnes LS R-neck, white",T-shirt,Ladieswear,Garment Upper body,White,5545,3947,61.105,0.01102,8.12,0516000001
+759871003,"Tilda tank, grey",Vest top,Divided,Garment Upper body,Grey,5527,4931,31.46,0.00569,4.27,0759871003
+399136004,"Shaping Skinny R.W., dark blue",Trousers,Divided,Garment Lower body,Dark Blue,5521,4207,326.468,0.05913,11.38,0399136004
+756318001,"Lindsay Kimono (W), black",Robe,Lingeries/Tights,Underwear,Black,5514,5113,221.777,0.04022,2.57,0756318001
+810838010,"Apollo seamless HW tights, black",Leggings/Tights,Sport,Garment Lower body,Black,5514,4796,222.164,0.04029,5.79,0810838010
+629420007,"claudine, white",T-shirt,Ladieswear,Garment Upper body,White,5504,4486,44.736,0.00813,7.89,0629420007
+778064004,"Claudine, black",T-shirt,Ladieswear,Garment Upper body,Black,5501,4600,43.622,0.00793,5.43,0778064004
+658030020,"Push Up Jegging L.W, black",Trousers,Divided,Garment Lower body,Black,5494,4266,266.055,0.04843,14.25,0658030020
+589222005,"Skinny H.W Air, blue",Trousers,Divided,Garment Lower body,Blue,5490,4093,119.765,0.02182,9.71,0589222005
+609719001,"Lazer Razer Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5475,4201,60.247,0.011,7.67,0609719001
+700701001,"OP T-shirt Milano, light beige",Unknown,Lingeries/Tights,Unknown,Light Beige,5474,4467,131.741,0.02407,7.23,0700701001
+562245062,"Luna skinny RW, dark grey",Trousers,Ladieswear,Garment Lower body,Dark Grey,5471,4627,166.964,0.03052,5.51,0562245062
+759871025,"Tilda tank, white",Vest top,Divided,Garment Upper body,White,5470,4757,35.643,0.00652,2.88,0759871025
+678342001,"Lima SS., black",T-shirt,Divided,Garment Upper body,Black,5450,3673,38.67,0.0071,3.21,0678342001
+799365011,"Vintage Slim HW ankle consc., blue",Trousers,Divided,Garment Lower body,Blue,5448,4210,262.843,0.04825,9.31,0799365011
+589222001,"Skinny H.W Air, black",Trousers,Divided,Garment Lower body,Black,5432,3952,127.638,0.0235,8.5,0589222001
+570003002,"VICTOR SLIM VN T-SHIRT, white",T-shirt,Menswear,Garment Upper body,White,5428,3092,69.845,0.01287,8.82,0570003002
+559633001,"Plain Jane Padded Swimsuit, black",Swimsuit,Lingeries/Tights,Swimwear,Black,5425,4356,216.361,0.03988,4.85,0559633001
+294008002,"HM+ Cora tee, black",Costumes,Ladieswear,Garment Full body,Black,5420,3905,87.259,0.0161,15.51,0294008002
+664319001,"Tiblisi paperwaist tapered, black",Trousers,Ladieswear,Garment Lower body,Black,5416,4484,118.648,0.02191,4.98,0664319001
+854043005,"Trailmix Seamless bralette, black",Bra,Sport,Underwear,Black,5416,4703,157.285,0.02904,4.87,0854043005
+754404004,"Desert Sport Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5403,4034,131.566,0.02435,5.95,0754404004
+712216001,"Prima, black",Vest top,Ladieswear,Garment Upper body,Black,5402,4418,102.539,0.01898,6.46,0712216001
+519583013,"Skinny R.W Chic, white",Trousers,Divided,Garment Lower body,White,5400,3750,66.623,0.01234,11.51,0519583013
+803468002,"Inga 7p Ct Thong, black",Underwear bottom,Lingeries/Tights,Underwear,Black,5388,4688,131.366,0.02438,4.46,0803468002
+748355002,"Rose thong 7-pack(1), light orange",Underwear bottom,Divided,Underwear,Light Orange,5386,4938,112.306,0.02085,2.74,0748355002
+811925009,"Knot Bitter Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5386,3986,157.041,0.02916,5.23,0811925009
+756322001,"Lindsay N-slip (W), black",Night gown,Lingeries/Tights,Nightwear,Black,5385,4530,131.22,0.02437,4.77,0756322001
+590928011,"New Girl Push Top, dark blue",Bikini top,Lingeries/Tights,Swimwear,Dark Blue,5372,3999,156.518,0.02914,6.13,0590928011
+759814009,"Sky HW jogger, black",Trousers,Divided,Garment Lower body,Black,5372,4308,174.438,0.03247,7.55,0759814009
+589599033,"Shake it in Balconette, black",Bikini top,Lingeries/Tights,Swimwear,Black,5362,4392,118.45,0.02209,5.08,0589599033
+744786001,"Nicole Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,5358,4158,158.645,0.02961,4.85,0744786001
+516903005,"Sally Structure TVP, yellow",Sweater,Divided,Garment Upper body,Yellow,5343,4999,148.762,0.02784,2.27,0516903005
+673638007,"Son V-neck, light beige",Sweater,Ladieswear,Garment Upper body,Light Beige,5338,4698,80.263,0.01504,4.06,0673638007
+469137001,"Juan lace strap top, black",Top,Ladieswear,Garment Upper body,Black,5328,4555,132.139,0.0248,5.26,0469137001
+733097001,"Saga body, black",Bodysuit,Ladieswear,Garment Upper body,Black,5321,4749,83.562,0.0157,3.55,0733097001
+554450019,"Julia Denim RW TRS, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,5309,4282,159.451,0.03003,8.7,0554450019
+770315005,"Alpha essential top, black",Top,Ladieswear,Garment Upper body,Black,5306,4858,86.369,0.01628,3.8,0770315005
+559616001,"Timeless Push Triangle(1), black",Bikini top,Lingeries/Tights,Swimwear,Black,5304,4258,102.557,0.01934,5.46,0559616001
+688537021,"Simple as that Cheeky Tanga, red",Swimwear bottom,Lingeries/Tights,Swimwear,Red,5296,4399,86.299,0.0163,3.47,0688537021
+806225002,"All That Jazz Push Up Bra, black",Bikini top,Lingeries/Tights,Swimwear,Black,5287,4217,129.75,0.02454,5.83,0806225002
+716672003,"Jennifer Top, black",Vest top,Ladieswear,Garment Upper body,Black,5280,4682,124.944,0.02366,4.66,0716672003
+589748001,"Bella waistbelt, black",Belt,Ladies Accessories,Accessories,Black,5279,4591,76.833,0.01455,5.94,0589748001
+120129001,"Babette long, black",Leggings/Tights,Ladieswear,Garment Lower body,Black,5275,3658,84.905,0.0161,13.11,0120129001
+768759001,"Jalin linen(1), black",Vest top,Ladieswear,Garment Upper body,Black,5262,4482,111.747,0.02124,6.86,0768759001
+678942032,"Harrison (1), off white",Sweater,Ladieswear,Garment Upper body,Off White,5254,4652,85.515,0.01628,6.4,0678942032
+688558002,"Brittany LS, white",Top,Divided,Garment Upper body,White,5254,4449,83.588,0.01591,4.36,0688558002
+473954008,"OP Cheeky hipster 2p, black",Unknown,Lingeries/Tights,Unknown,Black,5252,3796,85.084,0.0162,11.62,0473954008
+723469002,"Kelly Push (Melbourne) ctn 2p, light beige",Bra,Lingeries/Tights,Underwear,Light Beige,5246,4478,128.026,0.0244,5.51,0723469002
+706016004,"Jade HW Skinny Denim TRS, light blue",Trousers,Divided,Garment Lower body,Light Blue,5225,4532,165.992,0.03177,6.4,0706016004
+700701002,"OP T-shirt Milano, black",Unknown,Lingeries/Tights,Unknown,Black,5221,4025,126.646,0.02426,9.39,0700701002
+712587004,"Bow HW paperwaist, black",Trousers,Ladieswear,Garment Lower body,Black,5216,4157,144.652,0.02773,6.71,0712587004
+506098007,"Liza Push Melbourne 2pk, light beige",Bra,Lingeries/Tights,Underwear,Light Beige,5207,4543,150.314,0.02887,6.19,0506098007
+717490017,"Cat Tee., light orange",T-shirt,Divided,Garment Upper body,Light Orange,5203,4688,42.087,0.00809,2.07,0717490017
+629420001,"claudine, white",T-shirt,Ladieswear,Garment Upper body,White,5201,3849,42.66,0.0082,6.67,0629420001
+573085033,"Madison skinny HW (1), blue",Trousers,Ladieswear,Garment Lower body,Blue,5200,4149,130.202,0.02504,6.76,0573085033
+529953007,"Peggy Trouser, black",Trousers,Divided,Garment Lower body,Black,5194,3899,168.324,0.03241,9.75,0529953007
+688432001,"Long leggings 2-pack, black",Leggings/Tights,Ladieswear,Garment Lower body,Black,5192,4138,129.217,0.02489,10.61,0688432001
+614854005,"Fiona brazilian (Acacia) 4p, black",Underwear bottom,Lingeries/Tights,Underwear,Black,5183,4171,82.825,0.01598,8.73,0614854005
+716348001,"Marcie(1), black",Dress,Ladieswear,Garment Full body,Black,5182,4314,118.415,0.02285,5.39,0716348001
+762846007,"Lucy blouse, light beige",Shirt,Ladieswear,Garment Upper body,Light Beige,5158,4520,126.166,0.02446,6.05,0762846007
+608776003,"Scallop 5p Socks, black",Socks,Lingeries/Tights,Socks & Tights,Black,5152,4446,59.035,0.01146,4.49,0608776003
+401044004,"Cora Dress, black",Dress,Divided,Garment Full body,Black,5149,4119,193.666,0.03761,6.04,0401044004
+811887001,"Timeless Thong, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,5143,3920,66.729,0.01297,5.61,0811887001
+730683041,"HAVANA HW tights, black",Leggings/Tights,Sport,Garment Lower body,Black,5138,4368,202.686,0.03945,4.23,0730683041
+399087030,"S.Skinny L.W Epic, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,5135,3353,164.562,0.03205,19.36,0399087030
+788261004,"Amanda Tank, white",Vest top,Ladieswear,Garment Upper body,White,5134,3711,41.798,0.00814,5.38,0788261004
+795440003,"Juan, light beige",Vest top,Ladieswear,Garment Upper body,Light Beige,5127,4454,111.616,0.02177,4.36,0795440003
+816563001,"Drizzle, black",Trousers,Ladieswear,Garment Lower body,Black,5125,4186,124.541,0.0243,6.35,0816563001
+758064001,"LS Reggipetto Triangle Top, greenish khaki",Bikini top,Lingeries/Tights,Swimwear,Greenish Khaki,5123,3859,167.005,0.0326,4.67,0758064001
+780297001,"Charlotte bralette laguna opt2, black",Bra,Lingeries/Tights,Underwear,Black,5121,4486,124.676,0.02435,4.49,0780297001
+827968004,"Antonia heavy t-shirt, black",T-shirt,Ladieswear,Garment Upper body,Black,5121,4287,83.842,0.01637,5.78,0827968004
+677930066,"Queen Sweater, black",Sweater,Divided,Garment Upper body,Black,5107,4563,82.616,0.01618,3.33,0677930066
+559616013,"Timeless Push Triangle(1), black",Bikini top,Lingeries/Tights,Swimwear,Black,5092,4383,122.628,0.02408,3.61,0559616013
+563519008,"Simba rib, black",Top,Ladieswear,Garment Upper body,Black,5062,4622,122.347,0.02417,3.77,0563519008
+547780003,"Basic sweatpants, grey",Trousers,Divided,Garment Lower body,Grey,5037,4432,122.384,0.0243,5.04,0547780003
+599580024,"Timeless Midrise Brief, dark blue",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Blue,5034,3959,67.255,0.01336,4.79,0599580024
+736573002,"Desert Highline Braz. Cheeky, dark red",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Red,5020,4055,121.281,0.02416,5.19,0736573002
+446224002,"Maja Cardigan, black",Cardigan,Divided,Garment Upper body,Black,5018,4419,55.379,0.01104,3.93,0446224002
+188183001,"Spanx alot shape Swimsuit, black",Swimsuit,Lingeries/Tights,Swimwear,Black,5017,3832,246.14,0.04906,7.39,0188183001
+570002002,"ROY SLIM RN T-SHIRT, white",T-shirt,Menswear,Garment Upper body,White,5016,3138,64.796,0.01292,8.62,0570002002
+743098001,"Flirty Linnea necklace, gold",Necklace,Ladies Accessories,Accessories,Gold,5007,4716,39.335,0.00786,3.14,0743098001
+697091002,"Vivaldi, black",Shorts,Ladieswear,Garment Lower body,Black,5001,4411,121.085,0.02421,2.84,0697091002
+598755001,"TAZ LONG RN T-SHIRT, black",T-shirt,Menswear,Garment Upper body,Black,5000,3418,64.85,0.01297,13.12,0598755001
+590928023,"New Girl Push Top, yellow",Bikini top,Lingeries/Tights,Swimwear,Yellow,4998,3778,145.717,0.02916,7.13,0590928023
+224606019,"Flora hip belt (1), black",Belt,Ladies Accessories,Accessories,Black,4991,4668,40.014,0.00802,3.45,0224606019
+756633001,"Tequila shorts denim/fancy, grey",Shorts,Ladieswear,Garment Lower body,Grey,4989,4275,122.126,0.02448,3.26,0756633001
+659832001,"Leonora off-shoulder, black",Top,Divided,Garment Upper body,Black,4988,4311,56.808,0.01139,4.03,0659832001
+624486002,"Brit Baby Tee, white",T-shirt,Divided,Garment Upper body,White,4973,4397,64.721,0.01301,4.58,0624486002
+608458001,"Band leggings, black",Leggings/Tights,Ladieswear,Garment Lower body,Black,4972,3172,76.083,0.0153,16.22,0608458001
+189616008,"Heavy jsy long leg, black",Leggings/Tights,Divided,Garment Lower body,Black,4956,4114,71.896,0.01451,7.2,0189616008
+457892003,"Fox (1), black",Leggings/Tights,Ladieswear,Garment Lower body,Black,4936,3756,118.785,0.02407,14.96,0457892003
+490176001,"Daiquiri Pull- On TRS, black",Trousers,Divided,Garment Lower body,Black,4936,3895,91.199,0.01848,6.23,0490176001
+559630013,"Timeless Triangle Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,4936,3713,119.19,0.02415,7.57,0559630013
+448515001,"Kendall RW Denim TRS, blue",Trousers,Divided,Garment Lower body,Blue,4929,3923,122.729,0.0249,6.73,0448515001
+658030006,"Push Up Jegging L.W, black",Trousers,Divided,Garment Lower body,Black,4925,3460,234.794,0.04767,15.75,0658030006
+827635001,"Marais, black",Blazer,Ladieswear,Garment Upper body,Black,4922,4008,238.98,0.04855,4.73,0827635001
+805000001,"Norway hood jacket, black",Hoodie,Sport,Garment Upper body,Black,4914,4206,240.215,0.04888,4.34,0805000001
+827411001,"Chubba Chubb Highwaist brazili, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4913,3888,119.706,0.02437,3.86,0827411001
+111565001,"20 den 1p Stockings, black",Underwear Tights,Lingeries/Tights,Socks & Tights,Black,4911,3585,33.905,0.0069,6.3,0111565001
+769748002,"HEAVEN shaping HW tight, black",Leggings/Tights,Sport,Garment Lower body,Black,4910,4066,238.545,0.04858,7.74,0769748002
+590928022,"New Girl Push Top, dark blue",Bikini top,Lingeries/Tights,Swimwear,Dark Blue,4903,3576,142.935,0.02915,7.81,0590928022
+579541004,"Calista (1), dark blue",Cardigan,Ladieswear,Garment Upper body,Dark Blue,4901,4350,79.603,0.01624,5.43,0579541004
+682550001,"Uno Hood (1), black",Hoodie,Divided,Garment Upper body,Black,4889,4165,158.121,0.03234,3.23,0682550001
+697054003,"Despacito, white",Blouse,Ladieswear,Garment Upper body,White,4856,4210,113.343,0.02334,4.1,0697054003
+559630026,"Timeless Triangle Top, dark green",Bikini top,Lingeries/Tights,Swimwear,Dark Green,4848,3740,112.998,0.02331,6.59,0559630026
+711053009,"Tess Tee., pink",T-shirt,Divided,Garment Upper body,Pink,4848,4253,62.054,0.0128,5.02,0711053009
+656763007,"Kajsa HW, dark blue",Shorts,Ladieswear,Garment Lower body,Dark Blue,4842,4166,112.543,0.02324,3.36,0656763007
+714824001,"Estelle strap dress, black",Dress,Divided,Garment Full body,Black,4839,3703,158.079,0.03267,10.77,0714824001
+756633003,"Tequila shorts denim/fancy, dark grey",Shorts,Ladieswear,Garment Lower body,Dark Grey,4831,4378,111.866,0.02316,2.34,0756633003
+429313006,"Charlotte SP Andes, dark red",Bra,Lingeries/Tights,Underwear,Dark Red,4828,4340,129.026,0.02672,4.05,0429313006
+568808001,"Vermont Summer Slacks, black",Trousers,Ladieswear,Garment Lower body,Black,4827,4079,194.895,0.04038,6.62,0568808001
+561445006,"Billie, white",T-shirt,Ladieswear,Garment Upper body,White,4822,3518,37.866,0.00785,6.73,0561445006
+612935009,"Karma dress, black",Dress,Ladieswear,Garment Full body,Black,4819,4414,156.258,0.03243,2.39,0612935009
+603145001,"Angela hipster, black",Underwear bottom,Divided,Underwear,Black,4817,3709,75.557,0.01569,7.92,0603145001
+783346020,"Primo slacks, black",Trousers,Ladieswear,Garment Lower body,Black,4817,3956,117.098,0.02431,5.63,0783346020
+757915002,"Swish Super Push, black",Bikini top,Lingeries/Tights,Swimwear,Black,4809,3969,109.509,0.02277,5.12,0757915002
+688537012,"Simple as that Cheeky Tanga, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4802,3733,72.894,0.01518,5.92,0688537012
+742924002,"C Montauk Highwaist Brazilian, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4801,3949,77.321,0.01611,3.21,0742924002
+742933003,"C Jackpot Swimsuit, black",Swimsuit,Lingeries/Tights,Swimwear,Black,4793,3939,110.059,0.02296,3.5,0742933003
+859125001,"Hercules shirt, white",Shirt,Ladieswear,Garment Upper body,White,4793,4153,144.204,0.03009,5.85,0859125001
+794575001,"Sascha pullover hoodie, black",Hoodie,Divided,Garment Upper body,Black,4772,4167,152.508,0.03196,4.69,0794575001
+721298001,"Salvador dress, black",Dress,Divided,Garment Full body,Black,4771,3977,116.369,0.02439,6.27,0721298001
+599580046,"Timeless Midrise Brief, blue",Swimwear bottom,Lingeries/Tights,Swimwear,Blue,4749,3829,77.572,0.01633,4.11,0599580046
+817472002,"Kelso, light beige",Shorts,Ladieswear,Garment Lower body,Light Beige,4749,4203,75.08,0.01581,3.65,0817472002
+759482001,"EVA eyelet belt (W), black",Belt,Divided,Accessories,Black,4735,3964,76.236,0.0161,7.92,0759482001
+758050001,"LS Olivia Cheeky Tanga, light beige",Swimwear bottom,Lingeries/Tights,Swimwear,Light Beige,4732,3585,108.911,0.02302,5.53,0758050001
+832361002,"Mona, black",Top,Ladieswear,Garment Upper body,Black,4730,4258,76.011,0.01607,2.94,0832361002
+243937001,"Straight Edge 5p Socks, black",Socks,Lingeries/Tights,Socks & Tights,Black,4722,4196,74.702,0.01582,5.64,0243937001
+733267001,"Sibling HW, white",Shorts,Ladieswear,Garment Lower body,White,4718,4038,151.482,0.03211,4.56,0733267001
+519583008,"Skinny R.W Chic, dark blue",Trousers,Divided,Garment Lower body,Dark Blue,4716,3366,141.451,0.02999,11.98,0519583008
+189616001,"Tina leggings, black",Leggings/Tights,Divided,Garment Lower body,Black,4709,3550,70.992,0.01508,11.12,0189616001
+685813002,"PETAR SWEATSHIRT, grey",Sweater,Menswear,Garment Upper body,Grey,4705,3895,75.381,0.01602,7.31,0685813002
+733027005,"Tove, dark orange",Top,Ladieswear,Garment Upper body,Dark Orange,4705,4301,50.025,0.01063,1.96,0733027005
+762063001,"Havana dress SPEED, light beige",Dress,Divided,Garment Full body,Light Beige,4698,3580,171.152,0.03643,10.66,0762063001
+529008045,"Hazelnut Push Melbourne, red",Bra,Lingeries/Tights,Underwear,Red,4696,4346,110.837,0.0236,2.4,0529008045
+599580028,"Timeless Midrise Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4689,3695,74.731,0.01594,4.3,0599580028
+539723003,"Jade Denim TRS, dark grey",Trousers,Divided,Garment Lower body,Dark Grey,4687,4071,146.146,0.03118,4.55,0539723003
+752814004,"Milk RW slack, yellowish brown",Trousers,Ladieswear,Garment Lower body,Yellowish Brown,4687,3686,148.558,0.0317,9.59,0752814004
+652924004,"&DENIM Jeggings HW, black",Trousers,Ladieswear,Garment Lower body,Black,4664,2966,188.331,0.04038,23.77,0652924004
+562245093,"Luna skinny RW, black",Trousers,Ladieswear,Garment Lower body,Black,4660,3788,149.038,0.03198,6.28,0562245093
+562245064,"Luna skinny RW, light blue",Trousers,Ladieswear,Garment Lower body,Light Blue,4655,3855,120.07,0.02579,5.93,0562245064
+758049001,"LS Olivia Triangle Top, light beige",Bikini top,Lingeries/Tights,Swimwear,Light Beige,4651,3549,130.806,0.02812,4.83,0758049001
+373506001,"Trainer 3p sock, black",Socks,Lingeries/Tights,Socks & Tights,Black,4650,3693,58.964,0.01268,7.61,0373506001
+717884003,"Danny Tie Brief, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4647,3737,75.86,0.01632,3.04,0717884003
+758060001,"LS Reggipetto Tie Tanga, greenish khaki",Swimwear bottom,Lingeries/Tights,Swimwear,Greenish Khaki,4642,3575,113.484,0.02445,4.77,0758060001
+751471016,"Pluto RW slacks (1), black",Trousers,Ladieswear,Garment Lower body,Black,4641,3915,150.893,0.03251,5.21,0751471016
+711440001,"Emerald (1), black",Sweater,Ladieswear,Garment Upper body,Black,4634,3911,150.185,0.03241,6.01,0711440001
+729860002,"Skirt Shine, black",Skirt,Divided,Garment Lower body,Black,4634,3561,186.446,0.04023,7.79,0729860002
+599580041,"Timeless Midrise Brief, dark grey",Swimwear bottom,Lingeries/Tights,Swimwear,Dark Grey,4625,3386,75.918,0.01641,7.99,0599580041
+697091007,"Vivaldi, greenish khaki",Shorts,Ladieswear,Garment Lower body,Greenish Khaki,4624,4105,141.912,0.03069,3.46,0697091007
+720504001,"Skinny 5pkt Lowprice, black",Trousers,Menswear,Garment Lower body,Black,4622,3412,150.172,0.03249,12.78,0720504001
+536139010,"Alex Trs (J), light grey",Pyjama bottom,Lingeries/Tights,Nightwear,Light Grey,4619,4140,73.306,0.01587,4.06,0536139010
+736681001,"Brooke Shorts R.W, black",Shorts,Divided,Garment Lower body,Black,4619,3814,74.592,0.01615,5.31,0736681001
+713253003,"Everlacing Love Highwaist, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4612,3722,101.902,0.02209,4.02,0713253003
+664074007,"Charlie Top, white",Top,Ladieswear,Garment Upper body,White,4608,4237,74.681,0.01621,3.62,0664074007
+733803001,"Racing shorts, black",Shorts,Divided,Garment Lower body,Black,4606,3825,59.808,0.01298,3.94,0733803001
+458543001,"Lazer Razer Push Up, black",Bikini top,Lingeries/Tights,Swimwear,Black,4605,3680,119.408,0.02593,5.06,0458543001
+573716049,"Kanta slacks RW, greenish khaki",Trousers,Ladieswear,Garment Lower body,Greenish Khaki,4595,3880,108.441,0.0236,7.2,0573716049
+692226003,"Anita Tank, black",Vest top,Divided,Garment Upper body,Black,4592,2923,36.859,0.00803,5.86,0692226003
+700758001,"Charlotte Padded Soft Bra H&E, black",Bra,Lingeries/Tights,Underwear,Black,4592,4128,95.924,0.02089,3.84,0700758001
+557994003,"Liza 2p padded wireless rio mc, black",Bra,Lingeries/Tights,Underwear,Black,4587,3967,134.367,0.02929,5.23,0557994003
+351484027,"Lazer Razer Brief, red",Swimwear bottom,Lingeries/Tights,Swimwear,Red,4569,3451,96.295,0.02108,7.58,0351484027
+529012025,"Hazelnut Brazilian Acacia Low, dark red",Underwear bottom,Lingeries/Tights,Underwear,Dark Red,4562,3653,43.561,0.00955,4.65,0529012025
+809961002,"CINDY tights conscious, black",Leggings/Tights,Sport,Garment Lower body,Black,4558,4047,149.319,0.03276,4.51,0809961002
+852174001,"Firepower seamless bralette, black",Bra,Sport,Underwear,Black,4558,3846,110.43,0.02423,5.97,0852174001
+399136011,"Shaping Skinny R.W, dark green",Trousers,Divided,Garment Lower body,Dark Green,4547,3660,242.117,0.05325,8.32,0399136011
+399223035,"Jeggings H.W, blue",Trousers,Divided,Garment Lower body,Blue,4539,3594,140.227,0.03089,11.22,0399223035
+883033002,"CS Paula dress, white",Dress,Ladieswear,Garment Full body,White,4536,3818,128.299,0.02828,7.98,0883033002
+684209006,"Simple as That Triangle Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,4534,3534,110.348,0.02434,5.66,0684209006
+790096001,"Lage, black",Top,Ladieswear,Garment Upper body,Black,4529,4019,73.309,0.01619,4.04,0790096001
+832330002,"Wowcha Top, black",Bikini top,Lingeries/Tights,Swimwear,Black,4529,3580,72.93,0.0161,5.37,0832330002
+742916002,"C Antibes Tie Tanga, black",Swimwear bottom,Lingeries/Tights,Swimwear,Black,4524,3680,32.462,0.00718,3.46,0742916002
+351484033,"Lazer Razer Brief, white",Swimwear bottom,Lingeries/Tights,Swimwear,White,4520,3599,85.363,0.01889,6.69,0351484033
+507883014,"Ellen Thong (Malva) L 3pk, dark grey",Underwear bottom,Lingeries/Tights,Underwear,Dark Grey,4516,3846,52.715,0.01167,5.36,0507883014

@@ -1,0 +1,20 @@
+{
+  "eligible_purchasing_customers": 1226007,
+  "recency_mean": 299.131,
+  "recency_median": 253.0,
+  "recency_skewness": 0.446,
+  "frequency_mean": 5.994,
+  "frequency_median": 2.0,
+  "frequency_skewness": 4.61,
+  "monetary_mean": 0.58801,
+  "monetary_median": 0.186288,
+  "monetary_skewness": 6.522,
+  "frequency_log1p_skewness": 0.941,
+  "monetary_log1p_skewness": 2.056,
+  "reference_day": "2020-09-22",
+  "definitions": {
+    "recency_days": "days from the customer's last training basket to 2020-09-22 (last training day)",
+    "frequency_sessions": "number of training baskets (shopping days)",
+    "monetary_value": "money spent in the training baskets (H&M's scaled prices)"
+  }
+}

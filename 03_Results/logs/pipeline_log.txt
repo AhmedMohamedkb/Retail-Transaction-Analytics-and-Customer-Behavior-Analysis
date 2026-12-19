@@ -1,0 +1,191 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+:: loading settings :: url = jar:file:/usr/local/lib/python3.13/dist-packages/pyspark/jars/ivy-2.5.3.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2.5.2/cache
+The jars for the packages stored in: /root/.ivy2.5.2/jars
+io.delta#delta-spark_2.13 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-e0c4c59e-47ab-4716-ad83-b3b9cf8e1570;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.13;4.0.0 in central
+	found io.delta#delta-storage;4.0.0 in central
+	found org.antlr#antlr4-runtime;4.13.1 in central
+downloading https://repo1.maven.org/maven2/io/delta/delta-spark_2.13/4.0.0/delta-spark_2.13-4.0.0.jar ...
+	[SUCCESSFUL ] io.delta#delta-spark_2.13;4.0.0!delta-spark_2.13.jar (356ms)
+downloading https://repo1.maven.org/maven2/io/delta/delta-storage/4.0.0/delta-storage-4.0.0.jar ...
+	[SUCCESSFUL ] io.delta#delta-storage;4.0.0!delta-storage.jar (50ms)
+downloading https://repo1.maven.org/maven2/org/antlr/antlr4-runtime/4.13.1/antlr4-runtime-4.13.1.jar ...
+	[SUCCESSFUL ] org.antlr#antlr4-runtime;4.13.1!antlr4-runtime.jar (61ms)
+:: resolution report :: resolve 1482ms :: artifacts dl 476ms
+	:: modules in use:
+	io.delta#delta-spark_2.13;4.0.0 from central in [default]
+	io.delta#delta-storage;4.0.0 from central in [default]
+	org.antlr#antlr4-runtime;4.13.1 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   3   |   3   |   0   ||   3   |   3   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-e0c4c59e-47ab-4716-ad83-b3b9cf8e1570
+	confs: [default]
+	3 artifacts copied, 0 already retrieved (7933kB/23ms)
+26/12/18 21:15:07 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/18 21:18:17 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Mode: full | Spark 4.0.0 | transactions_train.csv (3326 MB), articles.csv (34 MB), customers.csv (198 MB) | images: /kaggle/input/competitions/h-and-m-personalized-fashion-recommendations/images
+[  15.5 min] Bronze + audit done
+26/12/18 21:52:28 WARN DeleteCommand: Could not validate number of records due to missing statistics.
+26/12/18 21:52:35 WARN DAGScheduler: Broadcasting large task binary with size 1087.8 KiB
+[  37.6 min] Silver + quality + Delta checks done
+26/12/18 21:55:11 WARN SharedInMemoryCache: Evicting cached table partition metadata from memory due to size constraints (spark.sql.hive.filesourcePartitionFileCacheSize = 262144000 bytes). This may impact query planning performance.
+[ 151.5 min] Image catalog done
+[ 186.2 min] Gold analytics done
+[ 203.5 min] RFM segments done (K=4)
+[ 210.4 min] Taste segments done (K=7)
+[ 219.7 min] Spark optimization experiment done
+26/12/19 01:00:12 WARN FPGrowth: Input data is not cached.
+26/12/19 01:02:08 WARN FPGrowth: Input data is not cached.
+26/12/19 01:02:32 WARN FPGrowth: Input data is not cached.
+26/12/19 01:03:19 WARN FPGrowth: Input data is not cached.
+26/12/19 01:03:35 WARN FPGrowth: Input data is not cached.
+26/12/19 01:04:53 WARN FPGrowth: Input data is not cached.
+26/12/19 01:06:15 WARN FPGrowth: Input data is not cached.
+26/12/19 01:06:31 WARN FPGrowth: Input data is not cached.
+26/12/19 01:06:52 WARN FPGrowth: Input data is not cached.
+26/12/19 01:07:08 WARN FPGrowth: Input data is not cached.
+26/12/19 01:07:19 WARN FPGrowth: Input data is not cached.
+26/12/19 01:07:36 WARN FPGrowth: Input data is not cached.
+    [01:07:54] tuning rules loaded: 338 global, 1,181 rfm, 1,707 taste
+    [01:08:11] tuning scored: 84 settings on 20,000 validation baskets
+26/12/19 01:08:15 WARN FPGrowth: Input data is not cached.
+26/12/19 01:10:16 WARN FPGrowth: Input data is not cached.
+26/12/19 01:10:43 WARN FPGrowth: Input data is not cached.
+26/12/19 01:11:37 WARN FPGrowth: Input data is not cached.
+26/12/19 01:11:54 WARN FPGrowth: Input data is not cached.
+26/12/19 01:13:24 WARN FPGrowth: Input data is not cached.
+26/12/19 01:14:51 WARN FPGrowth: Input data is not cached.
+26/12/19 01:15:07 WARN FPGrowth: Input data is not cached.
+26/12/19 01:15:35 WARN FPGrowth: Input data is not cached.
+26/12/19 01:15:51 WARN FPGrowth: Input data is not cached.
+26/12/19 01:16:01 WARN FPGrowth: Input data is not cached.
+26/12/19 01:16:17 WARN FPGrowth: Input data is not cached.
+    [01:16:33] final rules: 331 global, 1,157 rfm, 1,592 taste
+    [01:17:59] test scored: 499,942 baskets
+[ 243.6 min] Rule experiment, category level, done in 23.9 min
+26/12/19 01:21:00 WARN CacheManager: Asked to cache already cached data.
+26/12/19 01:21:00 WARN CacheManager: Asked to cache already cached data.
+26/12/19 01:24:03 WARN FPGrowth: Input data is not cached.
+26/12/19 01:33:01 WARN FPGrowth: Input data is not cached.
+26/12/19 01:33:39 WARN FPGrowth: Input data is not cached.
+26/12/19 01:35:38 WARN FPGrowth: Input data is not cached.
+26/12/19 01:36:03 WARN FPGrowth: Input data is not cached.
+26/12/19 01:41:06 WARN FPGrowth: Input data is not cached.
+26/12/19 01:47:45 WARN FPGrowth: Input data is not cached.
+26/12/19 01:48:03 WARN FPGrowth: Input data is not cached.
+26/12/19 01:48:49 WARN FPGrowth: Input data is not cached.
+26/12/19 01:49:26 WARN FPGrowth: Input data is not cached.
+26/12/19 01:49:35 WARN FPGrowth: Input data is not cached.
+26/12/19 01:50:01 WARN FPGrowth: Input data is not cached.
+26/12/19 01:50:16 WARN DAGScheduler: Broadcasting large task binary with size 1157.5 KiB
+26/12/19 01:50:30 WARN DAGScheduler: Broadcasting large task binary with size 1083.9 KiB
+    [01:50:45] tuning rules loaded: 3,449 global, 3,511 rfm, 4,078 taste
+    [01:50:54] tuning scored: 84 settings on 20,000 validation baskets
+26/12/19 01:50:58 WARN FPGrowth: Input data is not cached.
+26/12/19 02:00:59 WARN FPGrowth: Input data is not cached.
+26/12/19 02:01:45 WARN FPGrowth: Input data is not cached.
+26/12/19 02:04:14 WARN FPGrowth: Input data is not cached.
+26/12/19 02:04:43 WARN FPGrowth: Input data is not cached.
+26/12/19 02:10:19 WARN FPGrowth: Input data is not cached.
+26/12/19 02:17:58 WARN FPGrowth: Input data is not cached.
+26/12/19 02:18:18 WARN FPGrowth: Input data is not cached.
+26/12/19 02:19:12 WARN FPGrowth: Input data is not cached.
+26/12/19 02:19:53 WARN FPGrowth: Input data is not cached.
+26/12/19 02:20:03 WARN FPGrowth: Input data is not cached.
+26/12/19 02:20:31 WARN FPGrowth: Input data is not cached.
+26/12/19 02:20:48 WARN DAGScheduler: Broadcasting large task binary with size 1250.7 KiB
+26/12/19 02:21:01 WARN DAGScheduler: Broadcasting large task binary with size 1077.9 KiB
+    [02:21:17] final rules: 3,303 global, 4,211 rfm, 4,173 taste
+    [02:22:52] test scored: 609,470 baskets
+26/12/19 02:23:21 WARN DAGScheduler: Broadcasting large task binary with size 1293.0 KiB
+26/12/19 02:23:38 WARN DAGScheduler: Broadcasting large task binary with size 1301.6 KiB
+26/12/19 02:23:54 WARN DAGScheduler: Broadcasting large task binary with size 1292.8 KiB
+26/12/19 02:24:09 WARN DAGScheduler: Broadcasting large task binary with size 1129.6 KiB
+26/12/19 02:24:25 WARN DAGScheduler: Broadcasting large task binary with size 1138.3 KiB
+26/12/19 02:24:42 WARN DAGScheduler: Broadcasting large task binary with size 1129.4 KiB
+26/12/19 02:25:06 WARN DAGScheduler: Broadcasting large task binary with size 3.0 MiB
+[ 311.5 min] Rule experiment, product level, done in 66.3 min
+[ 313.8 min] Try-the-model index done (7,348,181 training baskets)
+[ 315.8 min] 3,717 product photos saved for the website
+Pipeline finished.
+{
+  "dataset": "H&M Personalized Fashion Recommendations (transactions, articles, customers, product images)",
+  "execution_mode": "full",
+  "mode_description": "MAIN RESULTS: all customers. Segments and rules learned on earlier baskets, tested on each customer's last basket.",
+  "customer_sample_pct": null,
+  "chronological_split": {
+    "split_rule": "training = earlier baskets of each customer; test = each customer's last basket",
+    "new_customer_pct": 10,
+    "train_items": 23251587,
+    "train_orders": 7348181,
+    "train_customers": 1226007,
+    "test_items": 2743365,
+    "test_orders": 914308,
+    "test_returning_customers": 822901,
+    "test_new_customers": 91407,
+    "train_share_pct": 89.45,
+    "test_share_pct": 10.55
+  },
+  "total_pipeline_runtime_sec": 18947.85,
+  "stage_minutes": {
+    "Bronze + audit done": 15.5,
+    "Silver + quality + Delta checks done": 37.6,
+    "Image catalog done": 151.5,
+    "Gold analytics done": 186.2,
+    "RFM segments done (K=4)": 203.5,
+    "Taste segments done (K=7)": 210.4,
+    "Spark optimization experiment done": 219.7,
+    "Rule experiment, category level, done in 23.9 min": 243.6,
+    "Rule experiment, product level, done in 66.3 min": 311.5,
+    "Try-the-model index done (7,348,181 training baskets)": 313.8,
+    "3,717 product photos saved for the website": 315.8
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_cores": 4,
+    "ram_gb": 33.7,
+    "spark_version": "4.0.0",
+    "delta_lake_version": "4.0.0",
+    "spark_master": "local[*]",
+    "default_parallelism": 4,
+    "driver_memory": "20g",
+    "shuffle_partitions": "200",
+    "adaptive_query_execution": "true",
+    "event_log_dir": "file:///tmp/spark-events",
+    "random_seed": 42,
+    "workers_note": "Spark local mode: one machine, the number of worker threads = CPU cores used"
+  },
+  "bronze_rows": 31788324,
+  "silver_rows": 31788324,
+  "silver_order_lines": 28575395,
+  "quarantine_rows": 0,
+  "images_read": 105100,
+  "image_gb": 30.56,
+  "storage_format": "delta",
+  "selected_k": 4,
+  "selected_k_taste": 7,
+  "product_rules": {
+    "global": 3303,
+    "rfm": 4211,
+    "taste": 4173,
+    "hybrid": 7476
+  },
+  "category_rules": {
+    "global": 331,
+    "rfm": 1157,
+    "taste": 1592,
+    "hybrid": 1923
+  },
+  "skipped_levels": []
+}

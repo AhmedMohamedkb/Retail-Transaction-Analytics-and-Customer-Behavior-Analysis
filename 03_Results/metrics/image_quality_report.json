@@ -1,0 +1,14 @@
+{
+  "images_found": true,
+  "images_read": 105100,
+  "total_image_gb": 30.56,
+  "average_image_kb": 283.9,
+  "broken_images": 0,
+  "median_width_px": 1166,
+  "median_height_px": 1750,
+  "articles": 105542,
+  "articles_without_photo": 442,
+  "articles_with_photo_pct": 99.58,
+  "photos_of_unknown_articles": 0,
+  "note": "Every image file was read by Spark: binaryFile for the file sizes and the built-in image source, which decodes each JPEG, for the width, height and validity."
+}

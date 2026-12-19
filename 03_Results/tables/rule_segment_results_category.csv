@@ -1,0 +1,12 @@
+segmentation,segment_id,segment_name,test_baskets_count,rules_count,evaluated_rules_count,retained_rules_count,rule_stability_pct,mean_test_support,mean_test_confidence,mean_test_lift,mean_test_leverage,mean_lift_drift,hit_rate_at_5_pct,test_basket_coverage_pct
+rfm,0,Segment 0: Lapsed Customers,161757,246,246,167,67.89,0.021672,0.210352,1.2889,0.002412,0.1339,54.4,92.16
+rfm,1,Segment 1: Regular Shoppers,163030,241,241,152,63.07,0.022204,0.220927,1.366,0.002002,0.1508,51.42,91.82
+rfm,2,Segment 2: New or Recent Shoppers,50579,258,258,156,60.47,0.017312,0.20136,1.3181,0.000345,0.1131,51.83,91.99
+rfm,3,Segment 3: Loyal Big Spenders,74681,412,412,286,69.42,0.020032,0.245794,1.5812,0.00234,0.2359,51.32,93.54
+taste,0,Taste 0: Ladieswear + Divided,238687,366,366,251,68.58,0.019377,0.233446,1.4492,0.002057,0.1194,51.78,92.21
+taste,1,Taste 1: Mostly Sport,22979,327,327,229,70.03,0.017946,0.223922,1.2739,0.00224,0.2405,50.34,91.36
+taste,2,Taste 2: Ladieswear shoppers,78079,256,256,149,58.2,0.020444,0.222597,1.1808,0.000963,0.3963,52.14,90.86
+taste,3,Taste 3: Lingeries/Tights shoppers,48132,156,156,85,54.49,0.020719,0.281784,1.4598,-3.8e-05,0.5074,44.8,89.61
+taste,4,Taste 4: Ladies Accessories shoppers,4323,47,47,35,74.47,0.008465,0.156811,3.7219,0.005005,3.7074,12.47,53.53
+taste,5,Taste 5: Divided shoppers,43722,257,257,163,63.42,0.019555,0.211419,1.2248,0.001912,0.2307,54.34,92.09
+taste,6,Taste 6: Menswear shoppers,14125,183,183,114,62.3,0.020851,0.210271,1.2765,0.001573,0.2604,47.26,90.67

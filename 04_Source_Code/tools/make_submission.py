@@ -70,7 +70,7 @@ def links_docx() -> bytes:
     # What is in this zip
     doc.add_heading("In this zip", 1)
     table(doc, [("1_Final_Report.pdf", "The technical report (IEEE format)"),
-                ("2_Project_Presentation.pptx", "The presentation"),
+                ("2_Project_Presentation.pptx", "The presentation (19 parts + one backup slide)"),
                 ("3_Project_Links_and_How_to_Run.docx", "This file"),
                 ("4_References_2024-2026.docx", "The 19 references of the report, with a link to each paper")],
           ["File", "What it is"])
@@ -91,7 +91,7 @@ def links_docx() -> bytes:
                  "Optional: double-click 4_Run_Tests.bat to run the 32 automated tests "
                  "(Spark, Delta Lake, models, website)."]:
         doc.add_paragraph(step, style="List Number")
-    doc.add_paragraph("The full Spark pipeline runs on Kaggle (8.4 hours on all the data); the steps are in "
+    doc.add_paragraph("The full Spark pipeline runs on Kaggle (5.3 hours on all 34.56 GB of H&M data); the steps are in "
                       "README.md in the project.")
 
     # Save to memory, so it can be written straight into the zip
@@ -105,7 +105,7 @@ def elearning_zip() -> Path:
     path = OUT / ELEARNING_ZIP
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         # Numbered names, so the files are listed in reading order
-        z.write(ROOT / "05_Documentation/Report/Overleaf_Version/overleaf_report.pdf", "1_Final_Report.pdf")
+        z.write(ROOT / "05_Documentation/Report/Word_Version/Final_Report.pdf", "1_Final_Report.pdf")
         z.write(ROOT / "05_Documentation/Presentation/Project_Presentation.pptx", "2_Project_Presentation.pptx")
         z.writestr("3_Project_Links_and_How_to_Run.docx", links_docx())
         z.write(ROOT / "06_Related_Work/References_2024-2026.docx", "4_References_2024-2026.docx")

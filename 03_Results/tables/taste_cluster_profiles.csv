@@ -1,0 +1,8 @@
+segment_id,customer_count,total_units,share_ladieswear,share_divided,share_lingeries_tights,share_ladies_accessories,share_menswear,share_sport,share_children_sizes_134_170,share_children_sizes_92_140,share_baby_sizes_50_98,share_children_accessories_swimwear,customer_share_pct,segment_name
+0,466807,16571861,0.4143,0.2503,0.1563,0.0681,0.0462,0.0332,0.013,0.0076,0.0079,0.003,38.08,Taste 0: Ladieswear + Divided
+1,86912,589806,0.0535,0.0385,0.04,0.0155,0.0148,0.3244,0.1803,0.1869,0.0883,0.0577,7.09,Taste 1: Mostly Sport
+2,280910,3052847,0.8977,0.0372,0.0233,0.0185,0.0097,0.0069,0.002,0.0019,0.0022,0.0006,22.91,Taste 2: Ladieswear shoppers
+3,150315,1314860,0.0685,0.0764,0.7932,0.0255,0.011,0.0161,0.0035,0.0021,0.0023,0.0013,12.26,Taste 3: Lingeries/Tights shoppers
+4,25051,63425,0.0343,0.0247,0.0167,0.9078,0.0047,0.0033,0.003,0.0016,0.0016,0.0022,2.04,Taste 4: Ladies Accessories shoppers
+5,159321,1217058,0.0734,0.8345,0.0331,0.0294,0.0114,0.0077,0.006,0.002,0.0013,0.0011,13.0,Taste 5: Divided shoppers
+6,56691,441730,0.0825,0.0513,0.0321,0.0162,0.7876,0.0131,0.0085,0.0038,0.0031,0.0019,4.62,Taste 6: Menswear shoppers
