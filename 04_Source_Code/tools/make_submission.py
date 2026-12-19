@@ -19,7 +19,7 @@ from docx.shared import Pt, RGBColor
 
 # The project folder (two levels above this file) and the output folder next to it
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT.parent / "Submission"
+OUT = ROOT / "Submission"
 # File names of the two zips
 ELEARNING_ZIP = "CS455_Big_Data_Analytics_E-Learning_Submission.zip"
 FULL_ZIP = "CS455_Big_Data_Analytics_Full_Project.zip"
@@ -29,7 +29,7 @@ GITHUB_LINK = "https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-an
 # Team members: name and student ID
 TEAM = [("Ahmed Mohamed Mostafa", "234465"), ("Yousseif Tamer", "221313")]
 # Folders and files left out of the full project zip
-SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ipynb_checkpoints"}
+SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ipynb_checkpoints", "Submission", "artifacts"}
 SKIP_PATHS = {Path("01_Dataset") / "raw"}
 
 
