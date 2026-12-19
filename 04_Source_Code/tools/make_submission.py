@@ -9,6 +9,7 @@ Run (from 04_Source_Code):  python -m tools.make_submission
 """
 
 import io
+import sys
 import zipfile
 from pathlib import Path
 
@@ -72,25 +73,28 @@ def links_docx() -> bytes:
     table(doc, [("1_Final_Report.pdf", "The technical report (IEEE format)"),
                 ("2_Project_Presentation.pptx", "The presentation (19 parts + one backup slide)"),
                 ("3_Project_Links_and_How_to_Run.docx", "This file"),
-                ("4_References_2024-2026.docx", "The 19 references of the report, with a link to each paper")],
+                ("4_References_2024-2026.docx", "The 19 references of the report, with a link to each paper"),
+                ("5_Website_Video_Tour.mp4", "A 5.6-minute tour of all 8 pages of the website (720p)"),
+                ("6_Project/", "The project: source code, the two Kaggle notebooks with their real output, the "
+                               "results (tables, metrics, figures, logs) and the scripts to run it")],
           ["File", "What it is"])
 
-    # Where the full project is
-    doc.add_heading("Full project", 1)
-    table(doc, [("Google Drive", DRIVE_LINK),
-                ("GitHub (code)", GITHUB_LINK),
-                ("Website video tour", "09_Website_Video/Final_Website_Tour.mp4 in the Drive folder")],
-          ["Where", "Link"])
-    doc.add_paragraph("The Drive folder has everything: code, results, notebooks with the Kaggle run, documents, "
-                      "the website video and a ready-to-run Python environment.")
-
     # How to run
-    doc.add_heading("How to run on any Windows PC (nothing to install, no Internet needed)", 1)
-    for step in ["Download the project from the Drive folder and unzip it to a short path, e.g. C:\\CS455_Project.",
+    doc.add_heading("How to run the website from this zip (Windows, Python 3.10+)", 1)
+    for step in ["Unzip, then open the 6_Project folder.",
+                 "Double-click 1_Install_Requirements.bat once (installs the Python libraries).",
                  "Double-click 3_Open_Website.bat: the website opens in the browser (http://localhost:8501).",
                  "Optional: double-click 4_Run_Tests.bat to run the 32 automated tests "
                  "(Spark, Delta Lake, models, website)."]:
         doc.add_paragraph(step, style="List Number")
+    doc.add_paragraph("Every page works from this zip except the \"Try the model\" page: its basket index is 245 MB, "
+                      "too large for 20 MB. It is in the optional full copy below, and the video shows it.")
+
+    # Optional extras
+    doc.add_heading("Optional: full copy", 1)
+    table(doc, [("Google Drive (full project, 1080p video, ready-to-run Python)", DRIVE_LINK),
+                ("GitHub (code)", GITHUB_LINK)],
+          ["Where", "Link"])
     doc.add_paragraph("The full Spark pipeline runs on Kaggle (5.3 hours on all 34.56 GB of H&M data); the steps are in "
                       "README.md in the project.")
 
@@ -100,8 +104,37 @@ def links_docx() -> bytes:
     return buf.getvalue()
 
 
+def project_files():
+    """The project files that fit in the e-learning zip: code, notebooks with their Kaggle output, the result
+    files the website reads (Parquet tables, metrics, figures, logs) and the launch scripts."""
+    for name in ("README.md", "1_Install_Requirements.bat", "2_Make_Kaggle_Code_Zip.bat", "3_Open_Website.bat",
+                 "4_Run_Tests.bat"):
+        if (ROOT / name).exists():
+            yield ROOT / name
+    for folder, pattern in (("02_Notebooks", "*.ipynb"), ("04_Source_Code", "*"), ("03_Results/metrics", "*"),
+                            ("03_Results/figures", "*"), ("03_Results/logs", "*"), ("03_Results/tables", "*.parquet")):
+        for file in sorted((ROOT / folder).rglob(pattern)):
+            rel = file.relative_to(ROOT)
+            if file.is_file() and not any(part in SKIP_DIRS for part in rel.parts):
+                yield file
+    # The product photos the website shows (outer clothes only, about 2 MB)
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "04_Source_Code"))
+    from website.components.ui import is_outerwear
+    codes = set()
+    for name in ("product_performance", "rule_item_lookup"):
+        df = pd.read_parquet(ROOT / "03_Results/tables" / f"{name}.parquet")
+        codes |= {str(c).zfill(10) for c, g, a, d in zip(df["article_code"], df["product_group"], df["aisle"],
+                                                         df["department"]) if is_outerwear(g, a, d)}
+    for code in sorted(codes):
+        photo = ROOT / "03_Results/images" / f"{code}.jpg"
+        if photo.exists():
+            yield photo
+
+
 def elearning_zip() -> Path:
-    """Report, presentation and the Word links file; checked to be under 20 MB."""
+    """Everything the course asks for in one zip under 20 MB: report, presentation, links, references, the website
+    video (720p) and the project itself (code, notebooks, results)."""
     path = OUT / ELEARNING_ZIP
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         # Numbered names, so the files are listed in reading order
@@ -109,6 +142,9 @@ def elearning_zip() -> Path:
         z.write(ROOT / "05_Documentation/Presentation/Project_Presentation.pptx", "2_Project_Presentation.pptx")
         z.writestr("3_Project_Links_and_How_to_Run.docx", links_docx())
         z.write(ROOT / "06_Related_Work/References_2024-2026.docx", "4_References_2024-2026.docx")
+        z.write(ROOT / "09_Website_Video/Final_Website_Tour_720p.mp4", "5_Website_Video_Tour.mp4")
+        for file in project_files():
+            z.write(file, f"6_Project/{file.relative_to(ROOT).as_posix()}")
     # Check the upload limit
     size = path.stat().st_size / 1e6
     print(f"{path.name}: {size:.1f} MB")
