@@ -132,57 +132,58 @@ if require(rep, comp):
                                      {m: [comp[k][m] for k, _ in keys_new] for m in METHODS}, "Hit@5"),
                         use_container_width=True, config=CONFIG)
     note("Percent of test baskets; higher is better. New customers have no RFM segment, so RFM rules score 0 for them.")
-    # Reference point: suggesting the most popular items
-    pb = popularity(suffix)
-    if pb:
-        st.markdown("**Reference point: most popular items, no rules**")
-        ref = []
-        for key, who in (("returning_customers", "Returning customers"), ("new_customers", "New customers")):
-            r = pb[key]
-            ref.append({"Customers": who, "Hit@1": r["hit_rate_at_1_pct"], "Hit@3": r["hit_rate_at_3_pct"],
-                        "Hit@5": r["hit_rate_at_5_pct"],
-                        "Global rules Hit@5": comp["Hit@5, returning (%)" if key == "returning_customers"
-                                                   else "Hit@5, new customers (%)"]["global"]})
-        st.dataframe(pd.DataFrame(ref), hide_index=True, use_container_width=True,
-                     column_config={c: st.column_config.NumberColumn(format="%.2f%%")
-                                    for c in ("Hit@1", "Hit@3", "Hit@5", "Global rules Hit@5")})
-        st.caption("Every basket gets the items found in the most training baskets, skipping items already in the "
-                   "basket. Same test baskets and same hidden item as the rules. Rules must beat this to be useful.")
+    with st.expander('Details: popularity reference, cost of each method and all measures'):
+        # Reference point: suggesting the most popular items
+        pb = popularity(suffix)
+        if pb:
+            st.markdown("**Reference point: most popular items, no rules**")
+            ref = []
+            for key, who in (("returning_customers", "Returning customers"), ("new_customers", "New customers")):
+                r = pb[key]
+                ref.append({"Customers": who, "Hit@1": r["hit_rate_at_1_pct"], "Hit@3": r["hit_rate_at_3_pct"],
+                            "Hit@5": r["hit_rate_at_5_pct"],
+                            "Global rules Hit@5": comp["Hit@5, returning (%)" if key == "returning_customers"
+                                                       else "Hit@5, new customers (%)"]["global"]})
+            st.dataframe(pd.DataFrame(ref), hide_index=True, use_container_width=True,
+                         column_config={c: st.column_config.NumberColumn(format="%.2f%%")
+                                        for c in ("Hit@1", "Hit@3", "Hit@5", "Global rules Hit@5")})
+            st.caption("Every basket gets the items found in the most training baskets, skipping items already in the "
+                       "basket. Same test baskets and same hidden item as the rules. Rules must beat this to be useful.")
 
-    # Time and memory of each method
-    cost = rep.get("cost")
-    if cost:
-        st.markdown("**What each method costs**")
-        crow = [{"Method": METHOD_NAMES[m], "FP-Growth mining (s)": cost[m].get("mining_sec"),
-                 "Model memory (MB)": cost[m].get("model_memory_mb"),
-                 "Answer every test basket (s)": cost[m].get("scoring_sec"),
-                 "Per basket (ms)": cost[m].get("ms_per_order")} for m in METHOD_ORDER if m in cost]
-        st.dataframe(pd.DataFrame(crow), hide_index=True, use_container_width=True)
-        st.caption(cost.get("note", ""))
+        # Time and memory of each method
+        cost = rep.get("cost")
+        if cost:
+            st.markdown("**What each method costs**")
+            crow = [{"Method": METHOD_NAMES[m], "FP-Growth mining (s)": cost[m].get("mining_sec"),
+                     "Model memory (MB)": cost[m].get("model_memory_mb"),
+                     "Answer every test basket (s)": cost[m].get("scoring_sec"),
+                     "Per basket (ms)": cost[m].get("ms_per_order")} for m in METHOD_ORDER if m in cost]
+            st.dataframe(pd.DataFrame(crow), hide_index=True, use_container_width=True)
+            st.caption(cost.get("note", ""))
 
-    st.markdown("**All measures**")
-    # Table of all measures, with the best method (or ≈ when within the margin of error)
-    fmt_pct = lambda v: f"{v:.2f}%"
-    table_rows = []
-    for row in rep.get("comparison_table", []):
-        name = row["metric"]
-        # Each kind of measure gets its own number format
-        if name == "Rules":
-            f, best = (lambda v: f"{v:,.0f}"), "—"
-        elif "lift" in name.lower():
-            f, best = (lambda v: f"{v:.2f}"), "—"
-        elif "confidence" in name.lower():
-            f, best = (lambda v: f"{100 * v:.1f}%"), "—"
-        else:
-            # "still valid" uses every rule; hit and coverage carry a margin of error from the number of baskets
-            f, best = fmt_pct, winner(row, tol=0.0 if "valid" in name else noise_margin(suffix, name))
-        # One row per measure
-        table_rows.append({"Measure": name.replace(" (%)", ""), **{METHOD_NAMES[m]: f(row[m]) for m in METHOD_ORDER},
-                           "Best": best, "Meaning": row.get("meaning", "")})
-    st.dataframe(pd.DataFrame(table_rows), hide_index=True, use_container_width=True,
-                 column_config={"Meaning": st.column_config.TextColumn(width="medium")})
-    st.caption("“train” rows describe the rules on the data they were learned from. All other rows are measured on "
-               "the test baskets, which the rules never saw. “≈” = the difference is within the margin of error.")
+        st.markdown("**All measures**")
+        # Table of all measures, with the best method (or ≈ when within the margin of error)
+        fmt_pct = lambda v: f"{v:.2f}%"
+        table_rows = []
+        for row in rep.get("comparison_table", []):
+            name = row["metric"]
+            # Each kind of measure gets its own number format
+            if name == "Rules":
+                f, best = (lambda v: f"{v:,.0f}"), "—"
+            elif "lift" in name.lower():
+                f, best = (lambda v: f"{v:.2f}"), "—"
+            elif "confidence" in name.lower():
+                f, best = (lambda v: f"{100 * v:.1f}%"), "—"
+            else:
+                # "still valid" uses every rule; hit and coverage carry a margin of error from the number of baskets
+                f, best = fmt_pct, winner(row, tol=0.0 if "valid" in name else noise_margin(suffix, name))
+            # One row per measure
+            table_rows.append({"Measure": name.replace(" (%)", ""), **{METHOD_NAMES[m]: f(row[m]) for m in METHOD_ORDER},
+                               "Best": best, "Meaning": row.get("meaning", "")})
+        st.dataframe(pd.DataFrame(table_rows), hide_index=True, use_container_width=True,
+                     column_config={"Meaning": st.column_config.TextColumn(width="medium")})
+        st.caption("“train” rows describe the rules on the data they were learned from. All other rows are measured on "
+                   "the test baskets, which the rules never saw. “≈” = the difference is within the margin of error.")
 
     # ------------------------------------------------------------ per segment
     # Results of each segment's rules on that segment's customers
@@ -199,8 +200,8 @@ if require(rep, comp):
                     "hit_rate_at_5_pct": st.column_config.NumberColumn("Hit@5", format="%.2f%%")}
         # One table for taste segments and one for RFM segments
         for fam, title in (("taste", "Taste segments"), ("rfm", "RFM segments")):
-            st.markdown(f"**{title}**")
-            st.dataframe(ps[ps["segmentation"] == fam].reindex(columns=list(cfg_cols)), hide_index=True,
+            with st.expander(f"{title}: rules and Hit@5 of each segment"):
+                st.dataframe(ps[ps["segmentation"] == fam].reindex(columns=list(cfg_cols)), hide_index=True,
                          use_container_width=True, column_config=cfg_cols)
 
 # Help box

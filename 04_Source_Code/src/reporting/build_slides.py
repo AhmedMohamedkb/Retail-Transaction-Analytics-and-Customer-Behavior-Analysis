@@ -479,13 +479,15 @@ def build() -> Path:
         text(s, x, 3.3, 1.75, 0.4, tool, 14, DARK, True, PP_ALIGN.CENTER, name="Tool")
         if i < 5:
             arrow(s, x + 1.755, 2.25, 0.28, 0.26)
-    table(s, 0.6, 4.05, [2.6, 4.5, 5.0], [
+    table(s, 0.6, 3.95, [2.9, 3.4, 5.8], [
         ["Tool", "Version", "Why"],
+        ["Python", env["python"], "one language for the pipeline, the models and the website"],
         ["Apache Spark + PySpark", env["spark_version"], "all heavy work on 31.8M rows and 105,100 photos"],
         ["Delta Lake", env["delta_lake_version"], "ACID tables, schema checks, time travel"],
         ["Kaggle notebook", f"{env['cpu_cores']} cores, {env['ram_gb']:.0f} GB RAM", "free machine that holds the full data"],
+        ["pandas + scikit-learn", "one core", "single-machine baseline in the scalability test"],
         ["Streamlit + Plotly", "website", "show the results and try the model"],
-    ], 14, 0.48)
+    ], 13, 0.4)
 
     # 9 ---------------------------------------------------------------------------------------------------------- baseline
     s = slide("Baseline")
@@ -541,13 +543,14 @@ def build() -> Path:
                                   ("Hit = the hidden article is one of the 5.", 16, INK, False),
                                   (f"{split['new_customer_pct']}% of customers are held out as new customers.", 16, INK, False)],
          TINT, margin=0.3, gap=6, anchor=MSO_ANCHOR.MIDDLE)
-    table(s, 6.25, 3.5, [2.0, 4.45], [
+    table(s, 6.25, 3.5, [1.7, 4.75], [
         ["Experiment", "Setting"],
         ["A. Rules", "article level and product-type level"],
         ["B. Scalability", "25/50/100% data × 1/2/4 workers vs pandas"],
         ["C. Spark SQL", "same query 4 ways, median of 3 runs"],
+        ["Parameters", "support 0.00005–0.0004, confidence 0.01–0.05, shrinkage m 0/10/50, K 3–8, rule in 150+ baskets"],
         ["Machine", f"Kaggle, {env['cpu_cores']} cores, {env['ram_gb']:.0f} GB, seed {env['random_seed']}"],
-    ], 14, 0.6)
+    ], 13, 0.5)
 
     # 12 ------------------------------------------------------------------------------------------- metrics and results
     s = slide("Metrics and results")
@@ -562,10 +565,11 @@ def build() -> Path:
     why = [("Hit@5", "The shop shows 5 suggestions: was the hidden piece one of them?"),
            ("Precision, recall, F1", "Standard measures of a ranked list; with one hidden piece, recall = Hit@5."),
            ("Coverage", "How many baskets got any suggestion at all."),
+           ("Support, confidence, lift", "How common a rule is, how reliable, and how far above chance."),
            ("Silhouette, Davies–Bouldin", f"How clear the segments are: RFM {rfm['selected_k_metrics']['silhouette_score']:.2f}, "
                                           f"taste {taste['selected_k_metrics']['silhouette_score']:.2f} Silhouette.")]
     for i, (head, body) in enumerate(why):
-        card(s, 0.6 + i * 3.1, 4.75, 2.85, 1.85, [(head, 16, DARK, True), (body, 14, INK, False)], TINT, margin=0.2,
+        card(s, 0.6 + i * 2.45, 4.75, 2.3, 1.85, [(head, 15, DARK, True), (body, 13, INK, False)], TINT, margin=0.16,
              anchor=MSO_ANCHOR.MIDDLE, gap=3, name=head)
 
     # 13 ---------------------------------------------------------------------------------------- comparison with baseline
@@ -639,14 +643,16 @@ def build() -> Path:
     text(s, 0.6, 5.65, 6.3, 1.0, [(f"4 workers: {w4['speedup_vs_1_worker']:.2f}× faster on all data. Spark beat pandas at "
                                    f"100% ({w4['spark_3_stage_sec']:.0f} s vs {pdx.loc[100, 'total_sec']:.0f} s); "
                                    f"pandas won at 25%.", 15, INK, False)])
-    for i, (head, body) in enumerate((
-            ("Segments alone are not enough", "Each segment has fewer baskets, and outfit pairs are shared by everybody."),
-            ("Taste helps new customers", f"Product type Hit@5 {cc[HN]['global']:.2f}% → {cc[HN]['hybrid']:.2f}%, "
-                                          "from the basket alone."),
-            ("RFM did not help", "It says how much a customer buys, not what."),
-            ("Spark SQL", f"{tim['speedup_cold_vs_baseline']:.0f}× faster query with pruning, broadcast join and AQE."))):
-        card(s, 7.2, 1.55 + i * 1.28, 5.5, 1.13, [(head, 17, DARK, True), (body, 14, INK, False)], TINT, margin=0.2,
-             anchor=MSO_ANCHOR.MIDDLE, gap=1, name=head)
+    for i, (head, body, fill, col) in enumerate((
+            ("Strengths", f"Rules beat popular items {vp[1] / vp[0]:.0f}×; taste helps new customers "
+                          f"({cc[HN]['global']:.1f}% → {cc[HN]['hybrid']:.1f}%); Spark SQL {tim['speedup_cold_vs_baseline']:.0f}× "
+                          "faster.", GREEN, WHITE),
+            ("Limitations", "One 4-core machine, not a cluster. Segment rules alone were lower for returning customers; "
+                            "RFM did not help. Prices are scaled, only the day is known.", TINT, INK),
+            ("Future work", "Use the photos to suggest similar items, add season and channel to the rules, run on a "
+                            "real cluster, serve suggestions with Spark streaming.", DARK, WHITE))):
+        card(s, 7.2, 1.55 + i * 1.72, 5.5, 1.55, [(head, 18, col, True), (body, 14, col, False)], fill, margin=0.22,
+             anchor=MSO_ANCHOR.MIDDLE, gap=2, name=head)
 
     # 17 ----------------------------------------------------------------------------------------------------- team roles
     s = slide("Team roles")

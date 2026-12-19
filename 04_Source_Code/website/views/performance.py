@@ -79,13 +79,34 @@ if require(rep):
         ("AQE + cache", "Adaptive Query Execution adjusts the plan while running; cache keeps the filtered data in memory."),
     ], cols=4)
 
-    # The physical plans printed by Spark (hidden until clicked)
+    # What Spark's physical plans (explain()) contain, read from the plan text and shown as a simple table
     plans = rep.get("physical_plans", {})
-    with st.expander("Spark query plans (explain())"):
-        # One plan per tab, full width, long lines wrapped so nothing is cut off
-        t1, t2 = st.tabs(["Baseline", "Optimized"])
-        t1.code(plans.get("baseline_physical_plan", "–"), language="text", wrap_lines=True)
-        t2.code(plans.get("optimized_physical_plan", "–"), language="text", wrap_lines=True)
+
+    def plan_facts(text: str) -> dict:
+        """The main steps of one physical plan, counted from the explain() text."""
+        import re as _re
+        lines = text.splitlines()
+        shuffles = sum(1 for ln in lines if "Exchange " in ln and "BroadcastExchange" not in ln)
+        pruned = any(_re.search(r"PartitionFilters: \[[^\]]+\]", ln) for ln in lines)
+        fmt = ("Bronze: raw text columns" if "/bronze/" in text else
+               "Silver: clean typed columns" if "/silver/" in text else "–")
+        return {"Reads": fmt,
+                "Join type": "Broadcast join" if "BroadcastHashJoin" in text else
+                             "Sort-merge join" if "SortMergeJoin" in text else "–",
+                "Shuffles (data sent between workers)": str(shuffles),
+                "Sorts": str(sum(1 for ln in lines if _re.search(r"\bSort \[", ln))),
+                "Day folders skipped (partition pruning)": "yes" if pruned else "no",
+                "Adaptive execution (AQE)": "on" if "AdaptiveSparkPlan" in text else "off"}
+
+    names = {"baseline_physical_plan": "1. Baseline (raw Bronze)",
+             "silver_unoptimized_physical_plan": "2. Silver, no tuning",
+             "optimized_physical_plan": "3. Optimized"}
+    facts = {label: plan_facts(plans.get(key, "")) for key, label in names.items() if plans.get(key)}
+    if facts:
+        st.markdown("**What Spark's query plan does in each version** (read from `explain()`)")
+        plan_df = pd.DataFrame(facts)
+        plan_df.index.name = "Step in the plan"
+        st.dataframe(plan_df, use_container_width=True)
 
     st.caption(f"Environment: Spark {env.get('spark_version', '–')}, master `{env.get('master', '–')}`, "
                f"{env.get('default_parallelism', '–')} cores, median of {t.get('n_repeats', '–')} runs. One machine, so "

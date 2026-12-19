@@ -112,34 +112,23 @@ def headline(suffix: str = "") -> Optional[str]:
     tol = noise_margin(suffix)
     # Hit@5 of the global, RFM, taste and hybrid methods
     g, r, t, h = (hit[m] for m in METHODS)
-    # Sentences built from the numbers
-    parts = [
-        f"<b>Taste-segment rules were {_versus(t, g, tol)} the global rules</b> for returning customers "
-        f"(Hit@5 {t:.2f}% vs {g:.2f}%).",
-        f"RFM-segment rules were {_versus(r, g, tol)} the global rules ({r:.2f}%).",
-    ]
-    # Is the hybrid better than the best of the three single methods?
-    best_single = max(g, r, t)
-    verdict = _versus(h, best_single, tol)
-    if verdict == "better than":
-        parts.append(f"<b>The hybrid method was the best</b> (Hit@5 {h:.2f}%): taste rules give personal suggestions "
-                     "and global rules fill the gaps.")
-    else:
-        parts.append(f"The hybrid method was {verdict} the best single method ({h:.2f}%).")
-    # New customers (no training history)
+    # Three short lines built from the numbers: rules vs popular items, returning customers, new customers
+    lines = []
+    pb = popularity(suffix)
+    if pb:
+        p = pb["returning_customers"]["hit_rate_at_5_pct"]
+        lines.append(f"<b>Rules vs most popular items:</b> {g:.2f}% vs {p:.2f}% Hit@5"
+                     + (f", about {g / p:.0f}× better." if p > 0 else "."))
+    lines.append(f"<b>Returning customers:</b> hybrid {h:.2f}% is {_versus(h, g, tol)} the global rules ({g:.2f}%); "
+                 f"taste rules alone {t:.2f}%, RFM rules alone {r:.2f}%.")
     new = comp.get("Hit@5, new customers (%)")
     if new:
-        parts.append(f"For <b>new customers</b>, RFM rules cannot help (no history); taste segments placed them from "
-                     f"their basket: Hit@5 {new['taste']:.2f}% (global {new['global']:.2f}%).")
-    # Comparison with the popularity reference
-    pop_text = popularity_sentence(suffix)
-    if pop_text:
-        parts.append(pop_text)
-    # Explain the margin of error
-    parts.append(f"<span style='opacity:.75'>Differences smaller than ±{tol:.2f} points are within the margin of "
-                 "error and are called “about as good as”.</span>")
-    # Warn when there are too few test orders
+        tol_new = noise_margin(suffix, "Hit@5, new customers (%)")
+        lines.append(f"<b>New customers:</b> hybrid {new['hybrid']:.2f}% is {_versus(new['hybrid'], new['global'], tol_new)} "
+                     f"the global rules ({new['global']:.2f}%). RFM cannot serve them (no history).")
     n_test = int(report(suffix).get("test_population", {}).get("returning_customer_baskets", 0))
     if n_test < MIN_RELIABLE_TEST_BASKETS:
-        parts.append(f"Only {n_test} returning-customer baskets could be tested, which is too few for a firm conclusion.")
-    return " ".join(parts)
+        lines.append(f"Only {n_test} returning-customer baskets could be tested, too few for a firm conclusion.")
+    note = (f"<span style='opacity:.7'>Gaps under ±{tol:.2f} points are within the margin of error "
+            "(“about as good as”).</span>")
+    return "<br>".join("• " + ln for ln in lines) + "<br>" + note

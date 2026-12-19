@@ -289,12 +289,12 @@ def build() -> Path:
         "with RFM features and K-Means [@syahra, @kumar]. A natural idea is to mine separate rules inside each "
         "segment, so that every group gets its own suggestions. Whether this helps on future baskets is not obvious: "
         "a segment has fewer baskets to learn from, and new customers have no segment at all.",
-        f"This is a big data problem. In *volume*, the H&M data is 34.56 GB as published, and Spark reads "
+        f"The data is big in each of the usual senses. In *volume*, the H&M data is 34.56 GB as published, and Spark reads "
         f"{size_gb:.1f} GB of it (all but the sample-submission file): {mil(tx['rows'])} purchase rows ({csv_gb:.1f} GB "
         f"of CSV) and {n(img['images_read'])} product photos "
         f"({img['total_image_gb']:.1f} GB), all read by Spark. In *variety*, it joins purchases, an article catalogue, "
         "customer attributes and images. In *veracity*, the data must be audited for repeated rows, missing values and "
-        "unknown codes before any model is trusted. Its *value* is a direct business use: better product suggestions. "
+        "unknown codes before any model is trusted. Its *value* for the store is better product suggestions. "
         "We use Apache Spark because the data does not fit comfortably in the memory of one ordinary machine, because "
         "frequent-itemset mining, which Spark MLlib offers [@sparkfpm] and pandas and scikit-learn do not, is the "
         "dominant cost, and because the same code can run on a cluster when the data grows."))
@@ -343,7 +343,7 @@ def build() -> Path:
         "data and PySpark for data that does not fit in memory.",
         "**Gap.** In the papers cited here, we found no test of segment-level rules against a global baseline on "
         "customers' next purchases, no comparison of value-based and taste-based segments for this task, and no handling "
-        "of new customers. This project fills that gap with a strict train/validation/test protocol on a large fashion "
+        "of new customers. We address all three with a strict train/validation/test protocol on a large fashion "
         "dataset."))
 
     # ================================================================== III. Dataset
@@ -394,7 +394,7 @@ def build() -> Path:
         f"(r = {minus(cget('orders', 'items'))}) and spend more (r = {minus(cget('orders', 'total_spend'))}), "
         f"while the online share (r = {minus(cget('orders', 'online_share_pct'))} with baskets) and the age "
         f"(r = {minus(cget('orders', 'customer_age'))}) are almost independent of how much a customer buys. "
-        "What a customer buys is therefore a different view from how much: this is the idea behind taste segments.")
+        "So what a customer buys tells us something that how much they buy does not, which is why we also build taste segments.")
     replace("[Report descriptive statistics", eda_parts
             + doc.figure(figs["eda"], "Exploratory analysis of all baskets: (a) number of articles per basket; "
                                       "(b) baskets per month (Sep 2018 – Sep 2020).")
@@ -562,12 +562,12 @@ def build() -> Path:
         f"{pop_ret_c:.2f}% and the global rules {hit_c['global']:.2f}% (margin ±{tol_c:.2f}); RFM "
         f"({hit_c['rfm']:.2f}%) and hybrid ({hit_c['hybrid']:.2f}%) were {versus(hit_c['hybrid'], hit_c['global'], tol_c)} "
         f"the global rules and taste rules alone ({hit_c['taste']:.2f}%) {versus(hit_c['taste'], hit_c['global'], tol_c)} "
-        f"them. The picture changes for **new customers**, who have no history and so no RFM segment: placed in a taste "
+        f"them. **New customers** have no history and so no RFM segment. Placed in a taste "
         f"segment from their basket, they received better suggestions from taste-segment rules ({new_c['taste']:.2f}%) "
         f"and the hybrid ({new_c['hybrid']:.2f}%) than from the global rules ({new_c['global']:.2f}%, margin "
         f"±{tol_new_c:.2f}). At article level the hybrid stayed {versus(new_p['hybrid'], new_p['global'], tol_new_p)} "
         f"the global rules for new customers ({new_p['hybrid']:.2f}% vs {new_p['global']:.2f}%). Fig. 4 shows all "
-        f"methods. The price is time: the hybrid needs both rule sets, so mining takes "
+        f"methods. The hybrid costs more time because it needs both rule sets: mining takes "
         f"{cost['hybrid']['mining_sec'] / 60:.0f} instead of {cost['global']['mining_sec'] / 60:.0f} minutes, and "
         f"answering a basket {cost['hybrid']['ms_per_order']:.3f} instead of {cost['global']['ms_per_order']:.3f} ms, "
         "still fast enough for a live shop."))
@@ -673,8 +673,8 @@ def build() -> Path:
 
     # ================================================================== VIII.D Discussion
     replace("[Interpret the results", P(
-        "The results answer the research question with a qualified no for returning customers and a yes for new "
-        f"ones. For customers with a history, one global rule set was as good as any segment-based method: the hybrid "
+        "For returning customers the answer to the research question is mostly no, and for new customers it is "
+        f"yes. For customers with a history, one global rule set was as good as any segment-based method: the hybrid "
         f"matched it ({hit_p['hybrid']:.2f}% vs {hit_p['global']:.2f}% Hit@5) and reached slightly more baskets, while "
         "segment rules alone were lower, because each segment has fewer baskets to learn from and fashion pairs (an "
         "outfit, a bikini set) are shared by everybody. For customers without a history the taste segment, guessed from "
