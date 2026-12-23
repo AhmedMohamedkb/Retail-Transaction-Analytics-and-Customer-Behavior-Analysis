@@ -15,9 +15,12 @@ from matplotlib.patches import FancyBboxPatch
 import numpy as np
 import pandas as pd
 
-from website.components.charts import GROUP_PALETTE, METHOD_COLORS, METHOD_NAMES, METHOD_ORDER, OTHER_COLOR, SERIES
+from website.components.charts import ACCENT, METHOD_NAMES, METHOD_ORDER, POPULAR, SITE_COLORS, SITE_GROUPS
 
 INK, INK_2, GRID, AXIS = "#0b0b0b", "#4a4a46", "#ebebe6", "#c9c8bf"
+ORANGE = SITE_COLORS["rfm"]
+# The six sections keep their colour from the website
+SECTIONS = dict(zip(("Ladieswear", "Divided", "Lingeries/Tights", "Menswear", "Ladies Accessories", "Sport"), SITE_GROUPS))
 WIDTH = 3.4                               # inches: one column of the IEEE layout
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif"], "font.size": 7,
@@ -45,13 +48,13 @@ def eda_baskets(baskets: pd.DataFrame, by_month: pd.DataFrame, out: Path) -> Pat
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(WIDTH, 3.0))
     b = baskets.sort_values("basket_size")
     total = b["orders"].sum()
-    a1.bar(b["basket_size"], b["orders"] / 1e6, color=SERIES[0], width=0.8)
+    a1.bar(b["basket_size"], b["orders"] / 1e6, color=ACCENT, width=0.8)
     a1.set_xlabel("Articles in the basket (30 = 30 or more)")
     a1.set_ylabel("Baskets (millions)")
     a1.set_title(f"(a) Basket size distribution (all {total / 1e6:.2f} M baskets)")
     a1.grid(axis="x", visible=False)
     m = by_month.sort_values("order_month")
-    a2.plot(range(len(m)), m["baskets"] / 1e3, color=SERIES[2], marker="o", ms=2)
+    a2.plot(range(len(m)), m["baskets"] / 1e3, color=ORANGE, marker="o", ms=2)
     ticks = list(range(0, len(m), 3))
     a2.set_xticks(ticks, [m["order_month"].iloc[i] for i in ticks], rotation=45, ha="right")
     a2.set_ylabel("Baskets (thousands)")
@@ -76,7 +79,7 @@ def eda_correlations(corr: pd.DataFrame, out: Path) -> Path:
         i, j = feats.index(r.feature_a), feats.index(r.feature_b)
         m[max(i, j), min(i, j)] = r.pearson                  # lower triangle only, without the diagonal of ones
     fig, ax = plt.subplots(figsize=(WIDTH, 3.1))
-    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("div", ["#c8543f", "#f4f4f1", "#2a78d6"])
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list("div", [ORANGE, "#f4f5f8", ACCENT])
     grid = np.ma.masked_invalid(m[1:, :-1])                  # rows 2..k against columns 1..k-1
     im = ax.imshow(grid, cmap=cmap, vmin=-1, vmax=1, aspect="auto")
     for i in range(k - 1):
@@ -109,15 +112,15 @@ def eda_correlations(corr: pd.DataFrame, out: Path) -> Path:
 def architecture(out: Path) -> Path:
     """The pipeline from the raw files to the website, top to bottom, with the tool used at each stage."""
     steps = [   # (stage, what happens, tool, box colour)
-        ("1. Ingestion", "3 CSV files + 105,100 photos from the Kaggle input (34.56 GB)", "Spark CSV / image",
-         "#eef4fb"),
-        ("2. Storage: Bronze", "an exact text copy of every row", "Delta Lake", "#f3e3d3"),
+        ("1. Ingestion", "3 CSV files + 105,100 photos from the Kaggle input (34.29 GB)", "Spark CSV / image",
+         "#edf1f7"),
+        ("2. Storage: Bronze", "an exact text copy of every row", "Delta Lake", "#edf1f7"),
         ("3. Preprocessing: Silver", "typed, checked, merged, joined; photos checked", "Spark DataFrames",
-         "#ececea"),
-        ("4. Analytics: Gold", "EDA statistics and retail summary tables", "Spark SQL", "#fff3c4"),
-        ("5. Models", "K-Means segments (RFM, taste); FP-Growth rules", "Spark MLlib", "#ede9fb"),
-        ("6. Evaluation", "tune on validation baskets, test once on last baskets", "Spark + Python", "#e8f5ee"),
-        ("7. Visualisation", "interactive website and this report", "Streamlit, Plotly", "#eef4fb"),
+         "#edf1f7"),
+        ("4. Analytics: Gold", "EDA statistics and retail summary tables", "Spark SQL", "#edf1f7"),
+        ("5. Models", "K-Means segments (RFM, taste); FP-Growth rules", "Spark MLlib", "#edf1f7"),
+        ("6. Evaluation", "tune on validation baskets, test once on last baskets", "Spark + Python", "#edf1f7"),
+        ("7. Visualisation", "website and this report", "Streamlit, Plotly", "#edf1f7"),
     ]
     h, gap = 0.78, 0.32                                   # box height and space for the arrow between boxes
     step = h + gap
@@ -145,14 +148,14 @@ def scalability(df: pd.DataFrame, out: Path) -> Path:
     """Time vs data size: (a) the whole Spark workload by workers; (b) the 3 shared stages, Spark vs pandas."""
     spark = df[df["engine"] == "Spark"]
     pand = df[df["engine"] != "Spark"].sort_values("data_pct")
-    colors = {1: SERIES[0], 2: SERIES[2], 4: SERIES[6]}
+    colors = {1: "#b4c3da", 2: "#7391bd", 4: ACCENT}
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(WIDTH, 3.9))
     for w, d in spark.groupby("workers"):
         d = d.sort_values("data_pct")
         a1.plot(d["data_pct"], d["total_sec"] / 60, marker="o", ms=3, color=colors.get(w), label=f"Spark, {w} worker{'s' if w > 1 else ''}")
         a2.plot(d["data_pct"], d["spark_3_stage_sec"], marker="o", ms=3, color=colors.get(w),
                 label=f"Spark, {w} worker{'s' if w > 1 else ''}")
-    a2.plot(pand["data_pct"], pand["total_sec"], marker="s", ms=3, color="#7c7b75", ls="--",
+    a2.plot(pand["data_pct"], pand["total_sec"], marker="s", ms=3, color=ORANGE, ls="--",
             label="pandas + scikit-learn (1 core)")
     a1.set_title("(a) Whole workload: clean, aggregate, K-Means, FP-Growth")
     a1.set_ylabel("Time (minutes)")
@@ -185,7 +188,7 @@ def hit_at_5(levels: List, out: Path) -> Path:
         new = [pb.get("new_customers", {}).get("hit_rate_at_5_pct", 0)] + \
               [comp["Hit@5, new customers (%)"][m] for m in METHOD_ORDER]
         x = np.arange(len(names))
-        cols = [OTHER_COLOR] + [METHOD_COLORS[m] for m in METHOD_ORDER]
+        cols = [POPULAR] + [SITE_COLORS[m] for m in METHOD_ORDER]
         b1 = ax.bar(x - 0.2, ret, width=0.38, color=cols, edgecolor="white", linewidth=0.6, label="Returning customers")
         b2 = ax.bar(x + 0.2, new, width=0.38, color=cols, alpha=0.45, edgecolor="white", linewidth=0.6,
                     label="New customers", hatch="////")
@@ -199,8 +202,8 @@ def hit_at_5(levels: List, out: Path) -> Path:
         ax.set_ylabel("Hit@5 (%)")
         ax.set_title(title)
         ax.grid(axis="x", visible=False)
-    handles = [matplotlib.patches.Patch(fc="#9a9a93", label="Returning customers"),
-               matplotlib.patches.Patch(fc="#9a9a93", alpha=0.45, hatch="////", label="New customers (hatched)")]
+    handles = [matplotlib.patches.Patch(fc="#8b8f98", label="Returning customers"),
+               matplotlib.patches.Patch(fc="#8b8f98", alpha=0.45, hatch="////", label="New customers (hatched)")]
     fig.legend(handles=handles, frameon=False, loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=1.0)
     return _save(fig, out / "fig_hit_at_5.png")
@@ -221,10 +224,10 @@ def taste_segments(taste: Dict, out: Path) -> Optional[Path]:
              for p in profiles]
     fig, ax = plt.subplots(figsize=(WIDTH, 2.5))
     left = np.zeros(len(profiles))
-    for i, g in enumerate(top + ["other"]):
+    for g in top + ["other"]:
         vals = (np.array([max(0.0, 1 - sum(p.get(col(x), 0) for x in top)) for p in profiles]) if g == "other"
                 else np.array([p.get(col(g), 0) for p in profiles]))
-        ax.barh(names, vals, left=left, color=OTHER_COLOR if g == "other" else GROUP_PALETTE[i],
+        ax.barh(names, vals, left=left, color=SECTIONS.get(g, POPULAR),
                 height=0.62, label=g, edgecolor="white", linewidth=0.8)
         left += vals
     ax.set_xlim(0, 1)

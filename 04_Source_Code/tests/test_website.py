@@ -32,8 +32,7 @@ def test_navigation_pages():
     """Every page in the menu has a file."""
     # The menu has exactly these pages, in this order
     assert REQUIRED_PAGES == [
-        "Overview", "Try the model", "Data & Cleaning", "Retail Insights", "Customer Segments",
-        "Bought Together", "Main Experiment", "Spark Performance",
+        "Home", "Try the model", "The data", "What sells", "Customer groups", "Bought together", "Results", "Spark speed", "About the project",
     ]
     from src.utils.config import get_code_root
     # Each page file exists in the views folder
@@ -138,3 +137,161 @@ def test_every_page_renders_without_errors(page_file):
     at.run()
     at.switch_page(f"views/{page_file}").run()
     assert not at.exception, at.exception
+
+
+def _open_try_model():
+    """The Try the model page, running without a browser."""
+    from src.utils.config import get_code_root
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(get_code_root() / "website" / "app.py"), default_timeout=60)
+    at.run()
+    return at.switch_page("views/try_model.py").run()
+
+
+def test_choose_a_piece_by_type_and_colour():
+    """Try the model: choose a piece, go to the next clothes, then use the type and the colour."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    from website.components.picks import catalogue
+    at = _open_try_model()
+    picks = lambda: [b.key for b in at.button if (b.key or "").startswith("pick_") and "view" not in b.key]
+    second = picks()[1]
+    at.button(key=second).click().run()
+    assert not at.exception and f"pick_{at.session_state['chosen']}" == second
+    next(b for b in at.button if b.label == "More clothes").click().run()
+    assert not at.exception and second not in picks()
+    next(b for b in at.button if b.label == "Blazer").click().run()                 # a type is a photo button, a colour is a round one
+    at.button(key="colour_Black").click().run()
+    info = catalogue().set_index("product_id")
+    ids = [int(k.split("_")[1]) for k in picks()]
+    assert not at.exception and ids and set(info.loc[ids, "aisle"]) == {"Blazer"} and info.at[at.session_state["chosen"], "aisle"] == "Blazer" and set(info.loc[ids, "basic_colour"]) == {"Black"}
+
+
+def test_every_type_and_colour_on_offer_has_clothes():
+    """Whatever type the visitor clicks, each colour that is offered shows clothes, and a colour it does not have is cleared."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    at = _open_try_model()
+    at.session_state["colour"], at.session_state["kind"], at.session_state["follow"] = "Pink", "Top", True
+    at.run()
+    assert not at.exception and at.session_state["colour"] is None
+    assert any((b.key or "").startswith("pick_") for b in at.button)
+
+
+def test_hidden_pieces_come_last_and_open_with_view():
+    """Hidden pieces are at the end of the list; the reason is shown first, and View shows the name and the photo."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    from website.components.picks import catalogue
+    cat = catalogue()
+    hidden = cat["hidden"].notna().tolist()
+    assert hidden == sorted(hidden) and not hidden[0] and hidden[-1]
+    at = _open_try_model()
+    at.session_state["page"] = 10 ** 6                                 # the last page
+    at.run()
+    last = cat.iloc[-1]
+    name = str(last.product_name).rsplit(", ", 1)[0]
+    html = lambda: " ".join(str(h.proto.body) for h in at.get("html"))
+    assert at.button(key=f"pick_view_{last.product_id}").icon == ":material/visibility:"
+    assert "Photo hidden" in html() and last.hidden in html() and name not in html()
+    at.button(key=f"pick_view_{last.product_id}").click().run()
+    assert not at.exception and name in html()
+    at.button(key=f"pick_{last.product_id}").click().run()
+    assert not at.exception and at.session_state["chosen"] == last.product_id
+
+
+def test_every_choice_has_a_suggestion():
+    """Each piece that can be chosen gets at least one suggestion."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    from website.components.picks import catalogue, suggestions
+    assert all(len(suggestions([pid])) for pid in catalogue()["product_id"].tolist()[::25])
+
+
+def test_no_innerwear_name_is_shown_anywhere():
+    """No piece that is shown right away, chosen or suggested, has an innerwear or swimwear name."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    from website.components.picks import articles, outfits
+    names = pd.concat([d.loc[d["hidden"].isna(), "product_name"] for d in (articles(), outfits())])
+    assert not names.str.contains(r"\bbras?\b|bralet|thong|bikini|swimsuit|\bden\b|\bbody\b", case=False, regex=True).any()
+
+
+def test_which_pieces_are_hidden_first():
+    """Only innerwear, swimwear, nightgowns, tights packs, bodysuits and strap tops are hidden; ordinary clothes never are."""
+    from website.components.ui import hidden_reason
+    show = [("Garment Lower body", "Trousers", "Divided", "Push Up Jegging L.W, black"), ("Unknown", "Sarong", "Lingeries/Tights", "LS Tote Bag, light beige"),
+            ("Garment Upper body", "T-shirt", "Divided", "Olga off shoulder, white"), ("Nightwear", "Pyjama bottom", "Lingeries/Tights", "Alex Trs (J), light grey"),
+            ("Garment Lower body", "Leggings/Tights", "Ladieswear", "Long Leggings, black"), ("Socks & Tights", "Socks", "Lingeries/Tights", "Basic 7p Shaftless, black"),
+            ("Garment Upper body", "Vest top", "Ladieswear", "Amanda Tank, black"), ("Garment Full body", "Dress", "Divided", "Panda skate dress j, black"),
+            ("Garment Lower body", "Trousers", "Divided", "Tiara HW cropped, brown"), ("Garment Upper body", "Blazer", "Ladieswear", "Mariette Blazer, black")]
+    hide = [("Underwear", "Bra", "Lingeries/Tights", "OP T-shirt, white"), ("Swimwear", "Bikini top", "Lingeries/Tights", "Timeless Top, black"),
+            ("Garment Upper body", "Vest top", "Ladieswear", "ESSENTIAL TANKTOP LACE TVP, black"), ("Garment Upper body", "Vest top", "Ladieswear", "Chestnut strap top, black"),
+            ("Garment Upper body", "Top", "Sport", "Karin padded sport bra, black"), ("Garment Upper body", "Top", "Ladieswear", "Saga body, beige"), ("Socks & Tights", "Underwear Tights", "Lingeries/Tights", "20 den 2p Tights, black")]
+    assert [x[3] for x in show if hidden_reason(*x)] == []
+    assert [x[3] for x in hide if not hidden_reason(*x)] == []
+
+
+def test_plain_names():
+    """A visitor reads what the piece is, not only H&M's name."""
+    from website.components.ui import list_name, plain_name
+    assert plain_name("Jade HW Skinny Denim TRS, light blue", "Trousers") == "Light blue trousers"
+    assert plain_name("Long Leggings, black", "Leggings/Tights") == "Black leggings"
+    assert plain_name("Cat Tee., pink", "T-shirt", inside=True) == "pink T-shirt"
+    assert plain_name("LS Tote Bag, light beige", "Sarong") == "Light beige bag"
+    assert list_name("Mariette Blazer, black", "Blazer") == "Blazer, black (Mariette Blazer)"
+
+
+def test_article_without_a_photo_uses_another_colour():
+    """An article that H&M has no photo of shows the same piece in another colour, and the tile says so."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    from website.components.ui import photo_path, tile_html
+    if not photo_path("0706016001") or photo_path("0610776001"):
+        pytest.skip("The photos are not in 03_Results")
+    white, black = tile_html("0610776001", "Tilly (1), white", "", "T-shirt"), tile_html("0610776002", "Tilly (1), black", "", "T-shirt")
+    assert "<img" in white and "Shown in off white" in white
+    assert "<img" in black and "Shown in" not in black                 # the same colour needs no remark
+    assert "Shown in" not in tile_html("0706016001", "Jade HW Skinny Denim TRS, black")
+
+
+def test_a_type_photo_on_the_home_page_opens_that_type():
+    """The address try_model?type=Dress shows dresses, and an unknown type is ignored."""
+    if not check_outputs_status()["ready"]:
+        pytest.skip("No pipeline outputs yet")
+    from website.components.picks import catalogue
+    at = _open_try_model()
+    at.query_params["type"] = "Dress"
+    at.run()
+    info = catalogue().set_index("product_id")
+    assert not at.exception and at.session_state["kind"] == "Dress" and info.at[at.session_state["chosen"], "aisle"] == "Dress"
+    at.query_params["type"] = "No such type"
+    at.run()
+    assert not at.exception and at.session_state["kind"] == "Dress"
+
+
+def test_every_heading_tab_and_box_has_an_icon():
+    """The words of each heading, tab, folded box and list line have an icon in icons.py, and every icon exists."""
+    import ast
+    from streamlit.material_icon_names import ALL_MATERIAL_ICONS
+    from src.utils.config import get_code_root
+    from website.components.icons import ICONS
+    assert set(ICONS.values()) <= set(ALL_MATERIAL_ICONS)
+    for file in (get_code_root() / "website" / "views").glob("*.py"):
+        for call in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
+            name = getattr(getattr(call, "func", None), "id", "") if isinstance(call, ast.Call) else ""
+            if name not in ("heading", "fold", "tabs", "rows"):
+                continue
+            first = call.args[0]
+            words = first.elts if name == "tabs" else [first]
+            if name == "rows":
+                words = [t.elts[0] for t in ast.walk(first) if isinstance(t, ast.Tuple) and len(t.elts) == 2]
+            for w in words:
+                assert not isinstance(w, ast.Constant) or w.value in ICONS, f"{file.name}: no icon for {w.value!r}"
+
+
+def test_page_titles_match_the_menu():
+    """A page opens with the same words as its line in the menu (the home page has its own first screen)."""
+    from src.utils.config import get_code_root
+    for file, title, *_ in PAGES[1:]:
+        assert f'page_title("{title}"' in (get_code_root() / "website" / "views" / file).read_text(encoding="utf-8"), file

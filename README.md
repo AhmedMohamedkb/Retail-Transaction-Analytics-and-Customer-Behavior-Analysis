@@ -34,7 +34,8 @@ Its results go to `03_Results`, and the Spark event logs of the run to `07_Expor
 01_Dataset/          the Lakehouse tables are written here when the pipeline runs locally (the data itself stays on Kaggle)
 02_Notebooks/        1_HM_Full_Pipeline_Kaggle.ipynb: runs everything on Kaggle
                      2_HM_Scalability_Kaggle.ipynb: data size x number of workers + pandas baseline
-03_Results/          tables/, metrics/, explorer/ ("Try the model" data) and images/ (product photos), written by
+                     3_HM_Large_Photos_Kaggle.ipynb: larger product photos for the website (optional, no Spark)
+03_Results/          tables/, metrics/, explorer/ (data of the "Check two pieces" tool) and images/ (product photos), written by
                      the pipeline (unzipped from 07_Exports/hm_results.zip)
 04_Source_Code/
   config/settings.yaml   modes, Spark settings, tuning grids
@@ -47,15 +48,16 @@ Its results go to `03_Results`, and the Spark event logs of the run to `07_Expor
     segmentation/        RFM segments and taste segments (K-Means)
     association_rules/   baskets and FP-Growth (global and per segment, mined once)
     evaluation/          train/test split, rule experiment + recommender, Spark optimization, scalability,
-                         "Try the model" index
+                         index of the "Check two pieces" tool
     reporting/           the final report (course template) and the presentation, built from 03_Results
     utils/               config, Spark session, Delta/Parquet table helpers, run environment
-  website/             Streamlit website: app.py + views/ (8 pages, incl. "Try the model") + components/
+  website/             Streamlit website: app.py + views/ (9 pages, incl. "Try the model") + components/
   tests/               pytest tests on small synthetic data in the H&M format
   tools/               make_kaggle_zip.py, build_python_environment.py, make_submission.py
   requirements.txt     Spark 4.0 + Delta Lake 4.0 (versions must match)
 05_Documentation/    Report/ (Word_Version and Overleaf_Version) and Presentation/ (PowerPoint), built from 03_Results by
                      python -m src.reporting.build_report / build_overleaf / build_slides (from 04_Source_Code)
+                     (build_report needs the course template: set REPORT_TEMPLATE to the full path of the .docx)
 06_Related_Work/     References_2024-2026.docx: the references of the report (papers from 2024-2026, DOI links)
 07_Exports/          retail_project_code.zip (upload to Kaggle) + the Kaggle outputs: hm_results.zip,
                      hm_spark_event_logs.zip, hm_scalability_results.zip

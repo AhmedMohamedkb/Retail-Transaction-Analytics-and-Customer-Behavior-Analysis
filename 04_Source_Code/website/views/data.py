@@ -1,5 +1,4 @@
-"""Data & Cleaning: the files, the cleaning (Bronze -> Silver -> Quarantine -> Gold), the photos, Delta Lake checks,
-limitations."""
+"""The data: the files, the cleaning, the photos, the Delta Lake storage and the limitations."""
 
 import sys
 from pathlib import Path
@@ -9,228 +8,116 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import pandas as pd
 import streamlit as st
 
-from website.components.charts import CONFIG, SERIES, ranked_bars
+from website.components.charts import ranked_bars
 from website.components.data_loader import metric, table
-from website.components.ui import (
-    AMBER, GREEN, RED, callout, cards, how_to_read, kpis, n, page_header, pct, require, section, short,
-)
+from website.components.icons import BASKET, BOUGHT, CLEAN, CLOTHES, DATA, LEARN, NEW, PEOPLE, PHOTO, REJECTED, TEST
+from website.components.ui import (tabs, chart, heading, n, notice, numbers, page_title, pct, require, rows, section_name, short,
+                                   simple_table, terms, text)
 
-# Page title and short explanation
-page_header(
-    "Data",
-    "Data & Cleaning",
-    "Where the data comes from, what was wrong with it, how it was cleaned with Spark, how the product photos were "
-    "checked, and how everything is stored as Delta Lake tables.",
-)
-
-# Read the result files: raw data audit, cleaning report, photo report, Delta Lake checks, run summary
-audit = metric("dataset_audit_report.json")
-quality = metric("data_quality_report.json")
-images = metric("image_quality_report.json")
-delta = metric("delta_reliability_report.json")
+audit, quality = metric("dataset_audit_report.json"), metric("data_quality_report.json")
+images, delta = metric("image_quality_report.json"), metric("delta_reliability_report.json")
 manifest = metric("pipeline_execution_manifest.json")
 
-# ---------------------------------------------------------------- dataset
-section(1, "The dataset",
-        "H&M Personalized Fashion Recommendations, the public data of an H&M competition on "
-        "<a href='https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data'>Kaggle</a>: "
-        "<b>34.56 GB</b> of real purchases, articles, customers and product photos.")
-# One card per file
-cards([
-    ("transactions_train.csv", "About <b>31.8 million rows</b> (Sep 2018 – Sep 2020). One row = one piece bought: "
-     "date, customer, article, price and sales channel (store or online)."),
-    ("articles.csv", "<b>105,542 articles</b> with a name, product type (Trousers, Dress, ...), section (Ladieswear, "
-     "Menswear, ...), colour and a description."),
-    ("customers.csv", "About <b>1.37 million customers</b> with age, club member status and fashion news settings."),
-    ("images/", "About <b>105,000 product photos</b> (JPEG), most of the 34.56 GB. Every one is read by Spark."),
-], cols=4)
-st.write("")
-# Left: the main columns; right: why this dataset was chosen
-left, right = st.columns([1.25, 1], gap="large")
-with left:
-    st.dataframe(
-        pd.DataFrame([
-            ("t_dat", "transactions", "Day of the purchase (no time of day)"),
-            ("customer_id", "transactions, customers", "Customer ID (64 hexadecimal characters)"),
-            ("article_id", "transactions, articles", "Article = one product in one colour (10 digits)"),
-            ("price", "transactions", "Price of the piece, scaled by H&M (not a real currency)"),
-            ("sales_channel_id", "transactions", "1 = store, 2 = online"),
-            ("product_type_name / index_name", "articles", "Trousers, Sweater, ... / Ladieswear, Divided, Sport, ..."),
-            ("age", "customers", "Age of the customer (empty for some)"),
-        ], columns=["Column", "File", "Meaning"]),
-        hide_index=True, use_container_width=True,
-    )
-with right:
-    cards([
-        ("Why this dataset?", "It is <b>large</b> (34.56 GB: needs Spark), it is <b>real</b> H&M data, customers "
-         "<b>come back</b> many times over two years (so we can learn on earlier baskets and test on the last one), "
-         "a day of shopping often holds <b>several articles</b> (good for “bought together” rules), and it has "
-         "<b>prices, dates, ages and photos</b>."),
-    ], cols=1)
-    # How many baskets went to training and to the test
+page_title("The data",
+           "<b>34.56 GB of real H&M data.</b> Everything on this site comes from the public <a href='https://www.kaggle.com/competitions/h-and-m-personalized-fashion-"
+           "recommendations/data'>H&M dataset on Kaggle</a>: what people bought, the articles, the customers and the product photos.")
+if not require(audit, quality):
+    st.stop()
+tx, b = audit.get("transactions", {}), audit.get("basket_suitability", {})
+numbers([(short(tx.get("rows")), "purchase rows", BOUGHT), (short(audit.get("customers", {}).get("rows")), "customers", PEOPLE),
+         (n(audit.get("articles", {}).get("rows")), "articles", CLOTHES), (n(images.get("images_read")), "product photos", PHOTO)])
+
+files, clean, photos, storage, limits = tabs(["The files", "Cleaning", "Photos", "Storage", "Limits"])
+
+with files:
+    heading("The files")
+    simple_table(["File", "Rows", "Columns", "What is inside"], [
+        ["transactions_train.csv", n(tx.get("rows")), 5, "One row per piece bought: date, customer, article, price, store or online"],
+        ["articles.csv", n(audit.get("articles", {}).get("rows")), 25, "Name, product type, section, colour and description"],
+        ["customers.csv", n(audit.get("customers", {}).get("rows")), 7, "Age, club membership and news settings"],
+        ["images", n(images.get("images_read")), "JPEG", "A photo of almost every article"]], left=True)
+    heading("Why this dataset?")
+    rows([("It needs big data tools", "31.8M purchases and 105,100 photos, 34.56 GB in all. The rules also need FP-Growth, which Spark has and pandas and scikit-learn do not."),
+          ("It has real baskets", f"{pct(b.get('multi_item_share_pct'), 0)} of the {short(b.get('baskets'))} baskets hold two or more articles, "
+                                  "which is what “bought together” rules need."),
+          ("Customers come back", f"{short(b.get('customers_with_2_plus_baskets'))} customers bought on more than one day, so we can learn "
+                                  "from earlier baskets and test on the last one."),
+          ("It is a real shop problem", "H&M published it to get better product suggestions.")])
     split = manifest.get("chronological_split", {})
     if split:
-        st.write("")
-        kpis([
-            ("Training baskets", short(split.get("train_orders")), "earlier baskets of each customer"),
-            ("Test baskets", short(split.get("test_orders")), "each customer's last basket"),
-        ], cols=2)
+        heading("Learning and testing")
+        numbers([(short(split.get("train_orders")), "training baskets: earlier baskets of each customer", LEARN),
+                 (short(split.get("test_orders")), "test baskets: each customer's last one", TEST),
+                 (f"{split.get('new_customer_pct')}%", "of customers kept out of training, to act as new customers", NEW)])
 
-# ---------------------------------------------------------------- audit
-section(2, "What the raw data looks like", "Checked on the Bronze tables, before any cleaning.")
-# Only draw this part when the audit exists
-if require(audit):
-    tx, b = audit.get("transactions", {}), audit.get("basket_suitability", {})
-    size_gb = (audit.get("raw_size_mb") or 0) / 1024
-    # Size of the raw data
-    kpis([
-        ("Raw purchase rows", short(tx.get("rows")), f"{short(tx.get('articles_bought'))} different articles"),
-        ("Customers", short(tx.get("customers")),
-         f"{short(b.get('customers_with_2_plus_baskets'))} came back on another day"),
-        ("Baskets with 2+ articles", pct(b.get("multi_item_share_pct")),
-         f"{b.get('avg_items', 0):.2f} articles per basket on average"),
-        ("Data on disk", f"{size_gb:.2f} GB" if size_gb else "–",
-         f"CSV {(audit.get('csv_size_mb') or 0) / 1024:.2f} GB + photos {(audit.get('images_size_mb') or 0) / 1024:.2f} GB"),
-    ])
-    st.caption(f"Purchases from **{tx.get('first_day')}** to **{tx.get('last_day')}**; "
-               f"{pct(tx.get('online_share_pct'))} of the rows were bought online. "
-               f"{n(tx.get('repeated_rows_same_day_article'))} rows repeat the same customer, day and article: "
-               "H&M writes one row per piece, so these are extra pieces of the same purchase (merged into a quantity).")
-    # Chart of the columns that have missing values
-    miss = audit.get("missing_value_percentages", {})
-    mdf = pd.DataFrame([(k, v) for k, v in miss.items() if v > 0], columns=["Column", "Missing (%)"])
-    with st.container(border=True):
-        if not mdf.empty:
-            st.plotly_chart(ranked_bars(mdf, "Column", "Missing (%)", "Missing values (% of rows in each file)",
-                                        value_format=".1f", color=SERIES[3], top_n=len(mdf)),
-                            use_container_width=True, config=CONFIG)
-            st.caption("The purchase rows have no missing values; the gaps are in optional customer settings "
-                       "(fashion news, club, age) and in some article descriptions.")
-        else:
-            st.write("No missing values.")
+with clean:
+    raw, rej = int(quality.get("original_bronze_row_count", 0)), int(quality.get("rejected_quarantine_row_count", 0))
+    good, tb, fv = int(quality.get("clean_silver_row_count", 0)), quality.get("silver_tables", {}), quality.get("filled_values", {})
+    heading("Before and after")
+    numbers([(n(raw), "rows before cleaning", DATA), (n(tb.get("order_lines")), "order lines after", CLEAN), (n(rej), "rows rejected", REJECTED),
+             (n(tb.get("baskets")), "baskets built", BASKET)])
+    if quality.get("reconciliation_passed"):
+        text(f"No row was lost: {n(raw)} raw rows equal {n(good)} kept pieces plus {n(rej)} rejected.")
+    else:
+        notice("The row check failed: raw rows do not equal kept plus rejected rows.")
+    heading("What was checked")
+    simple_table(["Problem", "What we found", "What we did"], [
+        ["Missing values", f"None in the purchases. {n(fv.get('customers_without_valid_age'))} customers have no age and "
+                           f"{n(fv.get('products_without_description'))} articles have no description.", "Kept and marked as unknown"],
+        ["Repeated rows", f"{n(tx.get('repeated_rows_same_day_article'))} rows repeat the same customer, day and article.",
+         "Merged into one line with a quantity, because H&M writes one row per piece"],
+        ["Invalid values", f"{n(sum(int(tx.get(k) or 0) for k in ('invalid_dates', 'invalid_customer_ids', 'invalid_article_ids', 'invalid_prices', 'invalid_sales_channels')))} "
+                           "wrong dates, IDs, prices or channels.", "Any such row would move to a separate table with the reason"],
+        ["Unknown codes", f"{n(tx.get('articles_not_in_catalog'))} purchases of unknown articles. {n(fv.get('products_with_unknown_type'))} articles have no known type.",
+         "Kept as “Unknown” type"],
+        ["Outliers", f"The largest basket has {metric('retail_kpi_summary.json').get('max_basket_items')} articles.",
+         "Kept as real purchases. A rule needs at least 150 baskets, so one basket cannot create it"]], left=True)
+    miss = pd.DataFrame([(k, v) for k, v in audit.get("missing_value_percentages", {}).items() if v > 0], columns=["Column", "Missing"])
+    if not miss.empty:
+        heading("Where values are missing", "Share of empty values in each column, in percent. Other columns are complete.")
+        chart(ranked_bars(miss, "Column", "Missing", None, value_format=".1f", top_n=len(miss)))
 
-# ---------------------------------------------------------------- cleaning
-section(3, "Cleaning: from raw rows to clean order lines",
-        "Every raw row ends up in exactly one place: kept in Silver (as a piece of an order line), or moved to "
-        "Quarantine with a reason.")
-# Only draw this part when the cleaning report exists
-if require(quality):
-    # Row counts before and after cleaning
-    raw = int(quality.get("original_bronze_row_count", 0))
-    rej = int(quality.get("rejected_quarantine_row_count", 0))
-    clean = int(quality.get("clean_silver_row_count", 0))
-    tables = quality.get("silver_tables", {})
-    kpis([
-        ("Raw rows (Bronze)", short(raw), f"{n(raw)} rows, exact copy of the CSV file"),
-        ("Rejected (Quarantine)", short(rej) if rej else "0", f"{n(rej)} rows ({pct(100 * rej / max(raw, 1), 3)}) kept aside", RED),
-        ("Kept (Silver)", short(clean), f"{n(clean)} pieces in {n(tables.get('order_lines'))} order lines", GREEN),
-        ("Clean baskets", short(tables.get("baskets")), f"{short(tables.get('customers'))} customers"),
-    ])
-    # Check that raw rows = kept rows + rejected rows
-    ok = quality.get("reconciliation_passed")
-    callout(f"{'✔' if ok else '✖'} <b>Row check {'passed' if ok else 'FAILED'}:</b> {n(raw)} raw rows = {n(clean)} "
-            f"kept pieces + {n(rej)} rejected. No row is lost without a reason. "
-            f"{n(tables.get('rows_merged_into_quantity'))} repeated rows became quantities.", "good" if ok else "warn")
+with photos:
+    if images.get("images_found"):
+        heading("Every photo was opened and checked", "Spark read each file, its size in pixels and the article it belongs to.")
+        numbers([(f"{images.get('total_image_gb', 0):.1f} GB", "of photos", PHOTO), (n(images.get("broken_images")), "broken files", "broken_image"),
+                 (n(images.get("articles_without_photo")), "articles without a photo", "hide_image"),
+                 (f"{images.get('median_width_px')} × {images.get('median_height_px')}", "pixels in a typical photo", "aspect_ratio")])
+        cov = table("image_coverage_by_section")
+        if cov is not None and not cov.empty:
+            simple_table(["Section", "Articles with a photo"],
+                         [[section_name(r.department), pct(r.with_photo_pct)] for r in cov.sort_values("with_photo_pct", ascending=False).itertuples()])
+        text("This website shows some of these photos. The suggestion models do not use them yet.")
+    else:
+        notice("The photo check is not in these results.")
 
-    # Left: why rows were rejected; right: what was checked and kept
-    c1, c2 = st.columns(2, gap="large")
-    with c1.container(border=True):
-        st.markdown("**Why rows were rejected**")
-        reasons = quality.get("rejection_reasons_breakdown", {})
-        if reasons:
-            st.dataframe(pd.DataFrame(sorted(reasons.items(), key=lambda kv: -kv[1]), columns=["Reason", "Rows"]),
-                         hide_index=True, use_container_width=True)
-        else:
-            st.write("No rows were rejected: the H&M purchase rows passed every check. The checks still run every time.")
-    with c2.container(border=True):
-        fv = quality.get("filled_values", {})
-        st.markdown("**Checked and kept**")
-        st.markdown(
-            f"- **{n(fv.get('customers_without_valid_age'))}** customers have no age (or one outside 16-99); "
-            "they are kept with an unknown age.\n"
-            f"- **{n(fv.get('products_with_unknown_type'))}** articles have an unknown product type; kept as "
-            "“Unknown”.\n"
-            f"- **{n(fv.get('products_without_description'))}** articles have no description.\n"
-            "- A basket = one customer's purchases on one day; identical rows of that day are one line with a quantity."
-        )
-
-# ---------------------------------------------------------------- photos
-section(4, "The product photos",
-        "Spark reads every photo file (binaryFile for the sizes, and its built-in image source, which decodes each "
-        "JPEG) and links it to the articles.")
-if images.get("images_found"):
-    kpis([
-        ("Photos read", short(images.get("images_read")), f"{images.get('total_image_gb', 0):.2f} GB of JPEG files"),
-        ("Articles with a photo", pct(images.get("articles_with_photo_pct")),
-         f"{n(images.get('articles_without_photo'))} articles have none"),
-        ("Broken files", n(images.get("broken_images")), "files that do not decode as an image"),
-        ("Typical size", f"{images.get('median_width_px')} × {images.get('median_height_px')} px",
-         f"{images.get('average_image_kb', 0):.0f} KB on average"),
-    ])
-    cov = table("image_coverage_by_section")
-    if cov is not None and not cov.empty:
-        with st.container(border=True):
-            st.plotly_chart(ranked_bars(cov, "department", "with_photo_pct", "Articles with a photo, per section (%)",
-                                        value_format=".1f", color=SERIES[2], top_n=len(cov)),
-                            use_container_width=True, config=CONFIG)
-    st.caption("Small copies of the photos of the articles this website shows are saved with the results "
-               "(the full photos stay in the dataset).")
-else:
-    callout("The photo check is not in these results (no images folder was attached to the run).", "warn")
-
-# ---------------------------------------------------------------- lakehouse
-section(5, "Storage: the Lakehouse (Bronze → Silver → Gold)",
-        "The Medallion architecture from Lab 6. Every layer is a Delta Lake table: Parquet files plus a transaction log.")
-# One card per storage layer
-cards([
-    ("Bronze", "The raw files as text, plus file name and load time. The purchases are stored in one folder per month.",
-     "#a0703c"),
-    ("Silver", "Typed and checked order lines (with quantity and spend), baskets, articles, customers and the photo "
-     "catalog. Order lines are split into one folder per day of the week.", "#8a8f98"),
-    ("Quarantine", "Every rejected purchase row with the reason. Nothing is deleted silently.", RED),
-    ("Gold", "Small summary tables (sales by month, sections, articles, segments, rules) used by this website.", AMBER),
-], cols=4)
-
-st.write("")
-with st.container(border=True):
-    st.markdown("**Delta Lake reliability checks**")
-    # Table of the four Delta Lake checks and their results
+with storage:
+    heading("Four layers in Delta Lake", "Each layer is a set of Parquet files with a log of every change.")
+    rows([("Bronze", "An exact copy of the raw files, with one folder per month of purchases."),
+          ("Silver", "Clean order lines, baskets, articles, customers and photo details, with one folder per day of the week."),
+          ("Quarantine", "Rejected rows, each with the reason."),
+          ("Gold", "Small summary tables. This website reads the results and never the raw files.")])
     if delta.get("delta_enabled"):
         se, ev, tt = delta.get("schema_enforcement", {}), delta.get("schema_evolution", {}), delta.get("time_travel_and_restore", {})
-        st.dataframe(pd.DataFrame([
-            ("Schema enforcement", "Append rows that have an unexpected extra column",
-             "✔ Rejected" if se.get("append_with_extra_column_rejected") else "✖ Accepted"),
-            ("Schema evolution", "The same append, explicitly allowed (mergeSchema)",
-             f"✔ Column added ({n(ev.get('rows_after_append'))} rows)" if ev.get("append_with_mergeSchema_succeeded") else "✖ Failed"),
-            ("Time travel", f"{str(tt.get('mistake', 'A delete')).capitalize()} by mistake "
-                            f"({n(tt.get('rows_after_mistaken_delete'))} rows left), then read version "
-                            f"{tt.get('version_before_mistake')}",
-             f"✔ {n(tt.get('rows_read_with_versionAsOf'))} rows visible again"),
-            ("Restore", "Restore the table to the version before the mistake",
-             f"✔ All {n(tt.get('rows_after_restore'))} rows back" if tt.get("restore_recovered_all_rows") else "✖ Not restored"),
-        ], columns=["Feature", "What we tried", "Result"]), hide_index=True, use_container_width=True)
-        st.caption("Run on a small copy of the Silver order lines, so the real tables are never changed.")
-    else:
-        st.info("Delta Lake checks were not run in this output (tables were stored as plain Parquet).")
+        yes = lambda ok, good: good if ok else "Failed"
+        heading("Safety checks", "Run on a small copy of the Silver table.")
+        simple_table(["We tried to", "What happened"], [
+            ["Add rows with an unexpected column", yes(se.get("append_with_extra_column_rejected"), "Delta Lake refused the write")],
+            ["Add the same column on purpose", yes(ev.get("append_with_mergeSchema_succeeded"), "The column was added")],
+            [f"Delete rows as if by mistake, leaving {n(tt.get('rows_after_mistaken_delete'))}, then read the older version",
+             f"All {n(tt.get('rows_read_with_versionAsOf'))} rows were readable"],
+            ["Restore the table", yes(tt.get("restore_recovered_all_rows"), f"All {n(tt.get('rows_after_restore'))} rows came back")]], left=True)
 
-# ---------------------------------------------------------------- limitations
-section(6, "Limitations of the data")
-# What the data does not have
-cards([
-    ("Scaled prices", "H&M published the prices scaled, not in a real currency. Spend and revenue are in H&M's "
-     "units: good for comparing, not for real money amounts."),
-    ("No time of day", "Only the day of each purchase, so a basket = one customer's day, and the order of pieces "
-     "inside a day is unknown (the test hides one item chosen by a fixed hash)."),
-    ("Anonymous customers", "Only age and club settings. New customers are simulated by holding 10% of customers "
-     "out of training completely."),
-], cols=3)
+with limits:
+    heading("What the data cannot tell us")
+    rows([("Prices are scaled", "H&M changed the prices before publishing them. They are good for comparing amounts, but they are not real money."),
+          ("Only the day is known", "A basket is one customer's day, and the order of the pieces inside it is unknown."),
+          ("Customers are anonymous", "We only have their age and a few settings."),
+          ("New customers are simulated", "They are existing customers who were kept out of training."),
+          ("One machine", "The work ran on a single Kaggle computer with 4 cores, not on a cluster.")])
 
-# Help box
-how_to_read(
-    "- **Bronze / Silver / Gold** are the storage layers of the Medallion architecture (Lab 6).\n"
-    "- **Delta Lake** adds safety on top of Parquet files: it blocks writes with the wrong columns and keeps old "
-    "versions, so mistakes can be undone (time travel and restore).\n"
-    "- **Quarantine** keeps rejected rows instead of deleting them, so every removed row can be explained.\n"
-    "- **Order line** = one article in one basket, with how many pieces were bought (quantity).",
-    title="Terms used on this page",
-)
+terms("""
+- **Order line**: one article in one basket, with the number of pieces.
+- **Bronze, Silver, Gold**: raw, clean and summarised data, the usual three steps of a lakehouse.
+- **Delta Lake**: adds safety to plain files. It refuses wrong columns and keeps old versions, so mistakes can be undone.
+""")

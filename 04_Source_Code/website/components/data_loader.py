@@ -15,16 +15,17 @@ import streamlit as st
 from src.utils.config import resolve_path
 
 
-# (file in views/, title, icon, navigation group) in navigation order
+# (file in views/, title, icon, group in the side menu) in navigation order
 PAGES = [
-    ("overview.py", "Overview", ":material/home:", "Project"),
-    ("try_model.py", "Try the model", ":material/touch_app:", "Project"),
-    ("data.py", "Data & Cleaning", ":material/cleaning_services:", "Data"),
-    ("retail.py", "Retail Insights", ":material/storefront:", "Data"),
-    ("segments.py", "Customer Segments", ":material/groups:", "Models"),
-    ("rules.py", "Bought Together", ":material/shopping_basket:", "Models"),
-    ("experiment.py", "Main Experiment", ":material/science:", "Results"),
-    ("performance.py", "Spark Performance", ":material/speed:", "Results"),
+    ("overview.py", "Home", ":material/home:", "Start here"),
+    ("try_model.py", "Try the model", ":material/checkroom:", "Start here"),
+    ("data.py", "The data", ":material/database:", "The data"),
+    ("retail.py", "What sells", ":material/storefront:", "The data"),
+    ("segments.py", "Customer groups", ":material/groups:", "The models"),
+    ("rules.py", "Bought together", ":material/shopping_basket:", "The models"),
+    ("experiment.py", "Results", ":material/verified:", "The results"),
+    ("performance.py", "Spark speed", ":material/speed:", "The results"),
+    ("about.py", "About the project", ":material/info:", "The results"),
 ]
 # Page titles only
 REQUIRED_PAGES = [p[1] for p in PAGES]

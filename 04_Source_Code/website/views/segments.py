@@ -1,4 +1,4 @@
-"""Customer Segments: RFM + K-Means (Spark MLlib), learned on the training period only."""
+"""Customers: the RFM and taste segments and how the number of segments was chosen."""
 
 import sys
 from pathlib import Path
@@ -7,153 +7,71 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st
 
-from website.components.charts import (
-    CONFIG, color_for_segments, plot_kmeans_k_sweep, plot_segment_rfm, plot_segment_share, plot_taste_mix,
-)
+from website.components.charts import color_for_segments, plot_kmeans_k_sweep, plot_segment_share, plot_taste_mix
 from website.components.data_loader import metric, table
-from website.components.ui import cards, how_to_read, kpis, n, note, page_header, pct, periods, require, section, value
+from website.components.icons import MONEY, TASTE
+from website.components.ui import tabs, caption, chart, heading, n, page_title, pct, require, section_name, simple_table, terms, text
 
-# Page title and short explanation
-page_header(
-    "Models",
-    "Customer Segments",
-    "Customers are grouped twice with K-Means from Spark MLlib, using their <b>training baskets only</b>: by "
-    "<b>how recently, how often and how much</b> they buy (RFM, customer value), and by <b>what they buy</b> "
-    "(taste). Both are then used to mine segment-specific rules.",
-)
+seg, rfm, taste = metric("segmentation_evaluation_report.json"), metric("rfm_feature_distributions.json"), metric("taste_segmentation_report.json")
+profiles, sweep = table("cluster_profiles"), table("clustering_metrics")
+taste_prof, taste_sweep = table("taste_cluster_profiles"), table("taste_clustering_metrics")
 
-# Read the RFM segmentation results written by the pipeline
-seg = metric("segmentation_evaluation_report.json")
-rfm = metric("rfm_feature_distributions.json")
-profiles = table("cluster_profiles")
-sweep = table("clustering_metrics")
+if not require(seg, profiles, taste, taste_prof):
+    st.stop()
 
-# Only draw this part when the results exist
-if require(seg, profiles):
-    k = seg.get("selected_k")
-    sel = seg.get("selected_k_metrics", {})
-    p = profiles.copy()
-    # Short segment names without the 'Segment N:' prefix
-    p["short_name"] = p["segment_name"].astype(str).str.split(": ", n=1).str[-1]
-    # The same colour for a segment on every chart
-    colors = color_for_segments(p["segment_name"])
+p = profiles.copy()
+p["short_name"] = p["segment_name"].astype(str).str.split(": ", n=1).str[-1]
+colors = color_for_segments(p["segment_name"])
+total = p["total_segment_recorded_value"].sum() or 1
+top = p.sort_values("total_segment_recorded_value", ascending=False).iloc[0]
 
-    # Headline numbers of the chosen segmentation
-    kpis([
-        ("Customers segmented", n(seg.get("total_segmented_training_customers")), "customers with training baskets"),
-        ("Segments (K)", str(k), "chosen by the rule below"),
-        ("Silhouette", f"{sel.get('silhouette_score', 0):.3f}", "−1 to 1, higher = better separated"),
-        ("Davies–Bouldin", f"{sel.get('davies_bouldin_index', 0):.3f}", "lower = more compact segments"),
-    ])
+page_title("Customer groups",
+           f"<b>{top.customer_share_pct:.0f}% of customers spend {100 * top.total_segment_recorded_value / total:.0f}% of the money.</b> K-Means in Spark grouped the customers twice, by how much they buy and by what they like. Both times it used only the training baskets.")
 
-    # ------------------------------------------------------------ the segments
-    section(1, "RFM segments: who is in each segment",
-            "Names are given automatically from the average R, F and M of each segment.")
-    # One card per segment with its size and average R, F and M
-    ordered = p.sort_values("segment_id")
-    cards([
-        (r.short_name,
-         f"<b>{n(r.customer_count)}</b> customers ({pct(r.customer_share_pct)})<br>"
-         f"Last purchase ≈ <b>{r.avg_recency:.0f} days</b> before the end<br>"
-         f"<b>{r.avg_frequency:.1f}</b> baskets on average<br>"
-         f"<b>{r.avg_monetary:.3f}</b> spent on average (H&M units)",
-         colors[r.segment_name])
-        for r in ordered.itertuples(index=False)
-    ], cols=min(len(ordered), 4))
+value_tab, taste_tab, k_tab = tabs(["By value (RFM)", "By taste", "How many groups?"])
 
-    st.write("")
-    # Chart: share of customers and share of items per segment
-    with st.container(border=True):
-        st.plotly_chart(plot_segment_share(p, colors), use_container_width=True, config=CONFIG)
-        # The segment that buys the most, written as a sentence
-        top = p.sort_values("total_segment_recorded_value", ascending=False).iloc[0]
-        total = p["total_segment_recorded_value"].sum() or 1
-        st.caption(f"**{top.short_name}** are {pct(top.customer_share_pct, 0)} of customers but spend "
-                   f"{pct(100 * top.total_segment_recorded_value / total, 0)} of all the money.")
-    # Chart: average R, F and M per segment
-    with st.container(border=True):
-        st.plotly_chart(plot_segment_rfm(p, colors), use_container_width=True, config=CONFIG)
-        st.caption("Average per segment. R: days since the last training basket (lower = more recent). F: number of "
-                   "baskets. M: money spent (H&M's scaled prices).")
+with value_tab:
+    heading(f"{len(p)} groups by value", "Based on how recently they bought, how often, and how much they spent.", MONEY)
+    chart(plot_segment_share(p, colors))
+    order = p.sort_values("total_segment_recorded_value", ascending=False)
+    simple_table(["Group", "Customers", "Share", "Last purchase", "Baskets", "Spent"],
+                 [[f"<i class='key' style='background:{colors[r.segment_name]}'></i>{r.short_name}", n(r.customer_count),
+                   pct(r.customer_share_pct, 0), f"{r.avg_recency:.0f} days before", f"{r.avg_frequency:.1f}", f"{r.avg_monetary:.2f}"]
+                  for r in order.itertuples()])
+    caption("Averages per customer. “Before” means before the last training day. Spending is in H&M's price units. The groups "
+            "were named automatically from these averages.")
 
-    # ------------------------------------------------------------ choosing K
-    section(2, "How many segments? (choosing K)",
-            "K-Means was trained for K = 2 to 8. The rule: among K ≥ 3 whose smallest segment has at least 1.5% of "
-            "customers, take the highest Silhouette. K = 2 is excluded because two groups are too coarse for marketing.")
-    # Chart: Silhouette and Davies-Bouldin for every K that was tried
-    with st.container(border=True):
-        st.plotly_chart(plot_kmeans_k_sweep(sweep, selected_k=k), use_container_width=True, config=CONFIG)
-        st.caption(f"Orange dot = chosen K ({k}).")
-    # The same numbers as a table
-    if sweep is not None and not sweep.empty:
-        st.dataframe(
-            sweep.sort_values("k")[["k", "silhouette_score", "davies_bouldin_index", "calinski_harabasz_index",
-                                    "min_cluster_share_pct", "max_cluster_share_pct"]],
-            hide_index=True, use_container_width=True,
-            column_config={
-                "k": "K", "silhouette_score": st.column_config.NumberColumn("Silhouette ↑", format="%.3f"),
-                "davies_bouldin_index": st.column_config.NumberColumn("Davies–Bouldin ↓", format="%.3f"),
-                "calinski_harabasz_index": st.column_config.NumberColumn("Calinski–Harabasz ↑", format="%.0f"),
-                "min_cluster_share_pct": st.column_config.NumberColumn("Smallest segment", format="%.1f%%"),
-                "max_cluster_share_pct": st.column_config.NumberColumn("Largest segment", format="%.1f%%"),
-            },
-        )
-
-# Read the taste segmentation results
-taste = metric("taste_segmentation_report.json")
-taste_prof = table("taste_cluster_profiles")
-taste_sweep = table("taste_clustering_metrics")
-# Only draw this part when the taste results exist
-if taste and taste_prof is not None and not taste_prof.empty:
-    section(3, "Taste segments: what customers buy",
-            "RFM says how valuable a customer is, not what they like. For the “bought together” rules we also group "
-            "customers by the <b>share of their items in each H&M section</b> (Ladieswear, Divided, Menswear, Sport, "
-            "Baby, Children, ...). Same K-Means, same rule for choosing K.")
-    # Headline numbers of the taste segments
-    tsel = taste.get("selected_k_metrics", {})
-    kpis([
-        ("Taste segments (K)", str(taste.get("selected_k")), "chosen by the same rule as RFM"),
-        ("Silhouette", f"{tsel.get('silhouette_score', 0):.3f}", "−1 to 1, higher = better separated"),
-        ("Davies–Bouldin", f"{tsel.get('davies_bouldin_index', 0):.3f}", "lower = more compact segments"),
-        ("Features", str(len(taste.get("features", []))), "one share per section"),
-    ])
-    # Short names for the taste segments
+with taste_tab:
     tp = taste_prof.copy()
-    tp["short_name"] = tp["segment_name"].astype(str).str.split(": ", n=1).str[-1]
-    # Chart: share of each section in each taste segment
-    with st.container(border=True):
-        st.plotly_chart(plot_taste_mix(tp, taste.get("groups", [])), use_container_width=True, config=CONFIG)
-    # Table: size of each taste segment
-    show = tp.sort_values("customer_count", ascending=False)
-    st.dataframe(
-        show[["short_name", "customer_count", "customer_share_pct", "total_units"]],
-        hide_index=True, use_container_width=True,
-        column_config={"short_name": "Taste segment", "customer_count": st.column_config.NumberColumn("Customers", format="%d"),
-                       "customer_share_pct": st.column_config.NumberColumn("Share of customers", format="%.1f%%"),
-                       "total_units": st.column_config.NumberColumn("Order lines", format="localized")},
-    )
-    # How K was chosen for the taste segments (hidden until clicked)
-    if taste_sweep is not None and not taste_sweep.empty:
-        with st.expander("How K was chosen for the taste segments"):
-            st.plotly_chart(plot_kmeans_k_sweep(taste_sweep, selected_k=taste.get("selected_k")),
-                            use_container_width=True, config=CONFIG)
-            st.caption(f"Orange dot = chosen K ({taste.get('selected_k')}). No scaling is needed: every feature is a "
-                       "share between 0 and 1.")
-    # Why taste segments can serve new customers
-    note("New customers have no purchase history, so they have no RFM segment. A taste segment can still be guessed "
-         "from the items in their basket, which is how taste-segment rules can serve them in the Main Experiment.")
+    tp["short_name"] = tp["segment_name"].astype(str).str.split(": ", n=1).str[-1].map(section_name)
+    heading(f"{len(tp)} groups by taste", "Based on the share of each customer's pieces that comes from each H&M section.", TASTE)
+    chart(plot_taste_mix(tp, taste.get("groups", [])))
+    simple_table(["Group", "Customers", "Share of customers"],
+                 [[r.short_name, n(r.customer_count), pct(r.customer_share_pct)]
+                  for r in tp.sort_values("customer_count", ascending=False).itertuples()])
+    text("New customers have no history, so they cannot get a value group. The pieces in their basket are enough to guess a taste group, so taste groups work for them too.")
 
-# Help box: what R, F and M mean
-if seg:
-    how_to_read(
-        f"- **R (recency)** = days from the customer's last training basket to the last training day "
-        f"({rfm.get('reference_day', '')}). Lower = bought more recently.\n"
-        "- **F (frequency)** = number of training baskets (shopping days).\n"
-        "- **M (monetary)** = money spent. H&M publishes its prices scaled, so M is in H&M's own units.\n"
-        f"- Before K-Means the values are log-transformed (money spent was very skewed: skewness "
-        f"{rfm.get('monetary_skewness', 0):.1f} → {rfm.get('monetary_log1p_skewness', 0):.1f}) and standardised, "
-        "so no single feature dominates.\n"
-        "- **Taste segments** use what customers buy (the H&M sections), not how much.\n"
-        "- Everything here uses the **training baskets only**. The test baskets are never seen by the model (no data leakage).",
-        title="What R, F and M mean",
-    )
+with k_tab:
+    a, b = seg.get("selected_k_metrics", {}), taste.get("selected_k_metrics", {})
+    heading("The rule", "We tried 2 to 8 groups. From 3 groups up, and with at least 1.5% of customers in the smallest one, we kept the number with the highest Silhouette.")
+    simple_table(["Grouping", "Groups chosen", "Silhouette", "Davies–Bouldin"],
+                 [["By value (RFM)", seg.get("selected_k"), f"{a.get('silhouette_score', 0):.3f}", f"{a.get('davies_bouldin_index', 0):.3f}"],
+                  ["By taste", taste.get("selected_k"), f"{b.get('silhouette_score', 0):.3f}", f"{b.get('davies_bouldin_index', 0):.3f}"]])
+    caption("Silhouette goes from −1 to 1 and higher is better. For Davies–Bouldin, lower is better. There is no list of correct groups to compare with, so both check how compact and how separate the groups are.")
+    which = st.segmented_control("Show", ["By value (RFM)", "By taste"], default="By value (RFM)") or "By value (RFM)"
+    data, k = (sweep, seg.get("selected_k")) if which.startswith("By value") else (taste_sweep, taste.get("selected_k"))
+    chart(plot_kmeans_k_sweep(data, selected_k=k))
+    if data is not None and not data.empty:
+        simple_table(["Groups", "Silhouette", "Davies–Bouldin", "Calinski–Harabasz", "Smallest group", "Largest group"],
+                     [[int(r.k), f"{r.silhouette_score:.3f}", f"{r.davies_bouldin_index:.3f}", n(r.calinski_harabasz_index),
+                       pct(r.min_cluster_share_pct), pct(r.max_cluster_share_pct)] for r in data.sort_values("k").itertuples()],
+                     ours=[int(x) for x in data.sort_values("k")["k"]].index(int(k)))
+
+terms(f"""
+- **Recency (R)**: days from the customer's last training basket to the last training day ({rfm.get('reference_day', '')}).
+- **Frequency (F)**: number of training baskets.
+- **Monetary (M)**: money spent, in H&M's scaled price units.
+- Before grouping, the three values were log-transformed and standardised so that none of them dominates. Spending was very
+  uneven: its skewness went from {rfm.get('monetary_skewness', 0):.1f} to {rfm.get('monetary_log1p_skewness', 0):.1f}.
+- **K-Means**: puts each customer in the group with the closest average customer.
+""")

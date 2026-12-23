@@ -1,15 +1,14 @@
-"""Make the two submission zips, in a folder next to the project (..\\Submission).
+"""Make the two submission zips, in the Submissions folder.
 
-1. CS455_Big_Data_Analytics_E-Learning_Submission.zip (must stay under 20 MB, uploaded on e-learning):
+1. BigData_Project_Ahmed_Yousseif.zip (must stay under 20 MB, uploaded on e-learning):
    the report (PDF), the presentation, a Word file with the links and how to run the project, and the references.
-2. CS455_Big_Data_Analytics_Full_Project.zip (uploaded on Google Drive): the whole project folder, without the git
+2. BigData_Project_Full.zip (uploaded on Google Drive): the whole project folder, without the git
    history, the unzipped CSV files (the dataset zip is kept) and Python caches.
 
 Run (from 04_Source_Code):  python -m tools.make_submission
 """
 
 import io
-import sys
 import zipfile
 from pathlib import Path
 
@@ -17,12 +16,12 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, RGBColor
 
-# The project folder (two levels above this file) and the output folder next to it
+# The project folder (two levels above this file) and the output folder inside it
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Submissions"
 # File names of the two zips
-ELEARNING_ZIP = "CS455_Big_Data_Analytics_E-Learning_Submission.zip"
-FULL_ZIP = "CS455_Big_Data_Analytics_Full_Project.zip"
+ELEARNING_ZIP = "BigData_Project_Ahmed_Yousseif.zip"
+FULL_ZIP = "BigData_Project_Full.zip"
 # Where the full project can be found
 DRIVE_LINK = "https://drive.google.com/drive/folders/1BbQLE7aBU37ScwW_1rYVyvY4iM0QUrNY?usp=sharing"
 GITHUB_LINK = "https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis"
@@ -74,8 +73,8 @@ def links_docx() -> bytes:
                 ("2_Project_Presentation.pptx", "The presentation (19 parts + one backup slide)"),
                 ("3_Project_Links_and_How_to_Run.docx", "This file"),
                 ("4_References_2024-2026.docx", "The 19 references of the report, with a link to each paper"),
-                ("5_Website_Video_Tour.mp4", "A 5.6-minute tour of all 8 pages of the website (720p)"),
-                ("6_Project/", "The project: source code, the two Kaggle notebooks with their real output, the "
+                ("5_Website_Video_Tour.mp4", "A 5-minute tour of all 9 pages of the website (720p)"),
+                ("6_Project/", "The project: source code, the Kaggle notebooks with their real output, the "
                                "results (tables, metrics, figures, logs) and the scripts to run it")],
           ["File", "What it is"])
 
@@ -84,10 +83,10 @@ def links_docx() -> bytes:
     for step in ["Unzip, then open the 6_Project folder.",
                  "Double-click 1_Install_Requirements.bat once (installs the Python libraries).",
                  "Double-click 3_Open_Website.bat: the website opens in the browser (http://localhost:8501).",
-                 "Optional: double-click 4_Run_Tests.bat to run the 32 automated tests "
+                 "Optional: double-click 4_Run_Tests.bat to run the 46 automated tests "
                  "(Spark, Delta Lake, models, website)."]:
         doc.add_paragraph(step, style="List Number")
-    doc.add_paragraph("Every page works from this zip except the \"Try the model\" page: its basket index is 245 MB, "
+    doc.add_paragraph("Every page works from this zip. Only the \"Check two pieces\" tool needs a 245 MB index, "
                       "too large for 20 MB. It is in the optional full copy below, and the video shows it.")
 
     # Optional extras
@@ -117,15 +116,11 @@ def project_files():
             rel = file.relative_to(ROOT)
             if file.is_file() and not any(part in SKIP_DIRS for part in rel.parts):
                 yield file
-    # The product photos the website shows (outer clothes only, about 2 MB)
+    # The product photos the website can show
     import pandas as pd
-    sys.path.insert(0, str(ROOT / "04_Source_Code"))
-    from website.components.ui import is_outerwear
     codes = set()
-    for name in ("product_performance", "rule_item_lookup"):
-        df = pd.read_parquet(ROOT / "03_Results/tables" / f"{name}.parquet")
-        codes |= {str(c).zfill(10) for c, g, a, d in zip(df["article_code"], df["product_group"], df["aisle"],
-                                                         df["department"]) if is_outerwear(g, a, d)}
+    for name in ("product_performance", "rule_item_lookup", "outfit_pairs"):
+        codes |= {str(c).zfill(10) for c in pd.read_parquet(ROOT / "03_Results/tables" / f"{name}.parquet")["article_code"]}
     for code in sorted(codes):
         photo = ROOT / "03_Results/images" / f"{code}.jpg"
         if photo.exists():
@@ -138,7 +133,7 @@ def elearning_zip() -> Path:
     path = OUT / ELEARNING_ZIP
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         # Numbered names, so the files are listed in reading order
-        z.write(ROOT / "05_Documentation/Report/Word_Version/Final_Report.pdf", "1_Final_Report.pdf")
+        z.write(ROOT / "05_Documentation/Report/Overleaf_Version/Final_Report.pdf", "1_Final_Report.pdf")
         z.write(ROOT / "05_Documentation/Presentation/Project_Presentation.pptx", "2_Project_Presentation.pptx")
         z.writestr("3_Project_Links_and_How_to_Run.docx", links_docx())
         z.write(ROOT / "06_Related_Work/References_2024-2026.docx", "4_References_2024-2026.docx")
@@ -156,7 +151,7 @@ def elearning_zip() -> Path:
 def full_project_zip() -> Path:
     """The whole project folder in one zip (for Google Drive)."""
     path = OUT / FULL_ZIP
-    top = "CS455_Big_Data_Analytics_Project"
+    top = "BigData_Project"
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as z:
         for file in sorted(ROOT.rglob("*")):
             rel = file.relative_to(ROOT)
@@ -170,7 +165,7 @@ def full_project_zip() -> Path:
 
 
 if __name__ == "__main__":
-    # Create the Submission folder if needed, then build both zips
+    # Create the Submissions folder if needed, then build both zips
     OUT.mkdir(exist_ok=True)
     elearning_zip()
     full_project_zip()

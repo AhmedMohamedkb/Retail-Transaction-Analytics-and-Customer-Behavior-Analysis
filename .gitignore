@@ -13,6 +13,7 @@ venv/
 
 # Large generated files
 03_Results/explorer/
+03_Results/images_large/
 07_Exports/
 
 # Spark / Java temporary files

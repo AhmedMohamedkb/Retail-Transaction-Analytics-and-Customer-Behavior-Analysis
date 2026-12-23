@@ -1,5 +1,4 @@
-"""Main Experiment: global vs RFM-segment vs taste-segment vs hybrid rules.
-Tuned on the training baskets, tested once on each customer's last basket."""
+"""Results: global vs RFM vs taste vs hybrid rules, tuned on training baskets and tested once on each customer's last basket."""
 
 import sys
 from pathlib import Path
@@ -9,209 +8,126 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import pandas as pd
 import streamlit as st
 
-from website.components.charts import CONFIG, METHOD_COLORS, METHOD_NAMES, METHOD_ORDER, plot_methods, plot_tuning
+from website.components.charts import METHOD_ORDER, SITE_COLORS, SITE_NAMES, plot_hits, plot_tuning
 from website.components.data_loader import table
-from website.components.findings import METHODS, comparison, headline, noise_margin, popularity, report, winner
-from website.components.ui import (
-    callout, cards, flow, how_to_read, kpis, n, note, page_header, pct, periods, require, section, tags,
-)
+from website.components.findings import comparison, noise_margin, popularity, report
+from website.components.icons import KNOWN, NEW, TEST
+from website.components.ui import tabs, answer, caption, chart, heading, n, numbers, page_title, pct, require, rows, section_name, simple_table, terms, text
 
-# Page title and short explanation
-page_header(
-    "Results",
-    "Main Experiment",
-    "Do “bought together” rules learned inside customer segments work better on future data than rules learned on "
-    "all customers? Four methods are compared on the same test baskets.",
-)
-# Names of the training and test periods
-per = periods()
+page_title("Results",
+           "<b>Do personal suggestions beat one list for everyone?</b> We compare four ways to suggest the next article. Each is tested on customers' last baskets, which it had never seen.")
 
-# ---------------------------------------------------------------- protocol
-section(1, "The four methods and the test protocol")
-# One card per method
-cards([
-    ("Global rules (baseline)", "One set of rules mined on all training baskets. Every customer gets the same rules.",
-     METHOD_COLORS["global"]),
-    ("RFM-segment rules", "Rules mined inside each RFM segment (how much / how often customers buy). "
-     "New customers have no history, so they get nothing.", METHOD_COLORS["rfm"]),
-    ("Taste-segment rules (proposed)", "Rules mined inside each taste segment (what customers buy: the H&M sections). "
-     "A new customer is placed in a taste segment from the items in their basket.", METHOD_COLORS["taste"]),
-    ("Hybrid: taste + global (proposed)", "Taste-segment rules first; if they give fewer than 5 suggestions, "
-     "global rules fill the rest.", METHOD_COLORS["hybrid"]),
-], cols=2)
-st.write("")
-# The four steps of the protocol
-flow([
-    ("Step 1 · training", "Fit", "earlier training baskets: FP-Growth mined once"),
-    ("Step 2 · training", "Validate", "each customer's last training basket: score every setting, keep the best per method"),
-    ("Step 3 · training", "Final rules", "mine again on all training baskets with the chosen settings"),
-    ("Step 4 · test", "Test once", "each customer's last basket: never used before; same baskets for all methods"),
+level = st.segmented_control("Guess the", ["Exact article", "Type of product"], default="Exact article",
+                             help="There are more than 100,000 articles but only 130 types, so the type is much easier to guess.") or "Exact article"
+suffix = "_category" if level == "Type of product" else ""
+rep, comp, pop = report(suffix), comparison(suffix), popularity(suffix)
+if not require(rep, comp, pop):
+    st.stop()
+hit, new = comp["Hit@5, returning (%)"], comp["Hit@5, new customers (%)"]
+tol, tol_new = noise_margin(suffix), noise_margin(suffix, "Hit@5, new customers (%)")
+base, base_new = pop["returning_customers"]["hit_rate_at_5_pct"], pop["new_customers"]["hit_rate_at_5_pct"]
+
+
+def against(a: float, b: float, margin: float) -> str:
+    """Compare two rates using the margin of error."""
+    return "better than" if a - b > margin else "worse than" if b - a > margin else "about the same as"
+
+
+answer([
+    f"<b>Customers we know:</b> “Taste, then everyone” is {against(hit['hybrid'], hit['global'], tol)} one list for everyone "
+    f"({pct(hit['hybrid'], 2)} against {pct(hit['global'], 2)}).",
+    f"<b>New customers:</b> it is {against(new['hybrid'], new['global'], tol_new)} one list for everyone "
+    f"({pct(new['hybrid'], 2)} against {pct(new['global'], 2)}).",
+    f"<b>Compared with suggesting best sellers:</b> everyone's rules find {pct(hit['global'], 2)}, best sellers {pct(base, 2)}.",
 ])
-# Why the comparison is fair
-callout("<b>Why this is fair:</b> the test baskets are used only once, at the end. Thresholds are chosen on training data, "
-        "and every method gets its own best setting from the same grid, so no method is helped by hand-picked numbers. "
-        "Segment rules may also use <b>shrinkage</b> (rules seen in few baskets lean towards the global estimate); "
-        "whether it helps is decided by the same validation.", "info")
 
-# The visitor chooses articles or product types
-level_label = st.segmented_control("Item level", ["Articles", "Product types"], default="Articles",
-                                   help="An article is one product in one colour. Product types (Trousers, "
-                                        "Sweater, ...) group articles, so they repeat more.")
-suffix = "_category" if level_label == "Product types" else ""
-level_name = "Product-type level" if suffix else "Article level"
+result, how, detail = tabs(["The result", "How it was tested", "All the numbers"])
 
-# Read the experiment report of the chosen level
-rep = report(suffix)
-comp = comparison(suffix)
+with result:
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        heading("Customers we know")
+        chart(plot_hits(base, hit))
+    with c2:
+        heading("New customers")
+        chart(plot_hits(base_new, new, skip=("rfm",)))
+    caption(f"How often the hidden article was among five suggestions (Hit@5). Differences under {tol:.2f} points for known "
+            f"customers and {tol_new:.2f} for new ones are within the margin of error. New customers have no value (RFM) group.")
+    heading("The four methods")
+    rows([(SITE_NAMES["global"], "The baseline. One set of rules learned from all customers.", SITE_COLORS["global"]),
+          (SITE_NAMES["rfm"], "Separate rules for each value group: how recently, how often and how much people buy.", SITE_COLORS["rfm"]),
+          (SITE_NAMES["taste"], "Separate rules for each taste group: the H&M sections people buy from.", SITE_COLORS["taste"]),
+          (SITE_NAMES["hybrid"], "Our proposal. The taste group's rules come first and everyone's rules fill the empty places.", SITE_COLORS["hybrid"])])
 
-# Only draw this part when the results exist
-if require(rep, comp):
-    tuning = rep.get("tuning", {})
-    chosen = rep.get("chosen_settings", {})
-    grid_size = tuning.get("grid_size", {})
-
-    # ------------------------------------------------------------ tuning
-    section(2, "Steps 1–2: choosing the settings on the training baskets",
-            f"FP-Growth was mined once on {n(tuning.get('fit_baskets'))} baskets at the lowest support; every higher "
-            f"threshold is an exact subset of those rules. {n(grid_size.get('global'))} settings were scored for the "
-            f"global rules and {n(grid_size.get('segment_methods'))} for each segment method (with shrinkage), on "
-            f"{n(tuning.get('validation_baskets'))} validation baskets (each customer's last training basket).")
-    # Chart: validation Hit@5 for every support, and the chosen setting
+with how:
+    t, g = rep.get("tuning", {}), rep.get("tuning", {}).get("grid_size", {})
+    pp, chosen = rep.get("test_population", {}), rep.get("chosen_settings", {})
+    heading("One article is hidden, the rules guess it",
+            "In every test basket we hide one article and ask each method for five suggestions based on the rest.")
+    numbers([(n(pp.get("evaluated_baskets")), "test baskets", TEST), (n(pp.get("evaluated_returning_baskets")), "from customers we know", KNOWN),
+             (n(pp.get("evaluated_new_customer_baskets")), "from new customers, kept out of training", NEW)])
+    rows([("Learn", f"Rules are mined from {n(t.get('fit_baskets'))} earlier baskets."),
+          ("Choose settings", f"{n(g.get('global'))} settings for everyone's rules and {n(g.get('segment_methods'))} for each group method are "
+                              f"scored on {n(t.get('validation_baskets'))} validation baskets."),
+          ("Learn again", "We learn the rules again from all training baskets, with the best settings."),
+          ("Test once", "We score every method once, on the same last baskets.")])
+    text("The split is made per customer, not by one calendar date. A customer's last basket can be older than some training "
+         "baskets of other customers, so this is not a forecast of a future season.")
+    heading("Why these measures?")
+    rows([("Hit@5", "A shop page shows a few suggestions, so we ask whether the hidden article is one of the five."),
+          ("Precision, recall and F1", "The usual measures for a list of suggestions. They also count the wrong ones."),
+          ("Coverage", "A rule can only help when it fits the basket, so we count how often a method suggests anything."),
+          ("Support, confidence and lift", "They judge the rules themselves: how common, how reliable and how far above chance.")])
     grid = table(f"rule_tuning_results{suffix}")
-    with st.container(border=True):
-        if grid is not None and not grid.empty:
-            st.plotly_chart(plot_tuning(grid, {m: chosen[m]["min_support"] for m in ("global", "rfm", "taste") if m in chosen},
-                                        level_name), use_container_width=True, config=CONFIG)
-            st.caption("Each point = the best confidence / shrinkage for that support. Big dot = chosen setting.")
-    # Table of the chosen settings per method
-    rows = []
-    for m in ("global", "rfm", "taste"):
-        c, best = chosen.get(m, {}), tuning.get(m, {})
-        rows.append({"Method": METHOD_NAMES[m], "Min support": c.get("min_support"),
-                     "Min confidence": c.get("min_confidence"),
-                     "Shrinkage m": "—" if m == "global" else f"{c.get('shrinkage_m', 0):g}",
-                     "Rules (validation)": best.get("rules_count"), "Validation Hit@5": best.get("hit_rate_at_5_pct")})
-    st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True,
-                 column_config={"Min support": st.column_config.NumberColumn(format="%.6f"),
-                                "Validation Hit@5": st.column_config.NumberColumn(format="%.2f%%")})
-    st.caption("Chosen settings. The hybrid method reuses the taste and global settings: no extra tuning.")
+    if grid is not None and not grid.empty:
+        heading("Choosing the settings", "Lower support limits keep more rules. The large dots are the settings that were used.")
+        chart(plot_tuning(grid, {m: chosen[m]["min_support"] for m in ("global", "rfm", "taste") if m in chosen}, None))
+    simple_table(["Method", "Support limit", "Confidence limit", "Shrinkage (m)", "Rules", "Validation Hit@5"],
+                 [[SITE_NAMES[m], f"{100 * chosen[m]['min_support']:g}%", f"{100 * chosen[m]['min_confidence']:g}%",
+                   "–" if m == "global" else f"{chosen[m].get('shrinkage_m', 0):g}", n(t.get(m, {}).get("rules_count")),
+                   pct(t.get(m, {}).get("hit_rate_at_5_pct"), 2)] for m in ("global", "rfm", "taste") if m in chosen])
+    caption("Shrinkage pulls the rules of small groups towards everyone's rules. A value of 0 means it did not help on the "
+            "validation baskets and was not used.")
 
-    # ------------------------------------------------------------ final test
-    # How many test orders were evaluated
-    pop = rep.get("test_population", {})
-    section(3, "Step 4: the final test on each customer's last basket",
-            "Next item: in each test basket with 2+ articles we hide one article (chosen by a fixed hash, because H&M "
-            "does not record the order of the pieces bought on one day), ask the rules for suggestions using the "
-            "rest of the basket, and check whether the hidden article is among them.")
-    kpis([
-        ("Test baskets (2+ articles)", n(pop.get("test_multi_item_baskets")), "all evaluated" if
-         pop.get("evaluated_baskets") == pop.get("test_multi_item_baskets") else f"{n(pop.get('evaluated_baskets'))} evaluated"),
-        ("Returning customers", n(pop.get("returning_customer_baskets")),
-         f"{pct(pop.get('returning_share_pct'))} · they have training baskets"),
-        ("New customers", n(pop.get("new_customer_baskets")),
-         f"{pct(pop.get('new_customer_share_pct'))} · no training history"),
-    ])
-    # The answer, written from the numbers
-    text = headline(suffix)
-    if text:
-        callout(text, "info")
+def best(values: dict, margin: float) -> str:
+    """The best method, or the methods that tie within the margin of error."""
+    top = max(values[m] for m in METHOD_ORDER)
+    lead = [SITE_NAMES[m] for m in METHOD_ORDER if top - values[m] <= margin]
+    return lead[0] if len(lead) == 1 else "All about the same" if len(lead) == 4 else "Tie: " + " and ".join(lead)
 
-    # Colour legend of the methods
-    tags([(METHOD_NAMES[m], METHOD_COLORS[m]) for m in METHOD_ORDER])
-    # Chart: coverage and Hit@1/3/5 of returning customers
-    keys = [("Coverage, returning (%)", "Coverage"), ("Hit@1, returning (%)", "Hit@1"),
-            ("Hit@3, returning (%)", "Hit@3"), ("Hit@5, returning (%)", "Hit@5")]
-    c1, c2 = st.columns([1.6, 1], gap="medium")
-    with c1.container(border=True):
-        st.plotly_chart(plot_methods([lbl for _, lbl in keys], {m: [comp[k][m] for k, _ in keys] for m in METHODS},
-                                     "Returning customers"), use_container_width=True, config=CONFIG)
-    # Chart: Hit@5 of new customers and of all customers
-    keys_new = [("Hit@5, new customers (%)", "New customers"), ("Hit@5, all customers (%)", "All customers")]
-    with c2.container(border=True):
-        st.plotly_chart(plot_methods([lbl for _, lbl in keys_new],
-                                     {m: [comp[k][m] for k, _ in keys_new] for m in METHODS}, "Hit@5"),
-                        use_container_width=True, config=CONFIG)
-    note("Percent of test baskets; higher is better. New customers have no RFM segment, so RFM rules score 0 for them.")
-    with st.expander('Details: popularity reference, cost of each method and all measures'):
-        # Reference point: suggesting the most popular items
-        pb = popularity(suffix)
-        if pb:
-            st.markdown("**Reference point: most popular items, no rules**")
-            ref = []
-            for key, who in (("returning_customers", "Returning customers"), ("new_customers", "New customers")):
-                r = pb[key]
-                ref.append({"Customers": who, "Hit@1": r["hit_rate_at_1_pct"], "Hit@3": r["hit_rate_at_3_pct"],
-                            "Hit@5": r["hit_rate_at_5_pct"],
-                            "Global rules Hit@5": comp["Hit@5, returning (%)" if key == "returning_customers"
-                                                       else "Hit@5, new customers (%)"]["global"]})
-            st.dataframe(pd.DataFrame(ref), hide_index=True, use_container_width=True,
-                         column_config={c: st.column_config.NumberColumn(format="%.2f%%")
-                                        for c in ("Hit@1", "Hit@3", "Hit@5", "Global rules Hit@5")})
-            st.caption("Every basket gets the items found in the most training baskets, skipping items already in the "
-                       "basket. Same test baskets and same hidden item as the rules. Rules must beat this to be useful.")
 
-        # Time and memory of each method
-        cost = rep.get("cost")
-        if cost:
-            st.markdown("**What each method costs**")
-            crow = [{"Method": METHOD_NAMES[m], "FP-Growth mining (s)": cost[m].get("mining_sec"),
-                     "Model memory (MB)": cost[m].get("model_memory_mb"),
-                     "Answer every test basket (s)": cost[m].get("scoring_sec"),
-                     "Per basket (ms)": cost[m].get("ms_per_order")} for m in METHOD_ORDER if m in cost]
-            st.dataframe(pd.DataFrame(crow), hide_index=True, use_container_width=True)
-            st.caption(cost.get("note", ""))
+with detail:
+    heading("Every measure")
+    order = [(k, k.replace(" (%)", "")) for k in comp if "(%)" in k]
+    body = []
+    for key, name in order:
+        margin = 0.0 if "valid" in key else noise_margin(suffix, key)
+        body.append([name] + [pct(comp[key][m], 2) for m in METHOD_ORDER] + [best(comp[key], margin)])
+    simple_table(["Measure"] + [SITE_NAMES[m] for m in METHOD_ORDER] + ["Best"], body)
+    caption("A tie means the difference is within the margin of error.")
+    heading("Rule quality on the training baskets")
+    simple_table(["Measure"] + [SITE_NAMES[m] for m in METHOD_ORDER],
+                 [[k] + [n(v[m]) if k == "Rules" else f"{v[m]:,.1f}×" if "lift" in k.lower() else pct(100 * v[m]) for m in METHOD_ORDER]
+                  for k, v in comp.items() if "(%)" not in k])
+    cost = rep.get("cost")
+    if cost:
+        heading("What each method costs")
+        simple_table(["Method", "Learning time", "Memory of the rules", "Time per basket"],
+                     [[SITE_NAMES[m], f"{cost[m]['mining_sec'] / 60:.1f} min" if cost[m]["mining_sec"] >= 60 else f"{cost[m]['mining_sec']:.0f} s",
+                       f"{cost[m]['model_memory_mb']:.1f} MB", f"{cost[m]['ms_per_order']:.3f} ms"] for m in METHOD_ORDER if m in cost])
+    per = pd.DataFrame(rep.get("per_segment", []))
+    if not per.empty:
+        heading("Each group on its own customers")
+        fam = st.segmented_control("Groups", ["By taste", "By value (RFM)"], default="By taste") or "By taste"
+        d = per[per["segmentation"] == ("taste" if fam == "By taste" else "rfm")]
+        simple_table(["Group", "Rules", "Test baskets", "Still valid", "Coverage", "Hit@5"],
+                     [[section_name(str(r.segment_name).split(": ", 1)[-1]), n(r.rules_count), n(r.test_baskets_count), pct(r.rule_stability_pct),
+                       pct(r.test_basket_coverage_pct), pct(r.hit_rate_at_5_pct, 2)] for r in d.itertuples()])
 
-        st.markdown("**All measures**")
-        # Table of all measures, with the best method (or ≈ when within the margin of error)
-        fmt_pct = lambda v: f"{v:.2f}%"
-        table_rows = []
-        for row in rep.get("comparison_table", []):
-            name = row["metric"]
-            # Each kind of measure gets its own number format
-            if name == "Rules":
-                f, best = (lambda v: f"{v:,.0f}"), "—"
-            elif "lift" in name.lower():
-                f, best = (lambda v: f"{v:.2f}"), "—"
-            elif "confidence" in name.lower():
-                f, best = (lambda v: f"{100 * v:.1f}%"), "—"
-            else:
-                # "still valid" uses every rule; hit and coverage carry a margin of error from the number of baskets
-                f, best = fmt_pct, winner(row, tol=0.0 if "valid" in name else noise_margin(suffix, name))
-            # One row per measure
-            table_rows.append({"Measure": name.replace(" (%)", ""), **{METHOD_NAMES[m]: f(row[m]) for m in METHOD_ORDER},
-                               "Best": best, "Meaning": row.get("meaning", "")})
-        st.dataframe(pd.DataFrame(table_rows), hide_index=True, use_container_width=True,
-                     column_config={"Meaning": st.column_config.TextColumn(width="medium")})
-        st.caption("“train” rows describe the rules on the data they were learned from. All other rows are measured on "
-                   "the test baskets, which the rules never saw. “≈” = the difference is within the margin of error.")
-
-    # ------------------------------------------------------------ per segment
-    # Results of each segment's rules on that segment's customers
-    per_seg = rep.get("per_segment", [])
-    if per_seg:
-        section(4, "Segment rules, segment by segment",
-                "Each segment's rules tested on the test baskets of that segment's returning customers.")
-        ps = pd.DataFrame(per_seg)
-        # Short segment names
-        ps["segment_name"] = ps["segment_name"].astype(str).str.split(": ", n=1).str[-1]
-        cfg_cols = {"segment_name": "Segment", "rules_count": "Rules", "test_baskets_count": "Test baskets",
-                    "rule_stability_pct": st.column_config.NumberColumn("Still valid", format="%.1f%%"),
-                    "test_basket_coverage_pct": st.column_config.NumberColumn("Coverage", format="%.1f%%"),
-                    "hit_rate_at_5_pct": st.column_config.NumberColumn("Hit@5", format="%.2f%%")}
-        # One table for taste segments and one for RFM segments
-        for fam, title in (("taste", "Taste segments"), ("rfm", "RFM segments")):
-            with st.expander(f"{title}: rules and Hit@5 of each segment"):
-                st.dataframe(ps[ps["segmentation"] == fam].reindex(columns=list(cfg_cols)), hide_index=True,
-                         use_container_width=True, column_config=cfg_cols)
-
-# Help box
-how_to_read(
-    "- **Coverage**: % of test baskets where at least one rule can make a suggestion.\n"
-    "- **Hit@K**: % of test baskets where the hidden article was in the rules' top-K suggestions.\n"
-    "- **Still valid**: % of training rules whose items still appear together more than by chance in the test baskets (lift > 1).\n"
-    "- **Returning customers** have training baskets, so they have both segments. **New customers** (10% held out of "
-    "training) do not: RFM needs a purchase history, but a taste segment can be guessed from the basket itself.\n"
-    "- **Margin of error**: with the number of test baskets used, a gap smaller than about two standard errors could be "
-    "luck, so it is reported as “about equal”.\n"
-    "- This is an offline test on historical data. It does not prove that real sales would increase."
-)
+terms("""
+- **Hit@5**: how often the hidden article is one of the five suggestions. Hit@1 and Hit@3 use one and three suggestions.
+- **Precision, recall, F1**: with one hidden article, recall@5 is the same as Hit@5. Precision divides by the number of suggestions shown, and F1 combines both.
+- **Coverage**: how often a method could suggest anything at all.
+- **Still valid**: the share of rules whose items also appear together more than by chance in the test baskets.
+- **Margin of error**: a smaller gap could be luck, so it is called “about the same”.
+""")

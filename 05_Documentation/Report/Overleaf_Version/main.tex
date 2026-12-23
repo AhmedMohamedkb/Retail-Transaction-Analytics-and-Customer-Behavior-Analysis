@@ -58,7 +58,7 @@ yousseif.tamer@msa.edu.eg}
 \maketitle
 
 \begin{abstract}
-Online fashion stores want to suggest the next article while a customer shops. This report studies whether association rules mined inside customer segments are more useful than one set of rules mined on all customers. We process the H\&M Personalized Fashion Recommendations data (34.56 GB: 31.8 million purchases of 1,362,281 customers over two years, 105,542 articles and 105,100 product photos) with Apache Spark 4.0 and Delta Lake in a Bronze--Silver--Gold pipeline, segment customers with Spark MLlib K-Means by value (RFM) and by taste (the H\&M sections they buy from), and mine rules with FP-Growth. Settings are tuned on validation baskets only, and every method is tested once on 914,308 customers' last baskets, which the models never saw. Global rules are the baseline. All rule methods beat a most-popular-items reference by a wide margin (article-level Hit@5 6.62\% against 0.70\%). For returning customers the proposed hybrid of taste-segment and global rules was about equal to the global rules (6.67\% vs 6.62\%) and segment rules alone were lower; for new customers, at product-type level, taste-segment and hybrid rules were higher than the global rules (55.48\% and 54.95\% vs 52.83\%). The full pipeline ran in 5.3 hours on a 4-core Kaggle machine; Spark SQL optimisations made an analysis query 59$\times$ faster, four Spark workers were 2.01$\times$ faster than one, and on all the data Spark overtook a single-machine pandas baseline.
+When a customer has a blazer in the basket, a fashion shop has to decide what to show next. This report tests whether association rules learned inside customer segments give better suggestions than one set of rules learned from everyone. We use the H\&M Personalized Fashion Recommendations data (34.56 GB: 31.8 million purchases of 1,362,281 customers over two years, 105,542 articles and 105,100 product photos). Apache Spark 4.0 cleans the data and stores it in Bronze, Silver and Gold Delta Lake tables. Spark MLlib K-Means groups the customers by value (RFM) and by taste (the H\&M sections they buy from), and FP-Growth finds the rules. Settings were chosen on validation baskets, and each method was then scored once on 609,470 baskets it had not seen. For returning customers, the global rules placed the hidden article among five suggestions in 6.62\% of baskets, against 0.70\% for the most popular articles. Our hybrid of taste-segment and global rules was about equal to the global rules (6.67\%), and segment rules alone were lower. For new customers the hybrid was better at guessing the product type (55.48\% against 52.83\%) but not the exact article. The pipeline ran in 5.3 hours on one 4-core Kaggle machine. Better storage and a better query plan made one Spark SQL query 59$\times$ faster, four Spark workers were 2.01$\times$ faster than one, and Spark was faster than pandas only on the full data.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -71,20 +71,20 @@ Apache Spark, association rules, customer segmentation, Delta Lake, FP-Growth, K
 % ======================================================================
 \section{Introduction}
 \label{sec:I}
-Fashion retailers record every piece a customer buys, online and in their stores. A store can use these records to suggest the next article: a top that goes with the trousers in the basket, or the bottom of a bikini whose top was bought. Association rules (``customers who bought A and B also bought C'') \cite{hashad} are the classic, explainable tool for this, and stores also group their customers into segments, most often with RFM features and K-Means \cite{syahra,kumar}. A natural idea is to mine separate rules inside each segment, so that every group gets its own suggestions. Whether this helps on future baskets is not obvious: a segment has fewer baskets to learn from, and new customers have no segment at all.
+Fashion retailers keep a record of every piece a customer buys, online and in their stores. The same record can help the next customer: someone who puts a blazer in the basket may also want the trousers that others bought with it. Association rules (``customers who bought A also bought B'') \cite{hashad} are a common way to find such pairs, and a shop can read them and see why something was suggested. Shops also sort customers into segments, usually with RFM features and K-Means \cite{syahra,kumar}. The two can be combined by learning separate rules for each segment. Whether this works is not clear: a segment has fewer baskets to learn from, and a new customer does not belong to any segment yet.
 
-The data is big in each of the usual senses. In \textit{volume}, the H\&M data is 34.56 GB as published, and Spark reads 34.3 GB of it (all but the sample-submission file): 31.8 million purchase rows (3.7 GB of CSV) and 105,100 product photos (30.6 GB), all read by Spark. In \textit{variety}, it joins purchases, an article catalogue, customer attributes and images. In \textit{veracity}, the data must be audited for repeated rows, missing values and unknown codes before any model is trusted. Its \textit{value} for the store is better product suggestions. We use Apache Spark because the data does not fit comfortably in the memory of one ordinary machine, because frequent-itemset mining, which Spark MLlib offers \cite{sparkfpm} and pandas and scikit-learn do not, is the dominant cost, and because the same code can run on a cluster when the data grows.
+The H\&M data is large enough to need big data tools. In \textit{volume}, it is 34.56 GB as published, of which Spark reads 34.3 GB (everything except the sample-submission file): 31.8 million purchase rows (3.7 GB of CSV) and 105,100 product photos (30.6 GB). In \textit{variety}, it has purchases, an article catalogue, customer attributes and images. In \textit{veracity}, it has repeated rows, missing values and unknown codes that must be checked before a model can use it. Its \textit{value} for the shop is a better suggestion. We chose Apache Spark mainly for the rules: finding frequent itemsets in millions of baskets is heavy work, Spark MLlib can do it \cite{sparkfpm}, and pandas and scikit-learn cannot. The same code can also run on a cluster if the data grows.
 
 The main contributions of this project are:
 
 \begin{itemize}
-\item A reproducible Spark 4.0 + Delta Lake pipeline (Bronze, Silver, Quarantine, Gold) for market basket analysis on 34.56 GB of fashion retail data, including a quality check of every product photo, run end to end on Kaggle.
-\item Cleaning, auditing and exploratory analysis of 31,788,324 H\&M purchases and 105,100 photos.
-\item A comparison on unseen baskets of global rules (baseline) with RFM-segment, taste-segment and hybrid rules (proposed) in terms of Hit@K, precision, recall, F1, coverage, time and memory, for returning and new customers.
-\item A scalability evaluation with 25/50/100\% of the data and 1/2/4 Spark workers against a single-machine pandas + scikit-learn baseline, plus a Spark SQL optimisation study.
+\item A Spark 4.0 and Delta Lake pipeline (Bronze, Silver, Quarantine and Gold) that takes the 34.56 GB H\&M dataset from raw files to tested suggestions in one Kaggle notebook, including a check of every product photo.
+\item An audit, cleaning and exploratory analysis of 31,788,324 purchases.
+\item A test on unseen baskets of global rules (the baseline) against RFM-segment, taste-segment and hybrid rules (our proposal), for returning and for new customers, with quality, time and memory.
+\item A scalability study with 25, 50 and 100\% of the customers and 1, 2 and 4 Spark workers against pandas and scikit-learn on one core, and a study of one Spark SQL query run in four ways.
 \end{itemize}
 
-Section~\ref{sec:II} reviews related work, Section~\ref{sec:III} describes the data, Section~\ref{sec:IV} the system, Section~\ref{sec:V} the preprocessing, Section~\ref{sec:VI} the methods, Section~\ref{sec:VII} the experimental setup, Section~\ref{sec:VIII} the results, and Sections~\ref{sec:IX} and~\ref{sec:X} the limitations and conclusions.
+Section~\ref{sec:II} covers related work and Section~\ref{sec:III} the data. Section~\ref{sec:IV} describes the system, Section~\ref{sec:V} the preprocessing, Section~\ref{sec:VI} the methods and Section~\ref{sec:VII} the experiments. Section~\ref{sec:VIII} gives the results, and Sections~\ref{sec:IX} and~\ref{sec:X} the limitations and the conclusion.
 
 
 % ======================================================================
@@ -92,15 +92,15 @@ Section~\ref{sec:II} reviews related work, Section~\ref{sec:III} describes the d
 % ======================================================================
 \section{Related Work}
 \label{sec:II}
-\textbf{Customer segmentation.} Syahra \textit{et al.} \cite{syahra} grouped the customers of a retail business with RFM features and K-Means, and Kumar \textit{et al.} \cite{kumar} compared K-Means with hierarchical clustering on e-commerce customers using the Silhouette score. Both describe the customers they were built on, but do not test whether the segments improve a later decision. Moheimani \textit{et al.} \cite{moheimani} note that clustering describes current behaviour but does not say which segments to prioritise, which motivates testing segments on future data. To compare clusterings, Chicco \textit{et al.} \cite{chicco} found the Silhouette coefficient and the Davies--Bouldin index more informative than four other internal measures, so we use these two.
+\textbf{Customer segmentation.} Syahra \textit{et al.} \cite{syahra} grouped the customers of a retail business with RFM features and K-Means. Kumar \textit{et al.} \cite{kumar} compared K-Means with hierarchical clustering on e-commerce customers, using the Silhouette score. Both studies describe the customers they were built on, but they do not test whether the segments improve a later decision. Moheimani \textit{et al.} \cite{moheimani} raise the same point: clustering describes current behaviour but does not say which segments to prioritise. For choosing between clusterings, Chicco \textit{et al.} \cite{chicco} found the Silhouette coefficient and the Davies--Bouldin index more informative than four other internal measures, so we use these two.
 
-\textbf{Association rules and segments.} Hashad \textit{et al.} \cite{hashad} compared Apriori and FP-Growth on 522,064 retail rows and found FP-Growth faster. Running FP-Growth in parallel is still an active topic \cite{barkhan,baishya}; Spark MLlib contains a parallel version, PFP \cite{sparkfpm}. Aulia \textit{et al.} \cite{aulia} and Kajornkasirat \textit{et al.} \cite{kajorn} combined RFM, K-Means and FP-Growth and mined rules per segment, but describe the rules themselves (number, support, confidence, lift) rather than their accuracy on later purchases.
+\textbf{Association rules and segments.} Hashad \textit{et al.} \cite{hashad} compared Apriori and FP-Growth on 522,064 retail rows and found FP-Growth faster. Parallel FP-Growth is still being improved \cite{barkhan,baishya}, and Spark MLlib includes one parallel version, PFP \cite{sparkfpm}. The closest work to ours is by Aulia \textit{et al.} \cite{aulia} and Kajornkasirat \textit{et al.} \cite{kajorn}, who combined RFM, K-Means and FP-Growth and learned rules for each segment. They report the number of rules and their support, confidence and lift, but not how well the rules guess later purchases.
 
-\textbf{Next-basket studies.} Li \textit{et al.} \cite{li2024} report that repeat items contribute most of the accuracy users see; Katz \textit{et al.} \cite{katz} model the repurchase rhythm of each user; and Mansouri \textit{et al.} \cite{mansouri} show that a simple personal-frequency baseline stays strong for repeat items. These are personal models built on grocery data, where customers rebuy the same products; they are not explainable rules per segment.
+\textbf{Next-basket studies.} Li \textit{et al.} \cite{li2024} report that repeat items give most of the accuracy users see. Katz \textit{et al.} \cite{katz} model how often each user buys an item again, and Mansouri \textit{et al.} \cite{mansouri} show that a simple count of a user's past purchases is hard to beat for repeat items. These studies use grocery data, where people buy the same products again and again. Fashion is different, as Section~\ref{sec:III} shows.
 
-\textbf{Platforms.} Sewal and Singh \cite{sewal} measured that Spark is faster than Hadoop on iterative tasks when memory is large enough for the data. Spark SQL adds adaptive query execution and broadcast joins \cite{sparksql}. The lakehouse design \cite{schneider} combines data lakes and warehouses, and Delta Lake \cite{salim} adds ACID transactions, schema evolution and time travel. On one machine, Mozzillo \textit{et al.} \cite{mozzillo} found pandas the best choice for small data and PySpark for data that does not fit in memory.
+\textbf{Platforms.} Sewal and Singh \cite{sewal} measured that Spark is faster than Hadoop on iterative tasks when memory is large enough for the data. Spark SQL adds adaptive query execution and broadcast joins \cite{sparksql}. The lakehouse design \cite{schneider} joins the ideas of data lakes and data warehouses, and Delta Lake \cite{salim} adds ACID transactions, schema evolution and time travel. On one machine, Mozzillo \textit{et al.} \cite{mozzillo} found pandas the best choice for small data and PySpark for data that does not fit in memory. We check this on our own data.
 
-\textbf{Gap.} In the papers cited here, we found no test of segment-level rules against a global baseline on customers' next purchases, no comparison of value-based and taste-based segments for this task, and no handling of new customers. We address all three with a strict train/validation/test protocol on a large fashion dataset.
+\textbf{Gap.} In the papers we read, we found no test of segment rules against global rules on customers' next purchases, no comparison of value segments with taste segments for this task, and nothing for new customers. This report covers all three.
 
 
 % ======================================================================
@@ -109,7 +109,7 @@ Section~\ref{sec:II} reviews related work, Section~\ref{sec:III} describes the d
 \section{Dataset Description}
 \label{sec:III}
 \subsection{Data Source and Characteristics}
-We use the data of the H\&M Personalized Fashion Recommendations competition on Kaggle \cite{hm}, published by H\&M Group; Table~\ref{tab:I} summarises it.
+We use the data of the H\&M Personalized Fashion Recommendations competition on Kaggle \cite{hm}, published by H\&M Group. Table~\ref{tab:I} summarises it.
 
 \begin{table}[t]
 \caption{Dataset Characteristics}
@@ -137,12 +137,12 @@ Storage location & Delta Lake tables on the Kaggle machine (\path{01_Dataset/lak
 \end{tabular}
 \end{table}
 
-Each row of \path{transactions_train.csv} is one piece bought: the day, the customer, the article, its price (scaled by H\&M) and the sales channel (store or online), from 2018-09-20 to 2020-09-22. articles.csv describes each article with 25 attributes (name, product type, section, colour, description), customers.csv gives the age and club status of 1,371,980 customers, and the images folder holds a photo of almost every article. A basket is one customer's purchases on one day: 9,080,179 baskets, 67.3\% of them with two or more articles, so itemset mining is by far the most expensive step.
+Each row of \path{transactions_train.csv} is one piece bought: the day, the customer, the article, the price (scaled by H\&M) and the sales channel (store or online), from 2018-09-20 to 2020-09-22. articles.csv has 25 attributes for each article, such as its name, product type, section, colour and description. customers.csv gives the age and club status of 1,371,980 customers, and the images folder has a photo of almost every article. We call everything one customer buys on one day a basket. This gives 9,080,179 baskets, and 67.3\% of them have two or more articles. The data suits our question because these baskets are real, because 914,308 customers bought on more than one day (so we can learn from earlier baskets and test on the last one), and because H\&M published it to get better suggestions.
 
 \subsection{Exploratory Data Analysis}
-A basket has 3.15 articles on average (median 2, maximum 159); the distribution is right-skewed (Fig.~\ref{fig:1}a) and 67.3\% of baskets have at least two articles, so most baskets carry co-purchase information. Only 4.4\% of order lines are articles the customer had bought before: unlike groceries, fashion is mostly new purchases. Sales follow the seasons (Fig.~\ref{fig:1}b); the busiest months were 2020-06, 2019-06. The three largest sections (Ladieswear, Divided, Lingeries/Tights) hold 81\% of all pieces, and 60\% of baskets were bought online. A customer has 6.7 baskets on average (median 3); 447,973 customers bought on one day only, and returning customers come back after 48 days on average.
+A basket has 3.15 articles on average (median 2, maximum 159), and most baskets are small (Fig.~\ref{fig:1}a). Only 4.4\% of order lines are articles the customer had bought before, so unlike grocery shoppers, H\&M customers mostly buy something new. Sales follow the seasons (Fig.~\ref{fig:1}b); the two busiest months were 2020-06 and 2019-06. The three largest sections (Ladieswear, Divided, Lingeries/Tights) hold 81\% of all pieces, and 60\% of baskets were bought online. A customer has 6.7 baskets on average (median 3), but 447,973 customers bought on one day only. The average time between two baskets is 48 days.
 
-Fig.~\ref{fig:2} shows the Pearson correlations of the customer features computed with Spark on all 1,362,281 customers. Customers with more baskets buy more pieces (r~=~0.84) and spend more (r~=~0.80), while the online share (r~=~$-$0.04 with baskets) and the age (r~=~0.01) are almost independent of how much a customer buys. So what a customer buys tells us something that how much they buy does not, which is why we also build taste segments.
+Fig.~\ref{fig:2} shows the Pearson correlations between the customer features, computed with Spark on all 1,362,281 customers. Customers with more baskets buy more pieces (r = 0.84) and spend more (r = 0.80). The share of baskets bought online (r = $-$0.04) and the age (r = 0.01) say almost nothing about how much a customer buys. This is one reason we also group customers by what they buy.
 
 \begin{figure}[t]
 \centering
@@ -154,7 +154,7 @@ Fig.~\ref{fig:2} shows the Pearson correlations of the customer features compute
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_eda_correlations.png}
-\caption{Pearson correlation between customer features (one row per customer). Blue: both rise together; red: one rises while the other falls; bold: |r| $\geq$ 0.5.}
+\caption{Pearson correlation between customer features (one row per customer). Blue: both rise together; orange: one rises while the other falls; bold: |r| $\geq$ 0.5.}
 \label{fig:2}
 \end{figure}
 
@@ -165,7 +165,7 @@ Fig.~\ref{fig:2} shows the Pearson correlations of the customer features compute
 \section{System Architecture}
 \label{sec:IV}
 \subsection{Big Data Pipeline}
-Fig.~\ref{fig:3} shows the pipeline; one Kaggle notebook runs all of it in 316 minutes. \textit{Ingestion}: Spark reads the three CSV files as text, so that no bad value is dropped silently while reading. \textit{Storage}: the Bronze layer is an exact Delta Lake \cite{salim} copy with the file name and load time, the purchases split by month. \textit{Preprocessing}: the Silver layer types and checks every purchase, merges repeated rows into a quantity, builds the baskets and joins every line with its article and customer; failing rows go to a Quarantine table with the reason, and Silver is partitioned by day of week. Spark also reads every photo (binaryFile and the built-in image source) into a photo catalogue. \textit{Analytics}: Spark SQL builds the Gold summary tables and the EDA statistics. \textit{Models}: Spark MLlib K-Means and FP-Growth. \textit{Evaluation}: tuning on validation baskets and one final test. \textit{Visualisation}: a Streamlit website reads only the small result files and thumbnails, never Spark.
+Fig.~\ref{fig:3} shows the pipeline. One Kaggle notebook runs all of it in 316 minutes. \textit{Ingestion}: Spark reads the three CSV files as text, so a bad value cannot be lost without us noticing. \textit{Storage}: the Bronze layer is an exact Delta Lake \cite{salim} copy with the file name and load time, and the purchases are split by month. \textit{Preprocessing}: the Silver layer gives every column its type, checks every purchase, merges repeated rows into a quantity, builds the baskets and adds the article and customer details. A row that fails a check goes to a Quarantine table with the reason. Spark also reads every photo and records its size and format. \textit{Analytics}: Spark SQL builds the Gold summary tables and the statistics. \textit{Models}: Spark MLlib K-Means and FP-Growth. \textit{Evaluation}: tuning on validation baskets and one final test. \textit{Visualisation}: a Streamlit website that reads the result files and does not run Spark.
 
 \begin{figure}[t]
 \centering
@@ -175,7 +175,7 @@ Fig.~\ref{fig:3} shows the pipeline; one Kaggle notebook runs all of it in 316 m
 \end{figure}
 
 \subsection{Tools and Environment}
-Table~\ref{tab:II} lists the tools and the machine.
+Table~\ref{tab:II} lists the tools and the machine we used.
 
 \begin{table}[t]
 \caption{Tools and Execution Environment}
@@ -194,7 +194,7 @@ Analytics / ML & Spark MLlib & K-Means, FP-Growth, StandardScaler \\
 \hline
 Query & Spark SQL (Catalyst, AQE) & Gold tables, EDA, optimisation study \\
 \hline
-Visualisation & Streamlit, Plotly, Matplotlib & interactive website, report figures \\
+Visualisation & Streamlit, Plotly, Matplotlib & website, report figures \\
 \hline
 Cluster & Kaggle notebook, Spark local[*] & 1 node, 4 cores, 34 GB RAM, driver 20g \\
 \hline
@@ -210,13 +210,14 @@ Cluster & Kaggle notebook, Spark local[*] & 1 node, 4 cores, 34 GB RAM, driver 2
 All steps are Spark DataFrame operations on the whole data, in this order:
 
 \begin{itemize}
-\item \textbf{Bronze.} The CSV files are copied as text into Delta tables, the purchases split into one folder per month. Rows: 31,788,324.
-\item \textbf{Audit.} Missing values, invalid codes and repeated rows are counted before cleaning. The purchase rows have no missing values and every article and customer exists in the other files. 3,212,929 rows repeat the same customer, day and article: H\&M writes one row per piece, so these are extra pieces of one purchase, not errors. Missing values are only in optional customer settings and article descriptions.
-\item \textbf{Silver.} Dates, IDs, prices and channels are typed and checked; a row with an invalid value or an unknown article or customer would go to Quarantine with the reason (0 rows did). Repeated rows are merged into one order line with a quantity and the summed spend (28,575,395 lines). Every line gets its basket (customer + day, its number in the customer's history and the days since the previous basket), the article (name with colour, product type, section) and the customer's age. 15,861 customers without a valid age and 121 articles with an unknown type are kept as unknown. The row check Bronze = Silver pieces + Quarantine passed (31,788,324 = 31,788,324 + 0).
-\item \textbf{Photos.} Spark read all 105,100 photos: 0 files were broken, 442 articles (0.42\%) have no photo, and a typical photo is 1166$\times$1750 pixels.
-\item \textbf{Delta Lake checks.} Schema enforcement rejected a write with an unexpected column, mergeSchema accepted it on purpose, and after a mistaken delete time travel and RESTORE recovered all rows.
-\item \textbf{Split.} Training = each customer's earlier baskets (7,348,181 baskets, 23,251,587 lines); test = the last basket of the 914,308 customers who bought on two or more days. 10\% of customers are held out of training completely to act as new customers (91,407 of them have a test basket). Validation = each customer's last training basket.
-\item \textbf{Features and baskets.} RFM features (log-scaled, standardised) and taste features (shares of the ten sections) per training customer; FP-Growth uses the 4,950,523 training baskets with at least two articles.
+\item \textbf{Bronze.} The CSV files are copied as text into Delta tables, with the purchases in one folder per month. Rows: 31,788,324.
+\item \textbf{Audit.} We count missing values, invalid codes and repeated rows before changing anything. The purchases have no missing values, and every article and customer exists in the other two files. 3,212,929 rows repeat the same customer, day and article. These are not errors: H\&M writes one row per piece, so two equal rows mean two pieces. Values are missing only in optional customer settings, in some ages and in some article descriptions.
+\item \textbf{Silver.} Dates, IDs, prices and channels are typed and checked. A row with an invalid value or an unknown article or customer would go to Quarantine (0 rows did). Repeated rows become one order line with a quantity, which leaves 28,575,395 lines. Each line also gets its basket, its article details and the customer's age. 15,861 customers without a valid age and 121 articles without a known type are kept and marked as unknown. As a check, the Bronze rows equal the Silver pieces plus the Quarantine rows (31,788,324 = 31,788,324 + 0).
+\item \textbf{Outliers.} The largest basket has 159 articles. We kept such baskets because they are real purchases, and a rule needs at least 150 baskets, so one basket cannot create it.
+\item \textbf{Photos.} Spark opened all 105,100 photos. 0 files were broken, and 442 articles (0.42\%) have no photo.
+\item \textbf{Delta Lake checks.} Delta Lake refused a write with an unexpected column, accepted the same column when we allowed it, and brought back all rows after a delete we made on purpose.
+\item \textbf{Split.} The last basket of the 914,308 customers who bought on two or more days is the test data. Their earlier baskets are the training data (7,348,181 baskets). 10\% of customers are kept out of training to act as new customers (91,407 of them have a test basket). Validation uses each customer's last training basket.
+\item \textbf{Features.} For each training customer we compute RFM features (log-scaled and standardised) and taste features (the share of pieces in each of ten sections). FP-Growth uses the 4,950,523 training baskets with at least two articles, so the confidence and lift in this report are shares of these baskets and not of all baskets.
 \end{itemize}
 
 
@@ -226,21 +227,21 @@ All steps are Spark DataFrame operations on the whole data, in this order:
 \section{Methodology}
 \label{sec:VI}
 \subsection{Baseline Approach}
-\textbf{Quality baseline: global rules.} FP-Growth on all training baskets, one rule set for every customer, with its support and confidence tuned like every other method. A second reference with no rules at all suggests the articles found in the most training baskets (a global-frequency baseline, as in \cite{mansouri}); a rule method is only useful if it beats it.
+\textbf{Main baseline: global rules.} FP-Growth runs on all training baskets and gives one rule set for every customer. We tune its support and confidence in the same way as the other methods, so the comparison is fair. As a second reference we use no rules at all and always suggest the articles found in the most training baskets, as in the global-frequency baseline of \cite{mansouri}. A rule method that cannot beat this is not worth its cost.
 
-\textbf{Processing baseline: one machine.} For the scalability study the same cleaning, aggregation and K-Means steps are written in pandas and scikit-learn on one core (scikit-learn has no FP-Growth).
+\textbf{Processing baseline: one machine.} For the scalability study, the same cleaning, aggregation and K-Means steps are written in pandas and scikit-learn on one core. scikit-learn has no FP-Growth.
 
 \subsection{Proposed Approach}
-\textbf{Taste segments.} Each training customer is described by the share of their pieces in each of the ten H\&M sections (Ladieswear, Divided, Menswear, Sport, baby and children sections, ...) and grouped with K-Means; K is chosen among 3--8 by the highest Silhouette whose smallest segment holds at least 1.5\% of customers. A new customer is placed in the nearest taste segment from the articles in the current basket, so segments can serve customers without history. RFM segments (days since the last basket, number of baskets, money spent) are the value-based alternative.
+\textbf{Taste segments.} We describe each training customer by the share of their pieces that comes from each of ten H\&M sections, such as Ladieswear, Divided, Menswear and Sport, and group the customers with K-Means. We try K from 2 to 8 and keep the highest Silhouette among 3 groups or more whose smallest group holds at least 1.5\% of customers. A new customer has no history, but the articles already in the basket are enough to find the nearest taste segment. RFM segments (days since the last basket, number of baskets, money spent) are the value-based alternative, and they cannot do this.
 
-\textbf{Segment rules.} FP-Growth is run inside each segment. A rule A$\rightarrow$B seen in few baskets of a small segment is noisy, so its confidence can be shrunk towards the global confidence:
+\textbf{Segment rules.} FP-Growth runs inside each segment. In a small segment, a rule A$\rightarrow$B may rest on few baskets and its confidence can be noisy. We therefore also tried to shrink it towards the global confidence:
 \begin{equation}
 \mathrm{conf}'(A \rightarrow B) = \frac{n_{AB} + m \cdot \mathrm{conf}_{g}(A \rightarrow B)}{n_{A} + m}
 \label{eq:1}
 \end{equation}
-\noindent where $n_{A}$ and $n_{AB}$ are the segment's baskets with A and with A and B, and $\mathrm{conf}_{g}$ is the global confidence. The value of m $\in$ \{0, 10, 50\} is chosen on validation data. \textbf{Hybrid (proposed).} Taste-segment rules give the first suggestions, and global rules fill the remaining places up to five. Rules must also appear together in at least 150 baskets, so that one very active customer cannot make a rule alone.
+\noindent where $n_{A}$ and $n_{AB}$ are the segment's baskets with A and with A and B, and $\mathrm{conf}_{g}$ is the global confidence. We tried m $\in$ \{0, 10, 50\} on the validation baskets. The value m = 0 won for both segmentations, so the final rules use no shrinkage. \textbf{Hybrid (proposed).} Taste-segment rules make the first suggestions, and global rules fill the empty places up to five. Every rule must appear in at least 150 baskets, so a few customers cannot create one.
 
-\textbf{Evaluation.} In every test basket with at least two articles, one article is hidden and must be suggested from the rest of the basket. H\&M records only the day of a purchase, not the order of the pieces, so the hidden article is chosen by a fixed hash (the same in every run). With one hidden item, recall@5 equals Hit@5 and precision@5 = Hit@5 / number of suggestions shown:
+\textbf{Evaluation.} In every test basket with two or more articles we hide one article and ask each method to suggest it from the rest. H\&M records the day of a purchase but not the order of the pieces, so a fixed hash picks the hidden article, and it is the same in every run. Hit@5 fits this task because a shop page shows only a few suggestions. With one hidden article, recall@5 equals Hit@5, and precision@5 is Hit@5 divided by the number of suggestions shown. Over all test baskets O:
 \begin{equation}
 \mathrm{Hit@}K = \frac{1}{|O|} \sum_{o \in O} \mathbf{1}\left[\mathrm{hidden}(o) \in \text{top-}K(o)\right]
 \label{eq:2}
@@ -251,7 +252,7 @@ S_{n} = \frac{T_{\mathrm{baseline}}}{T_{n}}
 \label{eq:3}
 \end{equation}
 \subsection{Implementation Details}
-Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit and Plotly. The code has one module per stage: \path{data_engineering} (sources, bronze, audit, silver, quality, images, gold), analytics (Spark SQL, EDA), segmentation (RFM, taste), \path{association_rules} (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, scalability) and one script that runs all steps. Spark settings: master local[*], driver memory 20g, 200 shuffle partitions, adaptive query execution on, event logging on, random seed 42. 32 automated tests check the steps on small synthetic data in the H\&M format.
+Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit and Plotly. The code has one module per stage: \path{data_engineering} (sources, bronze, audit, silver, quality, images, gold), analytics (Spark SQL, EDA), segmentation (RFM, taste), \path{association_rules} (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, scalability) and one script that runs all steps. Spark settings: master local[*], driver memory 20g, 200 shuffle partitions, adaptive query execution on, event logging on, random seed 42. The code has 46 automated tests. Those for the pipeline use small made-up tables in the H\&M format, and none of the results in this report come from them.
 
 {\raggedright \textbf{Repository:} \url{https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis}\par}
 
@@ -261,15 +262,15 @@ Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit
 % ======================================================================
 \section{Experimental Setup}
 \label{sec:VII}
-\textbf{Hardware.} One Kaggle CPU notebook: 4 cores, 33.7 GB RAM, Spark local[*] (one machine; workers are Spark threads).
+\textbf{Hardware.} One Kaggle CPU notebook with 4 cores and 33.7 GB RAM, Spark local[*]. It is one machine, and the workers are Spark threads.
 
-\textbf{Experiment A -- rules (main).} Global, RFM-segment, taste-segment and hybrid rules at article level and product-type level. FP-Growth is mined once on 4,379,084 fitting baskets at the lowest support (5e-05), because every higher threshold is an exact subset. 12 settings (support $\times$ confidence) are scored for the global rules and 36 ($\times$ shrinkage) for each segment method on 20,000 validation baskets; each method keeps its best validation Hit@5. Then the rules are mined again on all training baskets and tested once on all 609,470 test baskets with two or more articles (548,717 of returning and 60,753 of new customers).
+\textbf{Experiment A: rules (main).} We compare global, RFM-segment, taste-segment and hybrid rules, once for exact articles and once for product types. For tuning at article level, FP-Growth runs once on 4,379,084 baskets at the lowest support (0.00005), because the rules of every higher limit are a subset of these. We score 12 settings of support and confidence for the global rules and 36 for each segment method (the same settings times three values of m) on 20,000 validation baskets, and keep the best Hit@5. The rules are then learned again on all training baskets and scored once on all 609,470 test baskets with two or more articles, 548,717 from returning and 60,753 from new customers.
 
-\textbf{Metrics.} Quality: Hit@1/3/5, precision@5, recall@5, F1@5 and coverage on test baskets; support, confidence and lift on training baskets; Silhouette and Davies--Bouldin \cite{chicco} for the segments. Cost: FP-Growth mining time, memory of the rule index (tracemalloc) and time per test basket. A gap smaller than two standard errors of the difference ($\pm$0.09 points for article Hit@5) is called ``about equal''.
+\textbf{Metrics.} On the test baskets we report Hit@1, 3 and 5, precision@5, recall@5, F1@5 and coverage, which is how often a method can suggest anything. Support, confidence and lift describe the rules. Silhouette and Davies--Bouldin \cite{chicco} describe the segments, since there are no correct segments to compare with. For cost we measure mining time, the memory of the rules and the time per basket. We call two rates ``about equal'' when they differ by less than two standard errors ($\pm$0.09 points for article Hit@5).
 
-\textbf{Experiment B -- scalability.} Clean $\rightarrow$ aggregate $\rightarrow$ K-Means (K = 6) $\rightarrow$ FP-Growth on product types, on 25/50/100\% of the customers (whole customers, chosen by a hash) with 1, 2 and 4 Spark workers (local[n]), each in a fresh process with peak memory sampled, against the pandas + scikit-learn baseline on one core.
+\textbf{Experiment B: scalability.} Cleaning, aggregation, K-Means (K = 6) and FP-Growth on product types run on 25, 50 and 100\% of the customers with 1, 2 and 4 Spark workers. Each run is a new process, and we record its peak memory. pandas and scikit-learn run the first three steps on one core.
 
-\textbf{Experiment C -- Spark SQL.} One analysis query (pieces and revenue per section for Sunday and Monday) run four ways, median of three runs: raw Bronze text with sort-merge joins and AQE off; Silver without tuning; optimised (partition and column pruning, broadcast join, AQE); optimised with cache.
+\textbf{Experiment C: Spark SQL.} One query (pieces and revenue per section for Sunday and Monday) runs in four ways, and we take the median of three runs: on raw Bronze text with sort-merge joins and AQE off, on Silver without tuning, optimised (partition and column pruning, broadcast join and AQE), and optimised with a cache.
 
 
 % ======================================================================
@@ -278,9 +279,11 @@ Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit
 \section{Results and Discussion}
 \label{sec:VIII}
 \subsection{Analytical Results}
-Table~\ref{tab:III} compares the methods on the test baskets. At article level the hidden piece is one of 104,547 articles, so absolute rates are small; what matters is the difference between methods. Every rule method was far above the popularity reference (0.70\%): the global rules found the hidden article in the top 5 for 6.62\% of returning customers, about 9$\times$ more often. The hybrid was about equal to the global baseline (6.67\%, margin $\pm$0.09) and fired on more baskets (coverage 36.0\% vs 35.4\%), while taste-segment rules (4.08\%) and RFM-segment rules (3.22\%) alone were lower than it. Precision, recall and F1 rank the methods the same way (F1@5: hybrid 4.15\%, global 4.13\%).
+Table~\ref{tab:III} compares the methods. At article level there are 104,547 articles to choose from, so all rates are small and the differences between methods matter more than the rates themselves. The global rules found the hidden article for 6.62\% of returning customers, about 9 times as often as the most popular articles (0.70\%). The hybrid was about equal to them (6.67\%, margin $\pm$0.09). Taste-segment rules alone (4.08\%) and RFM-segment rules alone (3.22\%) were clearly lower. Coverage explains part of this: the global rules could suggest something in 35.4\% of baskets, the hybrid in 36.0\%, taste rules in 22.7\% and RFM rules in only 17.5\%. In almost two thirds of the baskets no rule applied at all.
 
-At product-type level (130 types) the hidden type is easier to guess: popularity alone reaches 43.56\% and the global rules 52.60\% (margin $\pm$0.21); RFM (52.52\%) and hybrid (52.17\%) were lower than the global rules and taste rules alone (50.75\%) lower than them. \textbf{New customers} have no history and so no RFM segment. Placed in a taste segment from their basket, they received better suggestions from taste-segment rules (54.95\%) and the hybrid (55.48\%) than from the global rules (52.83\%, margin $\pm$0.63). At article level the hybrid stayed about equal to the global rules for new customers (6.80\% vs 6.84\%). Fig.~\ref{fig:4} shows all methods. The hybrid costs more time because it needs both rule sets: mining takes 21 instead of 10 minutes, and answering a basket 0.011 instead of 0.006 ms, still fast enough for a live shop.
+Product types are easier to guess because there are only 130. Popularity alone reaches 43.56\%. For returning customers the global rules reached 52.60\% (margin $\pm$0.21). RFM rules were about equal to them (52.52\%), while the hybrid (52.17\%) and taste rules alone (50.75\%) were lower.
+
+\textbf{New customers.} At product-type level, taste rules reached 54.95\% and the hybrid 55.48\%, against 52.83\% for the global rules (margin $\pm$0.63). At article level the hybrid was about equal to the global rules (6.80\% and 6.84\%, margin $\pm$0.29), so the gain is in the type of clothes and not in the exact piece. Fig.~\ref{fig:4} shows all methods. The hybrid needs both rule sets, so mining takes 21 minutes instead of 10. Answering one basket takes 0.011 ms instead of 0.006 ms.
 
 \begin{table}[t]
 \caption{Baseline vs. Proposed Approach (Test Baskets, Returning Customers)}
@@ -305,7 +308,7 @@ Hybrid (proposed) & 6.67 & 52.17 & 4.15 & 1,231 & 0.9 \\
 \hline
 \end{tabular}
 \par\vspace{2pt}
-\parbox{\columnwidth}{\scriptsize Article-level time and memory: FP-Growth on all training baskets and the in-memory rule index. Margin of error for Hit@5: $\pm$0.09 (article), $\pm$0.21 (type) points. Last row: new customers.}
+\parbox{\columnwidth}{\scriptsize Article-level time and memory: FP-Growth on all training baskets and the in-memory rule index. Margin of error for Hit@5: $\pm$0.09 (article) and $\pm$0.21 (type) points. The last row is for new customers.}
 \end{table}
 
 \begin{figure}[t]
@@ -316,9 +319,9 @@ Hybrid (proposed) & 6.67 & 52.17 & 4.15 & 1,231 & 0.9 \\
 \end{figure}
 
 \subsection{Scalability Evaluation}
-Table~\ref{tab:IV} and Fig.~\ref{fig:5} show the scalability runs. On all customers, four workers were 2.01$\times$ faster than one (1,842 s $\rightarrow$ 918 s); cleaning gained the most (2.3$\times$), FP-Growth less (1.8$\times$). The gain grows with the data: with four workers it was 1.11$\times$ at 25\% and 2.01$\times$ at 100\%, because a small job does not cover the cost of more tasks and shuffles. It stays below 4$\times$ because the machine has only 4 cores, shared by the workers, the Python driver and the operating system.
+Table~\ref{tab:IV} and Fig.~\ref{fig:5} show the scalability runs. On all customers, four workers took 918 s and one worker 1,842 s, a speedup of 2.01$\times$. Cleaning gained the most (2.3$\times$) and FP-Growth less (1.8$\times$). On 25\% of the customers the speedup was only 1.11$\times$, because a small job does not repay the cost of starting and combining more tasks. The speedup probably stays far below 4$\times$ because the workers, the Python driver and the operating system share 4 cores.
 
-For the three stages that both engines run, pandas was faster on the smaller sizes, but Spark overtook it on all the data: Spark with four workers took 502 s against 586 s for pandas (1.17$\times$ faster), while at 25\% pandas was 2.0$\times$ faster. Mozzillo \textit{et al.} \cite{mozzillo} report the same pattern: pandas suits data that fits in one machine and PySpark wins as the data grows. Peak memory was 2.7 $\rightarrow$ 5.2 $\rightarrow$ 10.0 GB for pandas and 7.0 $\rightarrow$ 11.9 $\rightarrow$ 19.5 GB for Spark with four workers (25 $\rightarrow$ 50 $\rightarrow$ 100\%; Spark may use up to 20 GB for its JVM). pandas must fit in one machine, while the Spark code can be given more machines. pandas and scikit-learn also have no FP-Growth, the most expensive stage. Each configuration was run once, so small differences between runs should not be over-read.
+For the three steps that both can run, pandas was 2.0$\times$ faster at 25\% and still faster at 50\%. On all the data Spark won, with 502 s against 586 s. Mozzillo \textit{et al.} \cite{mozzillo} saw the same pattern. Memory was not the reason: pandas needed 2.7 $\rightarrow$ 5.2 $\rightarrow$ 10.0 GB for 25, 50 and 100\% of the data, and Spark with four workers 7.0 $\rightarrow$ 11.9 $\rightarrow$ 19.5 GB, since it may use up to 20 GB for its JVM. The full data therefore still fits in pandas on this machine. What pandas could not do is the FP-Growth step, the slowest one after cleaning. We ran each setting once, so small differences may be noise.
 
 \begin{table}[t]
 \caption{Scalability Results (Whole Workload, Seconds)}
@@ -345,7 +348,7 @@ For the three stages that both engines run, pandas was faster on the smaller siz
 \label{fig:5}
 \end{figure}
 
-Table~\ref{tab:V} shows the Spark SQL study. Reading the clean, typed Silver tables instead of the raw text gave 5.2$\times$; broadcast join, partition pruning (only 2 of the 7 day folders are read) and AQE gave a further 11.5$\times$, 59$\times$ in total (146.2 s $\rightarrow$ 2.46 s), and 82$\times$ with the cache. All four versions returned the same result, checked group by group.
+Table~\ref{tab:V} shows the Spark SQL study. Reading the typed Silver tables instead of raw text made the query 5.2$\times$ faster. A broadcast join, partition pruning (Spark opens 2 of the 7 day folders) and AQE made it another 11.5$\times$ faster, from 146.2 s to 2.46 s in total. With a cache the total speedup is 82$\times$. All four versions returned the same result, which we checked group by group.
 
 \begin{table}[t]
 \caption{Spark SQL Optimisation (Same Query, Median of 3 Runs)}
@@ -368,11 +371,11 @@ Table~\ref{tab:V} shows the Spark SQL study. Reading the clean, typed Silver tab
 \end{table}
 
 \subsection{Insights and Visualisation}
-\textbf{Segments.} K-Means chose K = 4 RFM segments (Silhouette 0.611, Davies--Bouldin 0.89) and K = 7 taste segments (Silhouette 0.539, Davies--Bouldin 1.22). Loyal Big Spenders are 11\% of customers but spend 54\% of the money, while Lapsed Customers (49\% of customers) last bought 479 days before the end of the training data on average. The taste segments differ clearly in what they buy (Fig.~\ref{fig:6}): the largest, Ladieswear + Divided, holds 38\% of customers, and smaller segments buy mostly from one section such as Sport, Menswear or lingerie.
+\textbf{Segments.} K-Means gave 4 RFM segments (Silhouette 0.611, Davies--Bouldin 0.89) and 7 taste segments (Silhouette 0.539, Davies--Bouldin 1.22). Loyal Big Spenders are 11\% of customers and spend 54\% of the money. Lapsed Customers are 49\% of customers and last bought 479 days before the end of the training data on average. A shop can use these two facts without any rules, for example to decide who gets an offer. The taste segments differ in what they buy (Fig.~\ref{fig:6}). The largest, Ladieswear + Divided, holds 38\% of customers, and several smaller ones buy mostly from one section, such as Menswear.
 
-\textbf{Rules.} Table~\ref{tab:VI} shows the two kinds of rules FP-Growth found. The most frequent pairs are pieces bought together by many customers (e.g., Simple as That Triangle Top, dark green $\rightarrow$ Simple as that Cheeky Tanga, dark green, 5,500 baskets, lift 441.7). The highest-lift pairs link articles far more than chance (e.g., Timeless Cheeky Brief, dark green $\rightarrow$ Timeless Push Triangle(1), dark green, lift 3261.7); many are the two parts of one outfit, such as a bikini top and its bottom, or the same item in another colour, which a store can use for ``complete the look'' suggestions and bundles. Lift = how many times more often B is in a basket with A than in an average basket.
+\textbf{Rules.} Table~\ref{tab:VI} gives examples for everyday clothes. The most frequent pairs are the same piece in two colours: Jade HW Skinny Denim TRS, light blue and Jade HW Skinny Denim TRS, black were in 4,325 baskets together. Among pairs with at least 1,000 baskets, the strongest is an outfit: Hayes slim trouser, dark blue and Mariette Blazer, dark blue, with a lift of 499.1. Lift says how many times more often the second piece is in a basket with the first than in an average basket. Swimwear and underwear sets, which the table leaves out, have even higher lifts, probably because their parts are sold separately.
 
-\textbf{Dashboard.} The Streamlit website shows every result with filters and the product photos, and lets the user try the model (Fig.~\ref{fig:7}): a basket is placed in a taste segment and the trained rules suggest the next article with its probability and lift.
+\textbf{Website.} A Streamlit website shows all the results. On its ``Try the model'' page (Fig.~\ref{fig:7}) a visitor chooses a piece by type and colour and sees what shoppers bought with it. The same page can show the five suggestions of the trained rules with their confidence and lift.
 
 \begin{figure}[t]
 \centering
@@ -382,7 +385,7 @@ Table~\ref{tab:V} shows the Spark SQL study. Reading the clean, typed Silver tab
 \end{figure}
 
 \begin{table}[t]
-\caption{Examples of Global Rules (Article Level)}
+\caption{Examples of Global Rules for Everyday Clothes (Article Level)}
 \label{tab:VI}
 \centering
 \footnotesize
@@ -392,15 +395,15 @@ Table~\ref{tab:V} shows the Spark SQL study. Reading the clean, typed Silver tab
 \hline
 \multicolumn{5}{|l|}{\textit{Most frequent pairs}} \\
 \hline
-Simple as That Triangle Top, dark green & Simple as that Cheeky Tanga, dark green & 5,500 & 0.75 & 441.7 \\
-\hline
 Jade HW Skinny Denim TRS, light blue & Jade HW Skinny Denim TRS, black & 4,325 & 0.19 & 33.0 \\
+\hline
+Tilly (1), white & Tilly (1), black & 3,939 & 0.28 & 75.4 \\
 \hline
 \multicolumn{5}{|l|}{\textit{Highest lift ($\geq$ 1,000 baskets)}} \\
 \hline
-Timeless Cheeky Brief, dark green & Timeless Push Triangle(1), dark green & 1,017 & 0.86 & 3261.7 \\
+Hayes slim trouser, dark blue & Mariette Blazer, dark blue & 2,137 & 0.52 & 499.1 \\
 \hline
-Love Affair Wide Side Tanga, dark blue & Love Affair Triangle Top, dark blue & 1,128 & 0.84 & 3035.5 \\
+Vanessa 2-pack, white & Vanessa 2-pack, black & 1,650 & 0.39 & 393.3 \\
 \hline
 \end{tabular}
 \end{table}
@@ -408,14 +411,16 @@ Love Affair Wide Side Tanga, dark blue & Love Affair Triangle Top, dark blue & 1
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.76\columnwidth]{website_try_the_model.png}
-\caption{The ``Try the model'' page of the dashboard: a basket with its product photos, its taste segment and the five suggestions of the hybrid rules.}
+\caption{The ``Try the model'' page of the website: the chosen piece and the clothes that were often in the same basket.}
 \label{fig:7}
 \end{figure}
 
 \subsection{Discussion}
-For returning customers the answer to the research question is mostly no, and for new customers it is yes. For customers with a history, one global rule set was as good as any segment-based method: the hybrid matched it (6.67\% vs 6.62\% Hit@5) and reached slightly more baskets, while segment rules alone were lower, because each segment has fewer baskets to learn from and fashion pairs (an outfit, a bikini set) are shared by everybody. For customers without a history the taste segment, guessed from the basket itself, helped: at product-type level taste-segment and hybrid rules raised Hit@5 from 52.83\% to 54.95\% and 55.48\%, beyond the margin of error. RFM segments never helped: they describe how much and how often a customer buys, not what, and they cannot serve new customers at all.
+For returning customers, segment rules mostly did not help. No method built on segments was better than the one global rule set. We think the main reason is data: each segment has fewer baskets, so fewer rules pass the limits, and the coverage numbers agree with this. The segments may also share many pairs, such as a blazer and its trousers, and then separate rules add little. For new customers, taste segments helped with the type of clothes (52.83\% to 55.48\%) and not with the exact article. RFM segments did not improve Hit@5 in any test. They describe how much and how often a customer buys, but not what.
 
-Only 4.4\% of fashion purchases are repeats, so the routine-item effect that dominates grocery recommendation \cite{li2024,mansouri} is weak here; the rules work because they capture complementary items. The trade-off of the hybrid is cost: it needs two rule sets, so it takes 2.1$\times$ the mining time of the global rules, still small for a production system. On the processing side, Spark on one 4-core machine was slower than pandas on small samples but faster on all the data, and its value here also comes from the FP-Growth stage, the Delta Lake reliability features, the optimiser (59$\times$ on one query) and code that scales out without changes.
+Only 4.4\% of purchases here are repeats, so the repeat effect that drives grocery recommendation \cite{li2024,mansouri} is weak. The rules work because they find pieces that go together. The hybrid costs 2.1$\times$ the mining time of the global rules. For a shop like this one, we would start with the global rules and add the taste segments only for new customers.
+
+On the processing side, Spark did not win everywhere. pandas was faster on the smaller samples, and on the full data the difference was 1.17$\times$. For us, the stronger reasons to use Spark were FP-Growth, the safety checks of Delta Lake and the 59$\times$ gain on the SQL query.
 
 
 % ======================================================================
@@ -423,9 +428,9 @@ Only 4.4\% of fashion purchases are repeats, so the routine-item effect that dom
 % ======================================================================
 \section{Limitations and Future Work}
 \label{sec:IX}
-\textbf{Limitations.} (1) Spark ran on one Kaggle machine, so the worker study shows threads sharing 4 cores, not a real cluster. (2) H\&M prices are scaled, so ``monetary'' is in H\&M's units, and only the day of each purchase is known, so a basket is a customer's day and the order of pieces inside it is unknown. (3) One article per basket is hidden, chosen by a hash. (4) New customers are simulated by holding out 10\% of customers. (5) The customer segments were built on all training baskets, including the validation baskets, so the validation scores of the segment methods may be slightly optimistic; the test baskets were not used. (6) Each scalability configuration ran once. (7) The photos were checked but not used by the models. (8) Streaming was not implemented.
+\textbf{Limitations.} (1) The split is made per customer and not by one date. A customer's last basket can be older than some training baskets of other customers, so the results are not a forecast of a future season. (2) The popularity reference counts two years of baskets. Fashion is seasonal, and the best sellers of the last weeks would be a harder reference. (3) The best support was the lowest one we tried at both levels, so a lower limit might do better. (4) Spark ran on one Kaggle machine, so the worker study does not show how a real cluster behaves. (5) H\&M scaled the prices, and only the day of a purchase is known. (6) The new customers are existing customers whom we kept out of training. (7) The segments were built on all training baskets, including the validation baskets, so the validation scores of the segment methods may be slightly too high; the test baskets were not used. (8) Each scalability setting ran once. (9) We checked the photos but the models do not use them.
 
-\textbf{Future work.} Use the photos and article descriptions to suggest similar items for articles without rules; add the season and the sales channel to the rules; add a personal component \cite{katz}; run the same code on a multi-node cluster to measure real scale-out; and serve suggestions from a Structured Streaming job.
+\textbf{Future work.} The first step would be a split by date, with recent best sellers as the reference and separate rules for each season. The photos could then suggest similar pieces for the baskets where no rule applies. Other ideas are a model of each customer's own habits \cite{katz}, a run on a cluster with several machines, and live suggestions with Spark Structured Streaming.
 
 
 % ======================================================================
@@ -433,7 +438,7 @@ Only 4.4\% of fashion purchases are repeats, so the routine-item effect that dom
 % ======================================================================
 \section{Conclusion}
 \label{sec:X}
-We built a Spark 4.0 and Delta Lake pipeline that cleans and analyses 34.3 GB of H\&M data (31.8 million purchases and 105,100 photos), segments 1,226,007 customers with K-Means and mines association rules with FP-Growth, all in 5.3 hours on one Kaggle machine. On 914,308 unseen last baskets, rules were about 9$\times$ better than suggesting the most popular articles; for returning customers the hybrid of taste-segment and global rules was about equal to the global rules (6.67\% vs 6.62\% Hit@5), and for new customers taste segments improved the suggestions (52.83\% $\rightarrow$ 55.48\% at product-type level), while RFM segments did not help. Spark SQL optimisations sped up a query 59$\times$, four workers sped up the workload 2.01$\times$, and on all the data Spark was faster than pandas.
+We asked whether rules learned inside customer segments suggest the next article better than one set of rules for everyone. A Spark 4.0 and Delta Lake pipeline cleaned 34.3 GB of H\&M data, grouped 1,226,007 customers and learned the rules in 5.3 hours on one Kaggle machine. On 609,470 unseen baskets, the rules found the hidden article about 9 times as often as the most popular articles did. For returning customers, the hybrid of taste-segment and global rules was about equal to the global rules (6.67\% and 6.62\% Hit@5), so one rule set is enough. For new customers, taste segments improved the guess of the product type (52.83\% to 55.48\%) but not of the exact article. RFM segments did not improve Hit@5. In the processing tests, a Spark SQL query became 59$\times$ faster, four workers were 2.01$\times$ faster than one, and Spark was faster than pandas only on the full data.
 
 \section*{Team Contributions}
 The main responsibilities are in Table~\ref{tab:VII}.

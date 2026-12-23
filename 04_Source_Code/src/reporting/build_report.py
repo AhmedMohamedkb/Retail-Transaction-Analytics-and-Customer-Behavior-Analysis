@@ -6,12 +6,13 @@ real Kaggle run. The template's blue guidance text is replaced section by sectio
 
 Run (from 04_Source_Code):  python -m src.reporting.build_report
 Reads:  03_Results (metrics, tables, figures/spark_ui, figures/website_try_the_model.png)
-        ../BigData_Project_Report_Template.docx
+        the course template BigData_Project_Report_Template.docx (its path is in REPORT_TEMPLATE)
 Writes: 05_Documentation/Report/Word_Version/Final_Report.docx; the figures go to Overleaf_Version/figures (both versions
         use the same ones)
 """
 
 import logging
+import os
 import re
 import sys
 from pathlib import Path
@@ -32,12 +33,14 @@ from src.reporting.ieee_template import IEEETemplate
 from src.utils.config import load_config, resolve_path
 from website.components import findings
 from website.components.data_loader import load_output_metric, load_output_table
+from website.components.ui import is_outerwear
 
 for _name in list(logging.root.manager.loggerDict):        # no "missing ScriptRunContext" noise from Streamlit
     if _name.startswith("streamlit"):
         logging.getLogger(_name).setLevel(logging.ERROR)
 
-TEMPLATE = "BigData_Project_Report_Template.docx"
+# The template is kept outside the project; REPORT_TEMPLATE gives its full path
+TEMPLATE = os.environ.get("REPORT_TEMPLATE", "BigData_Project_Report_Template.docx")
 WORD_DIR = "05_Documentation/Report/Word_Version"
 FIGURES_DIR = "05_Documentation/Report/Overleaf_Version/figures"
 METHODS = ("global", "rfm", "taste", "hybrid")
@@ -195,6 +198,7 @@ def build() -> Path:
     f1_p, f1_c = comp_p["F1@5, returning (%)"], comp_c["F1@5, returning (%)"]
     new_p, new_c = comp_p["Hit@5, new customers (%)"], comp_c["Hit@5, new customers (%)"]
     cov_p = comp_p["Coverage, returning (%)"]
+    evaluated = rep_p["test_population"]["evaluated_baskets"]
     cost = rep_p["cost"]
     scal = T("scalability_results")
     sp = scal[scal["engine"] == "Spark"].set_index(["data_pct", "workers"])
@@ -260,104 +264,98 @@ def build() -> Path:
 
     # ================================================================== abstract and index terms
     doc.fill_guidance(doc.find("Abstract"), cite(
-        f"Online fashion stores want to suggest the next article while a customer shops. This report studies whether "
-        f"association rules mined inside customer segments are more useful than one set of rules mined on all "
-        f"customers. We process the H&M Personalized Fashion Recommendations data (34.56 GB: {mil(tx['rows'])} "
-        f"purchases of {n(tx['customers'])} customers over two years, {n(audit['articles']['rows'])} articles and "
-        f"{n(img['images_read'])} product photos) with Apache Spark 4.0 and Delta Lake in a Bronze–Silver–Gold "
-        f"pipeline, segment customers with Spark MLlib K-Means by value (RFM) and by taste (the H&M sections they buy "
-        f"from), and mine rules with FP-Growth. Settings are tuned on validation baskets only, and every method is "
-        f"tested once on {n(split['test_orders'])} customers' last baskets, which the models never saw. Global rules "
-        f"are the baseline. All rule methods beat a most-popular-items reference by a wide margin (article-level Hit@5 "
-        f"{hit_p['global']:.2f}% against {pop_ret_p:.2f}%). For returning customers the proposed hybrid of taste-segment "
-        f"and global rules was about equal to the global rules ({hit_p['hybrid']:.2f}% vs {hit_p['global']:.2f}%) and "
-        f"segment rules alone were lower; for new customers, at product-type level, taste-segment and hybrid rules "
-        f"were higher than the global rules ({new_c['hybrid']:.2f}% and {new_c['taste']:.2f}% vs {new_c['global']:.2f}%). "
-        f"The full pipeline ran in {minutes / 60:.1f} hours on a 4-core Kaggle machine; Spark SQL optimisations made "
-        f"an analysis query {tim['speedup_cold_vs_baseline']:.0f}× faster, four Spark workers were "
-        f"{sp.loc[(full, 4), 'speedup_vs_1_worker']:.2f}× faster than one, and on all the data Spark overtook a "
-        f"single-machine pandas baseline."))
+        f"When a customer has a blazer in the basket, a fashion shop has to decide what to show next. This report tests "
+        f"whether association rules learned inside customer segments give better suggestions than one set of rules learned "
+        f"from everyone. We use the H&M Personalized Fashion Recommendations data (34.56 GB: {mil(tx['rows'])} purchases of "
+        f"{n(tx['customers'])} customers over two years, {n(audit['articles']['rows'])} articles and "
+        f"{n(img['images_read'])} product photos). Apache Spark 4.0 cleans the data and stores it in Bronze, Silver and Gold "
+        f"Delta Lake tables. Spark MLlib K-Means groups the customers by value (RFM) and by taste (the H&M sections they buy "
+        f"from), and FP-Growth finds the rules. Settings were chosen on validation baskets, and each method was then scored "
+        f"once on {n(evaluated)} baskets it had not seen. For returning customers, the global rules placed the hidden article "
+        f"among five suggestions in {hit_p['global']:.2f}% of baskets, against {pop_ret_p:.2f}% for the most popular "
+        f"articles. Our hybrid of taste-segment and global rules was about equal to the global rules "
+        f"({hit_p['hybrid']:.2f}%), and segment rules alone were lower. For new customers the hybrid was better at guessing "
+        f"the product type ({new_c['hybrid']:.2f}% against {new_c['global']:.2f}%) but not the exact article. The pipeline ran "
+        f"in {minutes / 60:.1f} hours on one 4-core Kaggle machine. Better storage and a better query plan made one Spark SQL "
+        f"query {tim['speedup_cold_vs_baseline']:.0f}× faster, four Spark workers were "
+        f"{sp.loc[(full, 4), 'speedup_vs_1_worker']:.2f}× faster than one, and Spark was faster than pandas only on the full "
+        f"data."))
     doc.fill_guidance(doc.find("Index Terms"), "Apache Spark, association rules, customer segmentation, Delta Lake, "
                                                "FP-Growth, K-Means, market basket analysis, fashion retail.")
 
     # ================================================================== I. Introduction
     replace("[Introduce the problem", P(
-        "Fashion retailers record every piece a customer buys, online and in their stores. A store can use these "
-        "records to suggest the next article: a top that goes with the trousers in the basket, or the bottom of a "
-        "bikini whose top was bought. Association rules (\"customers who bought A and B also bought C\") [@hashad] "
-        "are the classic, explainable tool for this, and stores also group their customers into segments, most often "
-        "with RFM features and K-Means [@syahra, @kumar]. A natural idea is to mine separate rules inside each "
-        "segment, so that every group gets its own suggestions. Whether this helps on future baskets is not obvious: "
-        "a segment has fewer baskets to learn from, and new customers have no segment at all.",
-        f"The data is big in each of the usual senses. In *volume*, the H&M data is 34.56 GB as published, and Spark reads "
-        f"{size_gb:.1f} GB of it (all but the sample-submission file): {mil(tx['rows'])} purchase rows ({csv_gb:.1f} GB "
-        f"of CSV) and {n(img['images_read'])} product photos "
-        f"({img['total_image_gb']:.1f} GB), all read by Spark. In *variety*, it joins purchases, an article catalogue, "
-        "customer attributes and images. In *veracity*, the data must be audited for repeated rows, missing values and "
-        "unknown codes before any model is trusted. Its *value* for the store is better product suggestions. "
-        "We use Apache Spark because the data does not fit comfortably in the memory of one ordinary machine, because "
-        "frequent-itemset mining, which Spark MLlib offers [@sparkfpm] and pandas and scikit-learn do not, is the "
-        "dominant cost, and because the same code can run on a cluster when the data grows."))
+        "Fashion retailers keep a record of every piece a customer buys, online and in their stores. The same record can "
+        "help the next customer: someone who puts a blazer in the basket may also want the trousers that others bought with "
+        "it. Association rules (\"customers who bought A also bought B\") [@hashad] are a common way to find such pairs, and "
+        "a shop can read them and see why something was suggested. Shops also sort customers into segments, usually with "
+        "RFM features and K-Means [@syahra, @kumar]. The two can be combined by learning separate rules for each segment. Whether this works is not clear: a segment has fewer baskets to learn from, and a new customer does not belong to any segment yet.",
+        f"The H&M data is large enough to need big data tools. In *volume*, it is 34.56 GB as published, of which Spark "
+        f"reads {size_gb:.1f} GB (everything except the sample-submission file): {mil(tx['rows'])} purchase rows "
+        f"({csv_gb:.1f} GB of CSV) and {n(img['images_read'])} product photos ({img['total_image_gb']:.1f} GB). In *variety*, "
+        "it has purchases, an article catalogue, customer attributes and images. In *veracity*, it has repeated rows, missing "
+        "values and unknown codes that must be checked before a model can use it. Its *value* for the shop is a better "
+        "suggestion. We chose Apache Spark mainly for the rules: finding frequent itemsets in millions of baskets is heavy work, "
+        "Spark MLlib can do it [@sparkfpm], and pandas and scikit-learn cannot. The same code can also run on a cluster if the data grows."))
     bullets = [doc.find("A scalable big data pipeline")]
     for _ in range(3):
         bullets.append(bullets[-1].getnext())
     texts = [
-        "A reproducible Spark 4.0 + Delta Lake pipeline (Bronze, Silver, Quarantine, Gold) for market basket "
-        "analysis on 34.56 GB of fashion retail data, including a quality check of every product photo, run end to "
-        "end on Kaggle.",
-        f"Cleaning, auditing and exploratory analysis of {n(tx['rows'])} H&M purchases and {n(img['images_read'])} photos.",
-        "A comparison on unseen baskets of global rules (baseline) with RFM-segment, taste-segment and hybrid rules "
-        "(proposed) in terms of Hit@K, precision, recall, F1, coverage, time and memory, for returning and new customers.",
-        "A scalability evaluation with 25/50/100% of the data and 1/2/4 Spark workers against a single-machine "
-        "pandas + scikit-learn baseline, plus a Spark SQL optimisation study.",
+        "A Spark 4.0 and Delta Lake pipeline (Bronze, Silver, Quarantine and Gold) that takes the 34.56 GB H&M dataset from "
+        "raw files to tested suggestions in one Kaggle notebook, including a check of every product photo.",
+        f"An audit, cleaning and exploratory analysis of {n(tx['rows'])} purchases.",
+        "A test on unseen baskets of global rules (the baseline) against RFM-segment, taste-segment and hybrid rules (our "
+        "proposal), for returning and for new customers, with quality, time and memory.",
+        "A scalability study with 25, 50 and 100% of the customers and 1, 2 and 4 Spark workers against pandas and "
+        "scikit-learn on one core, and a study of one Spark SQL query run in four ways.",
     ]
     for p, text in zip(bullets, texts):
         doc.set_text(p, cite(text))
     replace("[End with a one-sentence outline", P(
-        "Section II reviews related work, Section III describes the data, Section IV the system, Section V the "
-        "preprocessing, Section VI the methods, Section VII the experimental setup, Section VIII the results, and "
-        "Sections IX and X the limitations and conclusions."))
+        "Section II covers related work and Section III the data. Section IV describes the system, Section V the "
+        "preprocessing, Section VI the methods and Section VII the experiments. Section VIII gives the results, and "
+        "Sections IX and X the limitations and the conclusion."))
 
     # ================================================================== II. Related Work
     replace("[Briefly review", P(
         "**Customer segmentation.** Syahra *et al.* [@syahra] grouped the customers of a retail business with RFM features "
-        "and K-Means, and Kumar *et al.* [@kumar] compared K-Means with hierarchical clustering on e-commerce customers using "
-        "the Silhouette score. Both describe the customers they were built on, but do not test whether the segments improve a "
-        "later decision. Moheimani *et al.* [@moheimani] note that clustering describes current behaviour but does not say "
-        "which segments to prioritise, which motivates testing segments on future data. To compare clusterings, Chicco *et "
-        "al.* [@chicco] found the Silhouette coefficient and the Davies–Bouldin index more informative than four other "
-        "internal measures, so we use these two.",
+        "and K-Means. Kumar *et al.* [@kumar] compared K-Means with hierarchical clustering on e-commerce customers, using "
+        "the Silhouette score. Both studies describe the customers they were built on, but they do not test whether the segments improve a later decision. Moheimani *et al.* [@moheimani] raise the same point: clustering "
+        "describes current behaviour but does not say which segments to prioritise. For choosing between clusterings, "
+        "Chicco *et al.* [@chicco] found the Silhouette coefficient and the Davies–Bouldin index more informative than four "
+        "other internal measures, so we use these two.",
         "**Association rules and segments.** Hashad *et al.* [@hashad] compared Apriori and FP-Growth on 522,064 retail "
-        "rows and found FP-Growth faster. Running FP-Growth in parallel is still an active topic [@barkhan, @baishya]; Spark "
-        "MLlib contains a parallel version, PFP [@sparkfpm]. Aulia *et al.* [@aulia] and Kajornkasirat *et al.* [@kajorn] "
-        "combined RFM, K-Means and FP-Growth and mined rules per segment, but describe the rules themselves (number, support, "
-        "confidence, lift) rather than their accuracy on later purchases.",
-        "**Next-basket studies.** Li *et al.* [@li2024] report that repeat items contribute most of the accuracy users see; "
-        "Katz *et al.* [@katz] model the repurchase rhythm of each user; and Mansouri *et al.* [@mansouri] show that a "
-        "simple personal-frequency baseline stays strong for repeat items. These are personal models built on grocery "
-        "data, where customers rebuy the same products; they are not explainable rules per segment.",
+        "rows and found FP-Growth faster. Parallel FP-Growth is still being improved [@barkhan, @baishya], and Spark MLlib "
+        "includes one parallel version, PFP [@sparkfpm]. The closest work to ours is by Aulia *et al.* [@aulia] and "
+        "Kajornkasirat *et al.* [@kajorn], who combined RFM, K-Means and FP-Growth and learned rules for each segment. They "
+        "report the number of rules and their support, confidence and lift, but not how well the rules guess later "
+        "purchases.",
+        "**Next-basket studies.** Li *et al.* [@li2024] report that repeat items give most of the accuracy users see. Katz "
+        "*et al.* [@katz] model how often each user buys an item again, and Mansouri *et al.* [@mansouri] show that a simple "
+        "count of a user's past purchases is hard to beat for repeat items. These studies use grocery data, where people buy "
+        "the same products again and again. Fashion is different, as Section III shows.",
         "**Platforms.** Sewal and Singh [@sewal] measured that Spark is faster than Hadoop on iterative tasks when memory is "
         "large enough for the data. Spark SQL adds adaptive query execution and broadcast joins [@sparksql]. The lakehouse "
-        "design [@schneider] combines data lakes and warehouses, and Delta Lake [@salim] adds ACID transactions, schema "
-        "evolution and time travel. On one machine, Mozzillo *et al.* [@mozzillo] found pandas the best choice for small "
-        "data and PySpark for data that does not fit in memory.",
-        "**Gap.** In the papers cited here, we found no test of segment-level rules against a global baseline on "
-        "customers' next purchases, no comparison of value-based and taste-based segments for this task, and no handling "
-        "of new customers. We address all three with a strict train/validation/test protocol on a large fashion "
-        "dataset."))
+        "design [@schneider] joins the ideas of data lakes and data warehouses, and Delta Lake [@salim] adds ACID "
+        "transactions, schema evolution and time travel. On one machine, Mozzillo *et al.* [@mozzillo] found pandas the best "
+        "choice for small data and PySpark for data that does not fit in memory. We check this on our own data.",
+        "**Gap.** In the papers we read, we found no test of segment rules against global rules on customers' next "
+        "purchases, no comparison of value segments with taste segments for this task, and nothing for new customers. This "
+        "report covers all three."))
 
     # ================================================================== III. Dataset
     replace("[Name the dataset", P(
         f"We use the data of the H&M Personalized Fashion Recommendations competition on Kaggle [@hm], published by H&M "
-        f"Group; Table I summarises it."))
+        f"Group. Table I summarises it."))
     rest = P(
-        f"Each row of transactions_train.csv is one piece bought: the day, the customer, the article, its price "
-        f"(scaled by H&M) and the sales channel (store or online), from {tx['first_day']} to {tx['last_day']}. "
-        f"articles.csv describes each article with 25 attributes (name, product type, section, colour, description), "
-        f"customers.csv gives the age and club status of {n(audit['customers']['rows'])} customers, and the images "
-        f"folder holds a photo of almost every article. A basket is one customer's "
-        f"purchases on one day: {n(bs['baskets'])} baskets, {bs['multi_item_share_pct']:.1f}% of them with two or more "
-        "articles, so itemset mining is by far the most expensive step.")
+        f"Each row of transactions_train.csv is one piece bought: the day, the customer, the article, the price (scaled by "
+        f"H&M) and the sales channel (store or online), from {tx['first_day']} to {tx['last_day']}. articles.csv has 25 "
+        f"attributes for each article, such as its name, product type, section, colour and description. customers.csv gives "
+        f"the age and club status of {n(audit['customers']['rows'])} customers, and the images folder has a photo of almost "
+        f"every article. We call everything one customer buys on one day a basket. This gives {n(bs['baskets'])} baskets, "
+        f"and {bs['multi_item_share_pct']:.1f}% of them have two or more articles. The data suits our question because these "
+        f"baskets are real, because {n(bs['customers_with_2_plus_baskets'])} customers bought on more than one day (so we "
+        f"can learn from earlier baskets and test on the last one), and because H&M published it to get better suggestions.")
     replace_table("Dataset Characteristics", doc.table("Dataset Characteristics", ["Property", "Value"], [
         ["Name and source", cite("H&M Personalized Fashion Recommendations, Kaggle competition data [@hm]")],
         ["Volume", f"34.56 GB published ({size_gb:.2f} GB read by Spark); {n(tx['rows'])} purchase rows; {n(tx['customers'])} customers; "
@@ -379,49 +377,47 @@ def build() -> Path:
     top3 = 100 * dp.head(3)["units"].sum() / dp["units"].sum()
     by_month = T("sales_by_month").sort_values("baskets", ascending=False)
     eda_parts = P(
-        f"A basket has {kpi['avg_basket_items']:.2f} articles on average (median {kpi['median_basket_items']}, "
-        f"maximum {kpi['max_basket_items']}); the distribution is right-skewed (Fig. 1a) and "
-        f"{kpi['multi_item_order_pct']:.1f}% of baskets have at least two articles, so most baskets carry co-purchase "
-        f"information. Only {kpi['reorder_rate_pct']:.1f}% of order lines are articles the customer had bought "
-        "before: unlike groceries, fashion is mostly new purchases. Sales follow the seasons (Fig. 1b); the busiest "
-        f"months were {', '.join(by_month.head(2)['order_month'])}. The three largest sections ("
-        + ", ".join(dp.head(3)["department"]) + f") hold {top3:.0f}% of all pieces, and {kpi['online_basket_pct']:.0f}% "
-        f"of baskets were bought online. A customer has {behav['avg_orders_per_customer']:.1f} baskets on average "
-        f"(median {behav['median_orders_per_customer']}); {n(behav['one_time_customers'])} customers bought on one day "
-        f"only, and returning customers come back after {kpi['avg_days_between_orders']:.0f} days on average.",
-        f"Fig. 2 shows the Pearson correlations of the customer features computed with Spark on all "
+        f"A basket has {kpi['avg_basket_items']:.2f} articles on average (median {kpi['median_basket_items']}, maximum "
+        f"{kpi['max_basket_items']}), and most baskets are small (Fig. 1a). Only {kpi['reorder_rate_pct']:.1f}% of order "
+        f"lines are articles the customer had bought before, so unlike grocery shoppers, H&M customers mostly buy something "
+        f"new. Sales follow the seasons (Fig. 1b); the two busiest months were {' and '.join(by_month.head(2)['order_month'])}. "
+        f"The three largest sections ({', '.join(dp.head(3)['department'])}) hold {top3:.0f}% of all pieces, and "
+        f"{kpi['online_basket_pct']:.0f}% of baskets were bought online. A customer has "
+        f"{behav['avg_orders_per_customer']:.1f} baskets on average (median {behav['median_orders_per_customer']}), but "
+        f"{n(behav['one_time_customers'])} customers bought on one day only. The average time between two baskets is "
+        f"{kpi['avg_days_between_orders']:.0f} days.",
+        f"Fig. 2 shows the Pearson correlations between the customer features, computed with Spark on all "
         f"{n(tx['customers'])} customers. Customers with more baskets buy more pieces "
-        f"(r = {minus(cget('orders', 'items'))}) and spend more (r = {minus(cget('orders', 'total_spend'))}), "
-        f"while the online share (r = {minus(cget('orders', 'online_share_pct'))} with baskets) and the age "
-        f"(r = {minus(cget('orders', 'customer_age'))}) are almost independent of how much a customer buys. "
-        "So what a customer buys tells us something that how much they buy does not, which is why we also build taste segments.")
+        f"(r = {minus(cget('orders', 'items'))}) and spend more (r = {minus(cget('orders', 'total_spend'))}). The share of "
+        f"baskets bought online (r = {minus(cget('orders', 'online_share_pct'))}) and the age "
+        f"(r = {minus(cget('orders', 'customer_age'))}) say almost nothing about how much a customer buys. This is one reason "
+        "we also group customers by what they buy.")
     replace("[Report descriptive statistics", eda_parts
             + doc.figure(figs["eda"], "Exploratory analysis of all baskets: (a) number of articles per basket; "
                                       "(b) baskets per month (Sep 2018 – Sep 2020).")
             + doc.figure(figs["corr"], "Pearson correlation between customer features (one row per customer). "
-                                       "Blue: both rise together; red: one rises while the other falls; bold: |r| ≥ 0.5."))
+                                       "Blue: both rise together; orange: one rises while the other falls; bold: |r| ≥ 0.5."))
 
     # ================================================================== IV. System Architecture
     replace("[Describe each stage shown", P(
-        f"Fig. 3 shows the pipeline; one Kaggle notebook runs all of it in {minutes:.0f} minutes. *Ingestion*: Spark "
-        "reads the three CSV files as text, so that no bad value is dropped silently while reading. *Storage*: the "
-        "Bronze layer is an exact Delta Lake [@salim] copy with the file name and load time, the purchases split by "
-        "month. *Preprocessing*: the Silver layer types and checks every purchase, merges repeated rows into a "
-        "quantity, builds the baskets and joins every line with its article and customer; failing rows go to a "
-        "Quarantine table with the reason, and Silver is partitioned by day of week. Spark also reads every photo "
-        "(binaryFile and the built-in image source) into a photo catalogue. *Analytics*: Spark SQL builds the Gold "
-        "summary tables and the EDA statistics. *Models*: Spark MLlib K-Means and FP-Growth. *Evaluation*: tuning on "
-        "validation baskets and one final test. *Visualisation*: a Streamlit website reads only the small result files "
-        "and thumbnails, never Spark."))
+        f"Fig. 3 shows the pipeline. One Kaggle notebook runs all of it in {minutes:.0f} minutes. *Ingestion*: Spark reads "
+        "the three CSV files as text, so a bad value cannot be lost without us noticing. *Storage*: the Bronze layer is an "
+        "exact Delta Lake [@salim] copy with the file name and load time, and the purchases are split by month. "
+        "*Preprocessing*: the Silver layer gives every column its type, checks every purchase, merges repeated rows into a "
+        "quantity, builds the baskets and adds the article and customer details. A row that fails a check goes to a "
+        "Quarantine table with the reason. Spark also reads every photo and records its size and format. *Analytics*: Spark "
+        "SQL builds the Gold summary tables and the statistics. *Models*: Spark MLlib K-Means and FP-Growth. *Evaluation*: "
+        "tuning on validation baskets and one final test. *Visualisation*: a Streamlit website that reads the result files "
+        "and does not run Spark."))
     replace_figure_box("Fig. 1. [", doc.figure(figs["arch"], "Architecture of the pipeline: stages, what each stage "
                                                            "does and the tool used (Medallion / Lakehouse design)."))
-    replace_table("Tools and Execution Environment", P("Table II lists the tools and the machine.") + doc.table("Tools and Execution Environment", ["Component", "Tool / Version",
+    replace_table("Tools and Execution Environment", P("Table II lists the tools and the machine we used.") + doc.table("Tools and Execution Environment", ["Component", "Tool / Version",
                                                                            "Role in Pipeline"], [
         ["Storage", "Delta Lake 4.0 (Parquet)", "Bronze, Silver, Quarantine, Gold tables; ACID, schema checks"],
         ["Processing", "Apache Spark 4.0.0, PySpark", "cleaning, joins, features, photos, all heavy work"],
         ["Analytics / ML", "Spark MLlib", "K-Means, FP-Growth, StandardScaler"],
         ["Query", "Spark SQL (Catalyst, AQE)", "Gold tables, EDA, optimisation study"],
-        ["Visualisation", "Streamlit, Plotly, Matplotlib", "interactive website, report figures"],
+        ["Visualisation", "Streamlit, Plotly, Matplotlib", "website, report figures"],
         ["Cluster", "Kaggle notebook, Spark local[*]", f"1 node, {env['cpu_cores']} cores, {env['ram_gb']:.0f} GB "
                                                        f"RAM, driver {env['driver_memory']}"],
     ], [1150, 1700, 2190]))
@@ -432,66 +428,64 @@ def build() -> Path:
     replace("[Describe each step in order", P(
         "All steps are Spark DataFrame operations on the whole data, in this order:")
         + B(
-        f"**Bronze.** The CSV files are copied as text into Delta tables, the purchases split into one folder per "
-        f"month. Rows: {n(quality['original_bronze_row_count'])}.",
-        f"**Audit.** Missing values, invalid codes and repeated rows are counted before cleaning. The purchase rows "
-        f"have no missing values and every article and customer exists in the other files. "
-        f"{n(tx['repeated_rows_same_day_article'])} rows repeat the same customer, day and article: H&M writes one row "
-        f"per piece, so these are extra pieces of one purchase, not errors. Missing values are only in optional "
-        f"customer settings and article descriptions.",
-        f"**Silver.** Dates, IDs, prices and channels are typed and checked; a row with an invalid value or an unknown "
-        f"article or customer would go to Quarantine with the reason ({n(rej)} rows did). Repeated rows are merged into "
-        f"one order line with a quantity and the summed spend ({n(silver['order_lines'])} lines). Every line gets its "
-        f"basket (customer + day, its number in the customer's history and the days since the previous basket), the "
-        f"article (name with colour, product type, section) and the customer's age. "
-        f"{n(fv.get('customers_without_valid_age', 0))} customers without a valid age and "
-        f"{n(fv.get('products_with_unknown_type', 0))} articles with an unknown type are kept as unknown. The row check "
-        f"Bronze = Silver pieces + Quarantine passed ({n(quality['original_bronze_row_count'])} = "
-        f"{n(quality['clean_silver_row_count'])} + {n(rej)}).",
-        f"**Photos.** Spark read all {n(img['images_read'])} photos: {n(img['broken_images'])} files were broken, "
-        f"{n(img['articles_without_photo'])} articles ({100 - img['articles_with_photo_pct']:.2f}%) have no photo, and "
-        f"a typical photo is {img['median_width_px']}×{img['median_height_px']} pixels.",
-        "**Delta Lake checks.** Schema enforcement rejected a write with an unexpected column, mergeSchema accepted "
-        "it on purpose, and after a mistaken delete time travel and RESTORE recovered all rows.",
-        f"**Split.** Training = each customer's earlier baskets ({n(split['train_orders'])} baskets, "
-        f"{n(split['train_items'])} lines); test = the last basket of the {n(split['test_orders'])} customers who "
-        f"bought on two or more days. {split['new_customer_pct']}% of customers are held out of training completely "
-        f"to act as new customers ({n(split['test_new_customers'])} of them have a test basket). Validation = each "
-        "customer's last training basket.",
-        f"**Features and baskets.** RFM features (log-scaled, standardised) and taste features (shares of the ten "
-        f"sections) per training customer; FP-Growth uses the {n(basket['multi_item_baskets'])} training baskets with "
-        "at least two articles."))
+        f"**Bronze.** The CSV files are copied as text into Delta tables, with the purchases in one folder per month. "
+        f"Rows: {n(quality['original_bronze_row_count'])}.",
+        f"**Audit.** We count missing values, invalid codes and repeated rows before changing anything. The purchases have "
+        f"no missing values, and every article and customer exists in the other two files. "
+        f"{n(tx['repeated_rows_same_day_article'])} rows repeat the same customer, day and article. These are not errors: "
+        f"H&M writes one row per piece, so two equal rows mean two pieces. Values are missing only in optional customer "
+        f"settings, in some ages and in some article descriptions.",
+        f"**Silver.** Dates, IDs, prices and channels are typed and checked. A row with an invalid value or an unknown "
+        f"article or customer would go to Quarantine ({n(rej)} rows did). Repeated rows become one order line with a "
+        f"quantity, which leaves {n(silver['order_lines'])} lines. Each line also gets its basket, its article details and "
+        f"the customer's age. {n(fv.get('customers_without_valid_age', 0))} customers without a valid age and "
+        f"{n(fv.get('products_with_unknown_type', 0))} articles without a known type are kept and marked as unknown. As a "
+        f"check, the Bronze rows equal the Silver pieces plus the Quarantine rows "
+        f"({n(quality['original_bronze_row_count'])} = {n(quality['clean_silver_row_count'])} + {n(rej)}).",
+        f"**Outliers.** The largest basket has {kpi['max_basket_items']} articles. We kept such baskets because they are "
+        f"real purchases, and a rule needs at least 150 baskets, so one basket cannot create it.",
+        f"**Photos.** Spark opened all {n(img['images_read'])} photos. {n(img['broken_images'])} files were broken, and "
+        f"{n(img['articles_without_photo'])} articles ({100 - img['articles_with_photo_pct']:.2f}%) have no photo.",
+        "**Delta Lake checks.** Delta Lake refused a write with an unexpected column, accepted the same column when we "
+        "allowed it, and brought back all rows after a delete we made on purpose.",
+        f"**Split.** The last basket of the {n(split['test_orders'])} customers who bought on two or more days is the test "
+        f"data. Their earlier baskets are the training data ({n(split['train_orders'])} baskets). "
+        f"{split['new_customer_pct']}% of customers are kept out of training to act as new customers "
+        f"({n(split['test_new_customers'])} of them have a test basket). Validation uses each customer's last training "
+        "basket.",
+        f"**Features.** For each training customer we compute RFM features (log-scaled and standardised) and taste features "
+        f"(the share of pieces in each of ten sections). FP-Growth uses the {n(basket['multi_item_baskets'])} training "
+        "baskets with at least two articles, so the confidence and lift in this report are shares of these baskets and not of all baskets."))
 
     # ================================================================== VI. Methodology
     replace("[Describe the baseline", P(
-        "**Quality baseline: global rules.** FP-Growth on all training baskets, one rule set for every customer, with "
-        "its support and confidence tuned like every other method. A second reference with no rules at all suggests "
-        "the articles found in the most training baskets (a global-frequency baseline, as in [@mansouri]); a rule "
-        "method is only useful if it beats it.",
-        "**Processing baseline: one machine.** For the scalability study the same cleaning, aggregation and K-Means "
-        "steps are written in pandas and scikit-learn on one core (scikit-learn has no FP-Growth)."))
+        "**Main baseline: global rules.** FP-Growth runs on all training baskets and gives one rule set for every "
+        "customer. We tune its support and confidence in the same way as the other methods, so the comparison is fair. As a "
+        "second reference we use no rules at all and always suggest the articles found in the most training baskets, as in "
+        "the global-frequency baseline of [@mansouri]. A rule method that cannot beat this is not worth its cost.",
+        "**Processing baseline: one machine.** For the scalability study, the same cleaning, aggregation and K-Means steps "
+        "are written in pandas and scikit-learn on one core. scikit-learn has no FP-Growth."))
     replace("[Describe your proposed approach", P(
-        "**Taste segments.** Each training customer is described by the share of their pieces in each of the ten H&M "
-        "sections (Ladieswear, Divided, Menswear, Sport, baby and children sections, ...) and grouped with K-Means; K "
-        "is chosen among 3–8 by the highest Silhouette whose smallest segment holds at least 1.5% of customers. A new "
-        "customer is placed in the nearest taste segment from the articles in the current basket, so segments can "
-        "serve customers without history. RFM segments (days since the last basket, number of baskets, money spent) "
-        "are the value-based alternative.",
-        "**Segment rules.** FP-Growth is run inside each segment. A rule A→B seen in few baskets of a small segment is "
-        "noisy, so its confidence can be shrunk towards the global confidence:"))
+        "**Taste segments.** We describe each training customer by the share of their pieces that comes from each of ten "
+        "H&M sections, such as Ladieswear, Divided, Menswear and Sport, and group the customers with K-Means. We try K from "
+        "2 to 8 and keep the highest Silhouette among 3 groups or more whose smallest group holds at least 1.5% of "
+        "customers. A new customer has no history, but the articles already in the basket are enough to find the nearest "
+        "taste segment. RFM segments (days since the last basket, number of baskets, money spent) are the value-based "
+        "alternative, and they cannot do this.",
+        "**Segment rules.** FP-Growth runs inside each segment. In a small segment, a rule A→B may rest on few baskets and "
+        "its confidence can be noisy. We therefore also tried to shrink it towards the global confidence:"))
     floor = rep_p.get("mining_summary", {}).get("global", {}).get("min_cooccurrence_count") \
         or cfg["association_rules"]["product_level"]["min_cooccurrence_count"]
     eq = doc.find("[Equation")
     doc.put_before(eq, doc.equation("conf′(A→B) = (n_{AB} + m·conf_{g}(A→B)) / (n_{A} + m)"))
     doc.put_before(eq, P(
-        "where n_{A} and n_{AB} are the segment's baskets with A and with A and B, and conf_{g} is the global "
-        "confidence. The value of m ∈ {0, 10, 50} is chosen on validation data. **Hybrid (proposed).** Taste-segment "
-        f"rules give the first suggestions, and global rules fill the remaining places up to five. Rules must also "
-        f"appear together in at least {floor} baskets, so that one very active customer cannot make a rule alone.",
-        "**Evaluation.** In every test basket with at least two articles, one article is hidden and must be suggested "
-        "from the rest of the basket. H&M records only the day of a purchase, not the order of the pieces, so the "
-        "hidden article is chosen by a fixed hash (the same in every run). With one hidden item, recall@5 equals Hit@5 "
-        "and precision@5 = Hit@5 / number of suggestions shown:"))
+        "where n_{A} and n_{AB} are the segment's baskets with A and with A and B, and conf_{g} is the global confidence. "
+        "We tried m ∈ {0, 10, 50} on the validation baskets. The value m = 0 won for both segmentations, so the final rules use no shrinkage. **Hybrid (proposed).** Taste-segment rules make the first suggestions, and global rules fill the empty "
+        f"places up to five. Every rule must appear in at least {floor} baskets, so a few customers cannot create one.",
+        "**Evaluation.** In every test basket with two or more articles we hide one article and ask each method to suggest "
+        "it from the rest. H&M records the day of a purchase but not the order of the pieces, so a fixed hash picks the "
+        "hidden article, and it is the same in every run. Hit@5 fits this task because a shop page shows only a few "
+        "suggestions. With one hidden article, recall@5 equals Hit@5, and precision@5 is Hit@5 divided by the number of suggestions shown. Over all test baskets O:"))
     doc.put_before(eq, doc.equation("Hit@K = (1/|O|) Σ_{o∈O} 1[hidden(o) ∈ top-K(o)]"))
     doc.put_before(eq, P("The speedup with n workers, or of an optimised query, is:"))
     doc.put_before(eq, doc.equation("S_{n} = T_{baseline} / T_{n}"))
@@ -503,36 +497,38 @@ def build() -> Path:
         "association_rules (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, "
         f"scalability) and one script that runs all steps. Spark settings: master {env['spark_master']}, driver memory "
         f"{env['driver_memory']}, {env['shuffle_partitions']} shuffle partitions, adaptive query execution on, event "
-        f"logging on, random seed {env['random_seed']}. 32 automated tests check the steps on small synthetic data in "
-        "the H&M format. "
+        f"logging on, random seed {env['random_seed']}. The code has 46 automated tests. Those for the pipeline use small made-up tables in the H&M format, and none of the results in this report come from them. "
         + ("" if proj.get("repository_url") else
            "The code is submitted as retail_project_code.zip with a README that explains how to run it."))
         + (doc.align_left(P(f"**Repository:** {proj['repository_url']}")) if proj.get("repository_url") else []))
 
     # ================================================================== VII. Experimental Setup
     tune = rep_p["tuning"]
+    assert all(rep_p["chosen_settings"][m]["shrinkage_m"] == rep_c["chosen_settings"][m]["shrinkage_m"] == 0
+               for m in ("rfm", "taste")), "The text says that shrinkage was not used: update Section VI."
     replace("[Describe the hardware", P(
-        f"**Hardware.** One Kaggle CPU notebook: {env['cpu_cores']} cores, {env['ram_gb']:.1f} GB RAM, Spark "
-        f"{env['spark_master']} (one machine; workers are Spark threads).",
-        f"**Experiment A – rules (main).** Global, RFM-segment, taste-segment and hybrid rules at article level and "
-        f"product-type level. FP-Growth is mined once on {n(tune['fit_baskets'])} fitting baskets at the lowest support "
-        f"({tune['support_grid_used'][-1]}), because every higher threshold is an exact subset. "
-        f"{tune['grid_size']['global']} settings (support × confidence) are scored for the global rules and "
-        f"{tune['grid_size']['segment_methods']} (× shrinkage) for each segment method on {n(tune['validation_baskets'])} "
-        "validation baskets; each method keeps its best validation Hit@5. Then the rules are mined again on all "
-        f"training baskets and tested once on all {n(rep_p['test_population']['evaluated_baskets'])} test baskets with "
-        f"two or more articles ({n(rep_p['test_population']['evaluated_returning_baskets'])} of returning and "
-        f"{n(rep_p['test_population']['evaluated_new_customer_baskets'])} of new customers).",
-        "**Metrics.** Quality: Hit@1/3/5, precision@5, recall@5, F1@5 and coverage on test baskets; support, "
-        "confidence and lift on training baskets; Silhouette and Davies–Bouldin [@chicco] for the segments. "
-        "Cost: FP-Growth mining time, memory of the rule index (tracemalloc) and time per test basket. A gap smaller "
-        f"than two standard errors of the difference (±{tol_p:.2f} points for article Hit@5) is called \"about equal\".",
-        "**Experiment B – scalability.** Clean → aggregate → K-Means (K = 6) → FP-Growth on product types, on "
-        "25/50/100% of the customers (whole customers, chosen by a hash) with 1, 2 and 4 Spark workers (local[n]), each "
-        "in a fresh process with peak memory sampled, against the pandas + scikit-learn baseline on one core.",
-        "**Experiment C – Spark SQL.** One analysis query (pieces and revenue per section for Sunday and Monday) run "
-        "four ways, median of three runs: raw Bronze text with sort-merge joins and AQE off; Silver without tuning; "
-        "optimised (partition and column pruning, broadcast join, AQE); optimised with cache."))
+        f"**Hardware.** One Kaggle CPU notebook with {env['cpu_cores']} cores and {env['ram_gb']:.1f} GB RAM, Spark "
+        f"{env['spark_master']}. It is one machine, and the workers are Spark threads.",
+        f"**Experiment A: rules (main).** We compare global, RFM-segment, taste-segment and hybrid rules, once for exact "
+        f"articles and once for product types. For tuning at article level, FP-Growth runs once on {n(tune['fit_baskets'])} baskets at the "
+        f"lowest support ({tune['support_grid_used'][-1]:.5f}), because the rules of every higher limit are a subset of "
+        f"these. We score {tune['grid_size']['global']} settings of support and confidence for the global rules and "
+        f"{tune['grid_size']['segment_methods']} for each segment method (the same settings times three values of m) on "
+        f"{n(tune['validation_baskets'])} validation baskets, and keep the best Hit@5. The rules are then learned again on "
+        f"all training baskets and scored once on all {n(evaluated)} test baskets with two or more articles, "
+        f"{n(rep_p['test_population']['evaluated_returning_baskets'])} from returning and "
+        f"{n(rep_p['test_population']['evaluated_new_customer_baskets'])} from new customers.",
+        "**Metrics.** On the test baskets we report Hit@1, 3 and 5, precision@5, recall@5, F1@5 and coverage, which is how "
+        "often a method can suggest anything. Support, confidence and lift describe the rules. Silhouette and "
+        "Davies–Bouldin [@chicco] describe the segments, since there are no correct segments to compare with. For cost we "
+        "measure mining time, the memory of the rules and the time per basket. We call two rates \"about equal\" when they "
+        f"differ by less than two standard errors (±{tol_p:.2f} points for article Hit@5).",
+        "**Experiment B: scalability.** Cleaning, aggregation, K-Means (K = 6) and FP-Growth on product types run on 25, 50 "
+        "and 100% of the customers with 1, 2 and 4 Spark workers. Each run is a new process, and we record its peak memory. "
+        "pandas and scikit-learn run the first three steps on one core.",
+        "**Experiment C: Spark SQL.** One query (pieces and revenue per section for Sunday and Monday) runs in four ways, "
+        "and we take the median of three runs: on raw Bronze text with sort-merge joins and AQE off, on Silver without "
+        "tuning, optimised (partition and column pruning, broadcast join and AQE), and optimised with a cache."))
 
     # ================================================================== VIII.A Analytical results
     def cost_row(m):
@@ -548,35 +544,34 @@ def build() -> Path:
     rows.append(["New customers: hybrid vs. global (Hit@5)", f"{new_p['hybrid']:.2f} vs {new_p['global']:.2f}",
                  f"{new_c['hybrid']:.2f} vs {new_c['global']:.2f}", "–", "–", "–"])
     replace("[Present the results of the analysis", P(
-        f"Table III compares the methods on the test baskets. At article level the hidden piece is one of "
-        f"{n(tx['articles_bought'])} articles, so absolute rates are small; what matters is the difference between "
-        f"methods. Every rule method was far above the popularity reference ({pop_ret_p:.2f}%): the global rules found "
-        f"the hidden article in the top 5 for {hit_p['global']:.2f}% of returning customers, about "
-        f"{hit_p['global'] / max(pop_ret_p, 1e-9):.0f}× more often. The hybrid was "
-        f"{versus(hit_p['hybrid'], hit_p['global'], tol_p)} the global baseline ({hit_p['hybrid']:.2f}%, margin "
-        f"±{tol_p:.2f}) and fired on more baskets (coverage {cov_p['hybrid']:.1f}% vs {cov_p['global']:.1f}%), while "
-        f"taste-segment rules ({hit_p['taste']:.2f}%) and RFM-segment rules ({hit_p['rfm']:.2f}%) alone were "
-        f"{versus(hit_p['taste'], hit_p['global'], tol_p)} it. Precision, recall and F1 rank the methods the same way "
-        f"(F1@5: hybrid {f1_p['hybrid']:.2f}%, global {f1_p['global']:.2f}%).",
-        f"At product-type level ({kpi['aisles']} types) the hidden type is easier to guess: popularity alone reaches "
-        f"{pop_ret_c:.2f}% and the global rules {hit_c['global']:.2f}% (margin ±{tol_c:.2f}); RFM "
-        f"({hit_c['rfm']:.2f}%) and hybrid ({hit_c['hybrid']:.2f}%) were {versus(hit_c['hybrid'], hit_c['global'], tol_c)} "
-        f"the global rules and taste rules alone ({hit_c['taste']:.2f}%) {versus(hit_c['taste'], hit_c['global'], tol_c)} "
-        f"them. **New customers** have no history and so no RFM segment. Placed in a taste "
-        f"segment from their basket, they received better suggestions from taste-segment rules ({new_c['taste']:.2f}%) "
-        f"and the hybrid ({new_c['hybrid']:.2f}%) than from the global rules ({new_c['global']:.2f}%, margin "
-        f"±{tol_new_c:.2f}). At article level the hybrid stayed {versus(new_p['hybrid'], new_p['global'], tol_new_p)} "
-        f"the global rules for new customers ({new_p['hybrid']:.2f}% vs {new_p['global']:.2f}%). Fig. 4 shows all "
-        f"methods. The hybrid costs more time because it needs both rule sets: mining takes "
-        f"{cost['hybrid']['mining_sec'] / 60:.0f} instead of {cost['global']['mining_sec'] / 60:.0f} minutes, and "
-        f"answering a basket {cost['hybrid']['ms_per_order']:.3f} instead of {cost['global']['ms_per_order']:.3f} ms, "
-        "still fast enough for a live shop."))
+        f"Table III compares the methods. At article level there are {n(tx['articles_bought'])} articles to choose from, so "
+        f"all rates are small and the differences between methods matter more than the rates themselves. The global rules "
+        f"found the hidden article for {hit_p['global']:.2f}% of returning customers, about "
+        f"{hit_p['global'] / max(pop_ret_p, 1e-9):.0f} times as often as the most popular articles ({pop_ret_p:.2f}%). The "
+        f"hybrid was {versus(hit_p['hybrid'], hit_p['global'], tol_p)} them ({hit_p['hybrid']:.2f}%, margin "
+        f"±{tol_p:.2f}). Taste-segment rules alone ({hit_p['taste']:.2f}%) and RFM-segment rules alone "
+        f"({hit_p['rfm']:.2f}%) were clearly {versus(hit_p['taste'], hit_p['global'], tol_p).replace(' than', '')}. "
+        f"Coverage explains part of this: the global rules could suggest something in {cov_p['global']:.1f}% of baskets, "
+        f"the hybrid in {cov_p['hybrid']:.1f}%, taste rules in {cov_p['taste']:.1f}% and RFM rules in only "
+        f"{cov_p['rfm']:.1f}%. In almost two thirds of the baskets no rule applied at all.",
+        f"Product types are easier to guess because there are only {kpi['aisles']}. Popularity alone reaches "
+        f"{pop_ret_c:.2f}%. For returning customers the global rules reached {hit_c['global']:.2f}% (margin ±{tol_c:.2f}). "
+        f"RFM rules were {versus(hit_c['rfm'], hit_c['global'], tol_c)} them ({hit_c['rfm']:.2f}%), while the hybrid "
+        f"({hit_c['hybrid']:.2f}%) and taste rules alone ({hit_c['taste']:.2f}%) were "
+        f"{versus(hit_c['hybrid'], hit_c['global'], tol_c).replace(' than', '')}.",
+        f"**New customers.** At product-type level, taste rules reached {new_c['taste']:.2f}% and "
+        f"the hybrid {new_c['hybrid']:.2f}%, against {new_c['global']:.2f}% for the global rules (margin ±{tol_new_c:.2f}). "
+        f"At article level the hybrid was {versus(new_p['hybrid'], new_p['global'], tol_new_p)} the global rules "
+        f"({new_p['hybrid']:.2f}% and {new_p['global']:.2f}%, margin ±{tol_new_p:.2f}), so the gain is in the type of "
+        f"clothes and not in the exact piece. Fig. 4 shows all methods. The hybrid needs both rule sets, so mining takes "
+        f"{cost['hybrid']['mining_sec'] / 60:.0f} minutes instead of {cost['global']['mining_sec'] / 60:.0f}. Answering one "
+        f"basket takes {cost['hybrid']['ms_per_order']:.3f} ms instead of {cost['global']['ms_per_order']:.3f} ms."))
     replace_table("Baseline vs. Proposed Approach", doc.table(
         "Baseline vs. Proposed Approach (Test Baskets, Returning Customers)",
         ["Approach", "Hit@5 article (%)", "Hit@5 type (%)", "F1@5 article (%)", "Mining time (s)", "Memory (MB)"],
         rows, [1340, 700, 700, 700, 800, 800], bold_last_row=True,
         note=f"Article-level time and memory: FP-Growth on all training baskets and the in-memory rule index. "
-             f"Margin of error for Hit@5: ±{tol_p:.2f} (article), ±{tol_c:.2f} (type) points. Last row: new customers.")
+             f"Margin of error for Hit@5: ±{tol_p:.2f} (article) and ±{tol_c:.2f} (type) points. The last row is for new customers.")
         + doc.figure(figs["hit"], "Hit@5 on the test baskets for returning customers (solid) and new customers "
                                   "(hatched): (a) article level, (b) product-type level. RFM rules cannot serve new "
                                   "customers."))
@@ -594,22 +589,18 @@ def build() -> Path:
     smem = " → ".join(f"{sp.loc[(p, 4), 'peak_memory_gb']:.1f}" for p in sorted(pdx.index))
     ratio = {p: pdx.loc[p, "total_sec"] / sp.loc[(p, 4), "spark_3_stage_sec"] for p in sorted(pdx.index)}
     replace("[Show how execution time changes", P(
-        f"Table IV and Fig. 5 show the scalability runs. On all customers, four workers were "
-        f"{w4['speedup_vs_1_worker']:.2f}× faster than one ({w1['total_sec']:,.0f} s → {w4['total_sec']:,.0f} s); "
-        f"cleaning gained the most ({stage['clean']:.1f}×), FP-Growth less ({stage['rules']:.1f}×). The gain grows with "
-        f"the data: with four workers it was {sp.loc[(25, 4), 'speedup_vs_1_worker']:.2f}× at 25% and "
-        f"{w4['speedup_vs_1_worker']:.2f}× at 100%, because a small job does not cover the cost of more tasks and "
-        f"shuffles. It stays below 4× because the machine has only {env['cpu_cores']} cores, shared by the workers, "
-        "the Python driver and the operating system.",
-        f"For the three stages that both engines run, pandas was faster on the smaller sizes, but Spark overtook it on "
-        f"all the data: Spark with four workers took {w4['spark_3_stage_sec']:.0f} s against "
-        f"{pdx.loc[full, 'total_sec']:.0f} s for pandas ({ratio[full]:.2f}× faster), while at 25% pandas was "
-        f"{1 / ratio[25]:.1f}× faster. Mozzillo *et al.* [@mozzillo] report the same pattern: pandas suits data that "
-        f"fits in one machine and PySpark wins as the data grows. Peak memory was {mem} GB for pandas and {smem} GB for "
-        f"Spark with four workers (25 → 50 → 100%; Spark may use up to {env['driver_memory'].rstrip('g')} GB for its "
-        "JVM). pandas must fit in one machine, while the Spark code can be given more machines. pandas and "
-        "scikit-learn also have no FP-Growth, the most expensive stage. Each configuration was run once, so small "
-        "differences between runs should not be over-read."))
+        f"Table IV and Fig. 5 show the scalability runs. On all customers, four workers took {w4['total_sec']:,.0f} s and one "
+        f"worker {w1['total_sec']:,.0f} s, a speedup of {w4['speedup_vs_1_worker']:.2f}×. Cleaning gained the most "
+        f"({stage['clean']:.1f}×) and FP-Growth less ({stage['rules']:.1f}×). On 25% of the customers the speedup was only "
+        f"{sp.loc[(25, 4), 'speedup_vs_1_worker']:.2f}×, because a small job does not repay the cost of starting and "
+        f"combining more tasks. The speedup probably stays far below 4× because the workers, the Python driver and the "
+        f"operating system share {env['cpu_cores']} cores.",
+        f"For the three steps that both can run, pandas was {1 / ratio[25]:.1f}× faster at 25% and still faster at 50%. On "
+        f"all the data Spark won, with {w4['spark_3_stage_sec']:.0f} s against {pdx.loc[full, 'total_sec']:.0f} s. "
+        f"Mozzillo *et al.* [@mozzillo] saw the same pattern. Memory was not the reason: pandas needed {mem} GB for 25, 50 "
+        f"and 100% of the data, and Spark with four workers {smem} GB, since it may use up to "
+        f"{env['driver_memory'].rstrip('g')} GB for its JVM. The full data therefore still fits in pandas on this machine. "
+        f"What pandas could not do is the FP-Growth step, the slowest one after cleaning. We ran each setting once, so small differences may be noise."))
     replace_table("Scalability Results", doc.table(
         "Scalability Results (Whole Workload, Seconds)",
         ["Data Size", "1 Worker (s)", "2 Workers (s)", "4 Workers (s)", "Speedup", "pandas / Spark-4w, 3 stages (s)"],
@@ -623,12 +614,12 @@ def build() -> Path:
                 for r in sparkopt["comparison_table"]]
     after_fig = doc.find("Fig. 5.")
     doc.put_before(after_fig.getnext(), P(
-        f"Table V shows the Spark SQL study. Reading the clean, typed Silver tables instead of the raw text gave "
-        f"{tim['speedup_lakehouse_storage_only']:.1f}×; broadcast join, partition pruning (only 2 of the 7 day "
-        f"folders are read) and AQE gave a further {tim['speedup_join_and_aqe_only']:.1f}×, "
-        f"{tim['speedup_cold_vs_baseline']:.0f}× in total ({tim['baseline_median_sec']:.1f} s → "
-        f"{tim['optimized_cold_median_sec']:.2f} s), and {tim['speedup_warm_vs_baseline']:.0f}× with the cache. All "
-        "four versions returned the same result, checked group by group.")
+        f"Table V shows the Spark SQL study. Reading the typed Silver tables instead of raw text made the query "
+        f"{tim['speedup_lakehouse_storage_only']:.1f}× faster. A broadcast join, partition pruning (Spark opens 2 of the 7 "
+        f"day folders) and AQE made it another {tim['speedup_join_and_aqe_only']:.1f}× faster, from "
+        f"{tim['baseline_median_sec']:.1f} s to {tim['optimized_cold_median_sec']:.2f} s in total. With a cache the total "
+        f"speedup is {tim['speedup_warm_vs_baseline']:.0f}×. All four versions returned the same result, which we checked "
+        "group by group.")
         + doc.table("Spark SQL Optimisation (Same Query, Median of 3 Runs)",
                     ["Version", "Rows read", "Time (s)", "Speedup"], opt_rows, [2240, 1100, 850, 850]))
 
@@ -639,84 +630,81 @@ def build() -> Path:
     lapsed = max(profiles, key=lambda p: p["avg_recency"])
     rk, tk = rfm["selected_k_metrics"], taste["selected_k_metrics"]
     tprof = sorted(taste["cluster_profiles"], key=lambda p: -p["customer_count"])
-    rules = _top_rules(T("global_association_rules"), T("rule_item_lookup"))
+    rules = _top_rules(T("global_association_rules"), T("rule_item_lookup"))       # everyday clothes only
     replace("[Present the main insights", P(
-        f"**Segments.** K-Means chose K = {rfm['selected_k']} RFM segments (Silhouette {rk['silhouette_score']:.3f}, "
-        f"Davies–Bouldin {rk['davies_bouldin_index']:.2f}) and K = {taste['selected_k']} taste segments (Silhouette "
+        f"**Segments.** K-Means gave {rfm['selected_k']} RFM segments (Silhouette {rk['silhouette_score']:.3f}, "
+        f"Davies–Bouldin {rk['davies_bouldin_index']:.2f}) and {taste['selected_k']} taste segments (Silhouette "
         f"{tk['silhouette_score']:.3f}, Davies–Bouldin {tk['davies_bouldin_index']:.2f}). "
-        f"{big['segment_name'].split(': ', 1)[-1]} are {big['customer_share_pct']:.0f}% of customers but spend "
-        f"{100 * big_value:.0f}% of the money, while {lapsed['segment_name'].split(': ', 1)[-1]} "
-        f"({lapsed['customer_share_pct']:.0f}% of customers) last bought {lapsed['avg_recency']:.0f} days before the end "
-        "of the training data on average. The taste segments differ clearly in what they buy (Fig. 6): the largest, "
+        f"{big['segment_name'].split(': ', 1)[-1]} are {big['customer_share_pct']:.0f}% of customers and spend "
+        f"{100 * big_value:.0f}% of the money. {lapsed['segment_name'].split(': ', 1)[-1]} are "
+        f"{lapsed['customer_share_pct']:.0f}% of customers and last bought {lapsed['avg_recency']:.0f} days before the end of "
+        f"the training data on average. A shop can use these two facts without any rules, for example to decide who gets an "
+        f"offer. The taste segments differ in what they buy (Fig. 6). The largest, "
         f"{tprof[0]['segment_name'].split(': ', 1)[-1]}, holds {tprof[0]['customer_share_pct']:.0f}% of customers, and "
-        "smaller segments buy mostly from one section such as Sport, Menswear or lingerie.",
-        f"**Rules.** Table VI shows the two kinds of rules FP-Growth found. The most frequent pairs are pieces bought "
-        f"together by many customers (e.g., {rules['frequent'][0][0]} → {rules['frequent'][0][1]}, "
-        f"{rules['frequent'][0][2]} baskets, lift {rules['frequent'][0][4]}). The highest-lift pairs link articles far "
-        f"more than chance (e.g., {rules['lift'][0][0]} → {rules['lift'][0][1]}, lift {rules['lift'][0][4]}); many are "
-        "the two parts of one outfit, such as a bikini top and its bottom, or the same item in another colour, which a "
-        "store can use for \"complete the look\" suggestions and bundles. Lift = how many times more often B is in a "
-        "basket with A than in an average basket.",
-        "**Dashboard.** The Streamlit website shows every result with filters and the product photos, and lets the user "
-        "try the model (Fig. 7): a basket is placed in a taste segment and the trained rules suggest the next article "
-        "with its probability and lift.")
+        "several smaller ones buy mostly from one section, such as Menswear.",
+        f"**Rules.** Table VI gives examples for everyday clothes. The most frequent pairs are the same piece in two "
+        f"colours: {rules['frequent'][0][0]} and {rules['frequent'][0][1]} were in {rules['frequent'][0][2]} baskets "
+        f"together. Among pairs with at least {rules['lift_floor']:,} baskets, the strongest is an outfit: "
+        f"{rules['lift'][0][0]} and {rules['lift'][0][1]}, with a lift of {rules['lift'][0][4]}. Lift says how many times "
+        f"more often the second piece is in a basket with the first than in an average basket. Swimwear and underwear sets, "
+        "which the table leaves out, have even higher lifts, probably because their parts are sold separately.",
+        "**Website.** A Streamlit website shows all the results. On its \"Try the model\" page (Fig. 7) a visitor chooses a "
+        "piece by type and colour and sees what shoppers bought with it. The same page can show the five suggestions of the "
+        "trained rules with their confidence and lift.")
         + doc.figure(figs["taste"], "Share of items from the five largest sections in each taste segment "
                                     "(share of customers in brackets).")
-        + doc.table("Examples of Global Rules (Article Level)",
+        + doc.table("Examples of Global Rules for Everyday Clothes (Article Level)",
                     ["If the basket has", "then suggest", "Baskets", "Conf.", "Lift"],
                     [["*Most frequent pairs*", "", "", "", ""]] + rules["frequent"]
                     + [[f"*Highest lift (≥ {rules['lift_floor']:,} baskets)*", "", "", "", ""]] + rules["lift"],
                     [1560, 1560, 700, 560, 660])
-        + (doc.figure(website_png, "The \"Try the model\" page of the dashboard: a basket with its product photos, its "
-                                   "taste segment and the five suggestions of the hybrid rules.", width_in=3.0)
+        + (doc.figure(website_png, "The \"Try the model\" page of the website: the chosen piece and the clothes that were "
+                                   "often in the same basket.", width_in=3.0)
            if website_png.exists() else []))
 
     # ================================================================== VIII.D Discussion
     replace("[Interpret the results", P(
-        "For returning customers the answer to the research question is mostly no, and for new customers it is "
-        f"yes. For customers with a history, one global rule set was as good as any segment-based method: the hybrid "
-        f"matched it ({hit_p['hybrid']:.2f}% vs {hit_p['global']:.2f}% Hit@5) and reached slightly more baskets, while "
-        "segment rules alone were lower, because each segment has fewer baskets to learn from and fashion pairs (an "
-        "outfit, a bikini set) are shared by everybody. For customers without a history the taste segment, guessed from "
-        f"the basket itself, helped: at product-type level taste-segment and hybrid rules raised Hit@5 from "
-        f"{new_c['global']:.2f}% to {new_c['taste']:.2f}% and {new_c['hybrid']:.2f}%, beyond the margin of error. RFM "
-        "segments never helped: they describe how much and how often a customer buys, not what, and they cannot serve "
-        "new customers at all.",
-        f"Only {kpi['reorder_rate_pct']:.1f}% of fashion purchases are repeats, so the routine-item effect that "
-        "dominates grocery recommendation [@li2024, @mansouri] is weak here; the rules work because they capture "
-        "complementary items. The trade-off of the hybrid is cost: it needs two rule sets, so it takes "
-        f"{cost['hybrid']['mining_sec'] / cost['global']['mining_sec']:.1f}× the mining time of the global rules, still "
-        f"small for a production system. On the processing side, Spark on one {env['cpu_cores']}-core machine was "
-        "slower than pandas on small samples but faster on all the data, and its value here also comes from the "
-        f"FP-Growth stage, the Delta Lake reliability features, the optimiser ({tim['speedup_cold_vs_baseline']:.0f}× on "
-        "one query) and code that scales out without changes."))
+        f"For returning customers, segment rules mostly did not help. No method built on segments was better than the one global rule set. We think the main reason is data: each segment has fewer baskets, so fewer rules pass the limits, "
+        f"and the coverage numbers agree with this. The segments may also share many pairs, such as a blazer and its trousers, and then separate rules add little. For new customers, taste segments helped with the type of clothes "
+        f"({new_c['global']:.2f}% to {new_c['hybrid']:.2f}%) and not with the exact article. RFM segments did not improve Hit@5 in any test. They describe how much and how often a customer buys, but not what.",
+        f"Only {kpi['reorder_rate_pct']:.1f}% of purchases here are repeats, so the repeat effect that drives grocery "
+        f"recommendation [@li2024, @mansouri] is weak. The rules work because they find pieces that go together. "
+        f"The hybrid costs {cost['hybrid']['mining_sec'] / cost['global']['mining_sec']:.1f}× the mining time of the global "
+        f"rules. For a shop like this one, we would start with the global rules and add the taste segments only for new "
+        f"customers.",
+        f"On the processing side, Spark did not win everywhere. pandas was faster on the smaller samples, and on the full "
+        f"data the difference was {ratio[full]:.2f}×. For us, the stronger reasons to use Spark were FP-Growth, the "
+        f"safety checks of Delta Lake and the {tim['speedup_cold_vs_baseline']:.0f}× gain on the SQL query."))
 
     # ================================================================== IX. Limitations and future work
     replace("[State current limitations", P(
-        "**Limitations.** (1) Spark ran on one Kaggle machine, so the worker study shows threads sharing 4 cores, not "
-        "a real cluster. (2) H&M prices are scaled, so \"monetary\" is in H&M's units, and only the day of each purchase "
-        "is known, so a basket is a customer's day and the order of pieces inside it is unknown. (3) One article per "
-        "basket is hidden, chosen by a hash. (4) New customers are simulated by holding out 10% of customers. (5) The "
-        "customer segments were built on all training baskets, including the validation baskets, so the validation "
-        "scores of the segment methods may be slightly optimistic; the test baskets were not used. (6) Each scalability "
-        "configuration ran once. (7) The photos were checked but not used by the models. (8) Streaming was not "
-        "implemented.",
-        "**Future work.** Use the photos and article descriptions to suggest similar items for articles without "
-        "rules; add the season and the sales channel to the rules; add a personal component [@katz]; run the same code "
-        "on a multi-node cluster to measure real scale-out; and serve suggestions from a Structured Streaming job."))
+        "**Limitations.** (1) The split is made per customer and not by one date. A customer's last basket can be older than "
+        "some training baskets of other customers, so the results are not a forecast of a future season. (2) The popularity "
+        "reference counts two years of baskets. Fashion is seasonal, and the best sellers of the last weeks would be a "
+        "harder reference. (3) The best support was the lowest one we tried at both levels, so a lower limit might do "
+        "better. (4) Spark ran on one Kaggle machine, so the worker study does not show how a real cluster behaves. (5) "
+        "H&M scaled the prices, and only the day of a purchase is known. (6) The new customers are existing customers whom "
+        "we kept out of training. (7) The segments were built on all training baskets, including the validation baskets, so "
+        "the validation scores of the segment methods may be slightly too high; the test baskets were not used. (8) Each "
+        "scalability setting ran once. (9) We checked the photos but the models do not use them.",
+        "**Future work.** The first step would be a split by date, with recent best sellers as the reference and separate "
+        "rules for each season. The photos could then suggest similar pieces for the baskets where no rule applies. Other "
+        "ideas are a model of each customer's own habits [@katz], a run on a cluster with several machines, and live "
+        "suggestions with Spark Structured Streaming."))
 
     # ================================================================== X. Conclusion
     replace("[Summarise the problem", P(
-        f"We built a Spark 4.0 and Delta Lake pipeline that cleans and analyses {size_gb:.1f} GB of H&M data "
-        f"({mil(tx['rows'])} purchases and {n(img['images_read'])} photos), segments {n(split['train_customers'])} "
-        f"customers with K-Means and mines association rules with FP-Growth, all in {minutes / 60:.1f} hours on one "
-        f"Kaggle machine. On {n(split['test_orders'])} unseen last baskets, rules were about "
-        f"{hit_p['global'] / max(pop_ret_p, 1e-9):.0f}× better than suggesting the most popular articles; for returning "
-        f"customers the hybrid of taste-segment and global rules was about equal to the global rules "
-        f"({hit_p['hybrid']:.2f}% vs {hit_p['global']:.2f}% Hit@5), and for new customers taste segments improved the "
-        f"suggestions ({new_c['global']:.2f}% → {new_c['hybrid']:.2f}% at product-type level), while RFM segments did "
-        f"not help. Spark SQL optimisations sped up a query {tim['speedup_cold_vs_baseline']:.0f}×, four workers sped "
-        f"up the workload {w4['speedup_vs_1_worker']:.2f}×, and on all the data Spark was faster than pandas."))
+        f"We asked whether rules learned inside customer segments suggest the next article better than one set of rules for "
+        f"everyone. A Spark 4.0 and Delta Lake pipeline cleaned {size_gb:.1f} GB of H&M data, grouped "
+        f"{n(split['train_customers'])} customers and learned the rules in {minutes / 60:.1f} hours on one Kaggle machine. "
+        f"On {n(evaluated)} unseen baskets, the rules found the hidden article about "
+        f"{hit_p['global'] / max(pop_ret_p, 1e-9):.0f} times as often as the most popular articles did. For returning "
+        f"customers, the hybrid of taste-segment and global rules was about equal to the global rules "
+        f"({hit_p['hybrid']:.2f}% and {hit_p['global']:.2f}% Hit@5), so one rule set is enough. For new customers, taste "
+        f"segments improved the guess of the product type ({new_c['global']:.2f}% to {new_c['hybrid']:.2f}%) but not of the "
+        f"exact article. RFM segments did not improve Hit@5. In the processing tests, a Spark SQL query became "
+        f"{tim['speedup_cold_vs_baseline']:.0f}× faster, four workers were {w4['speedup_vs_1_worker']:.2f}× faster than one, "
+        f"and Spark was faster than pandas only on the full data."))
 
     # ================================================================== Team contributions
     replace_table("Contribution of Each Team Member", doc.table("Contribution of Each Team Member", ["Member", "ID", "Main Responsibilities"],
@@ -827,6 +815,9 @@ def _top_rules(rules: pd.DataFrame, lookup: pd.DataFrame, k: int = 2, floor: int
     names = {str(int(r.product_id)): str(r.product_name) for r in lookup.itertuples(index=False)}
     text = lambda s: " + ".join(names.get(p.strip(), f"article #{p.strip()}") for p in str(s).split(",") if p.strip())
     one = rules[rules["antecedent_str"].str.count(",") == 0]       # one article → one article: easy to read
+    everyday = {str(int(r.product_id)) for r in lookup.itertuples(index=False)
+                if is_outerwear(r.product_group, r.aisle, r.department, r.product_name)}
+    one = one[one["antecedent_str"].str.strip().isin(everyday) & one["consequent_str"].str.strip().isin(everyday)]
 
     def pick(df: pd.DataFrame) -> List[List[str]]:
         """Keep rules whose two articles were not listed yet (A->B and B->A count once)."""

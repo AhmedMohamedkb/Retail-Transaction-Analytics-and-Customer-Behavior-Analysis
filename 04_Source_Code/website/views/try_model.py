@@ -1,279 +1,174 @@
-"""Try the model: build a basket and get suggestions from the trained rules, see what is bought with an article,
-and check the chance of any two articles in the same basket."""
+"""Try the model: choose a piece and see what the trained rules suggest, or check two pieces."""
 
 import sys
 from pathlib import Path
 # Make the project modules importable when Streamlit runs this file
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import pandas as pd
 import streamlit as st
 
 from src.utils.config import resolve_path
-from website.components.charts import CONFIG, METHOD_COLORS, SERIES, ranked_bars
-from website.components.data_loader import _results_root, metric, table
-from website.components.explorer import CoOccurrence, cart_taste_segment, hybrid, prepare_rules, suggest
-from website.components.ui import callout, how_to_read, is_outerwear, kpis, n, note, page_header, photo_strip, section
+from website.components.data_loader import _results_root
+from website.components.explorer import CoOccurrence
+from website.components.picks import COLOURS, METHODS, SWATCHES, article_tile, catalogue, group_name, main_types, suggestion_tiles, suggestions, taste_group, wear_with
+from website.components.ui import (fold, tabs, answer, caption, heading, list_name, n, notice, page_title, pct, photo_buttons, photo_css, plain_name, plain_type,
+                                   simple_table, terms, text, tiles)
 
-# Page title and short explanation
-page_header(
-    "Try it",
-    "Try the model",
-    "Put H&M articles in a basket and see what the trained rules suggest next, or ask how likely two articles are to "
-    "be bought on the same day. All numbers come from the training baskets and the rules learned on Kaggle.",
-)
+page_title("Try the model", "Choose a piece of clothing and see what shoppers bought with it.")
+
+cat = catalogue()
+if cat.empty:
+    notice("The rules are not in 03_Results yet. Run the Kaggle notebook and unzip hm_results.zip into 03_Results.")
+    st.stop()
+PER_PAGE = 6
+if st.session_state.get("chosen") not in set(cat["product_id"]):
+    blazers = cat[cat["aisle"] == "Blazer"]                        # a good first example: a blazer
+    st.session_state["chosen"] = int((blazers if len(blazers) else cat).iloc[0].product_id)
 
 
-@st.cache_resource(show_spinner="Loading the training baskets ...")
+def set_filter(name: str, value) -> None:
+    """Click a type or a colour (click it again to clear it): back to the first clothes, and choose the first one."""
+    st.session_state[name] = None if st.session_state.get(name) == value else value
+    st.session_state["page"], st.session_state["follow"] = 0, True
+
+
+# The photos of the home page open this page with a type, e.g. try_model?type=Blazer
+if "type" in st.query_params:
+    wanted = st.query_params["type"]
+    del st.query_params["type"]
+    if wanted in set(cat["aisle"]):
+        st.session_state["kind"], st.session_state["colour"], st.session_state["page"], st.session_state["follow"] = wanted, None, 0, True
+
+tab_try, tab_two = tabs(["Get suggestions", "Check two pieces"])
+
+with tab_try:
+    heading("1. Choose a piece")
+    everyday = cat[cat["hidden"].isna()]
+    kinds = main_types()
+    kind = st.session_state.get("kind")
+    photo_buttons([(f"kind_{i}", photo_css(code)) for i, (_, code) in enumerate(kinds)])
+    with st.container(horizontal=True, gap=11):
+        for i, (k, _) in enumerate(kinds):
+            with st.container(width=66):
+                st.button(plain_type(k)[:1].upper() + plain_type(k)[1:], key=f"kind_{i}", type="primary" if k == kind else "secondary", width="stretch",
+                          on_click=set_filter, args=("kind", k))
+    in_kind = everyday[everyday["aisle"] == kind] if kind else everyday
+    colours = [c for c in COLOURS if c in set(in_kind["basic_colour"])]    # only the colours this type really has
+    if st.session_state.get("colour") not in colours:
+        st.session_state["colour"] = None
+    colour = st.session_state["colour"]
+    photo_buttons([(f"colour_{c}", f"background: {SWATCHES[c]};") for c in colours])
+    with st.container(horizontal=True, gap=12, vertical_alignment="center"):
+        for c in colours:
+            st.button(c, key=f"colour_{c}", type="primary" if c == colour else "secondary", on_click=set_filter, args=("colour", c))
+        if kind or colour:
+            if st.button("Show all", icon=":material/close:", type="tertiary"):
+                st.session_state["kind"] = st.session_state["colour"] = None
+                st.session_state["page"], st.session_state["follow"] = 0, True
+                st.rerun()
+    shown = cat
+    if kind:
+        shown = shown[shown["aisle"] == kind]
+    if colour:
+        shown = shown[shown["basic_colour"] == colour]
+    if st.session_state.pop("follow", False) and len(shown) and not isinstance(shown.iloc[0].hidden, str):
+        st.session_state["chosen"] = int(shown.iloc[0].product_id)
+    pages = max(1, -(-len(shown) // PER_PAGE))
+    page = min(st.session_state.get("page", 0), pages - 1)
+    if shown.empty:
+        text("There is nothing here. Press “Show all”.")
+    with st.container(horizontal=True, gap=12):
+        for r in shown.iloc[page * PER_PAGE:(page + 1) * PER_PAGE].itertuples():
+            on = r.product_id == st.session_state["chosen"]
+            if article_tile(r, "", "pick", "Chosen" if on else "Choose", primary=on):
+                st.session_state["chosen"] = int(r.product_id)
+                st.rerun()
+    if pages > 1:
+        with st.container(horizontal=True):
+            if st.button("Previous", icon=":material/arrow_back:", disabled=page == 0):
+                st.session_state["page"] = page - 1
+                st.rerun()
+            if st.button("More clothes", icon=":material/arrow_forward:", icon_position="right", disabled=page == pages - 1):
+                st.session_state["page"] = page + 1
+                st.rerun()
+
+    chosen = st.session_state["chosen"]
+    mine = cat.set_index("product_id").loc[chosen]
+    method = METHODS[st.session_state.get("rule_choice") or list(METHODS)[0]]
+    rec = suggestions([chosen], method)
+    outfit = wear_with(chosen)
+    covered = isinstance(mine.hidden, str) and chosen not in st.session_state.get("revealed", set())
+    piece = "a hidden piece" if covered else plain_name(mine.product_name, mine.aisle, inside=True)
+    alike = rec[~rec["product_id"].isin(outfit["product_id"])] if len(rec) else rec
+    if len(outfit):
+        heading("2. To wear with it", f"Your piece: <b>{piece}</b>. These are often in the same basket.")
+        suggestion_tiles(outfit, "wear")
+        if len(alike):
+            heading("You may also like", "Similar pieces and other colours that the same shoppers bought.")
+            suggestion_tiles(alike, "rec")
+    elif len(alike):
+        heading("2. You may also like", f"Your piece: <b>{piece}</b>. Shoppers mostly bought these similar pieces with it.")
+        suggestion_tiles(alike, "rec")
+    else:
+        heading("2. The shop suggests", f"Your piece: <b>{piece}</b>.")
+        text("There is no suggestion for this piece. Open “How did it choose?” and learn from everyone, or choose another piece.")
+    with fold("How did it choose?"):
+        text("<b>To wear with it</b> counts what was in the same baskets as your piece, and keeps only clothes that are worn "
+             "together, such as a shirt with trousers.")
+        text(f"The table shows the five suggestions of the trained rules, in their own order. This is the model we tested on the Results page. Your piece fits the group <b>{group_name(taste_group([chosen]))}</b>, so the rules of shoppers with that taste come first.")
+        st.segmented_control("Learn from", list(METHODS), default=list(METHODS)[0], key="rule_choice")
+        if not rec.empty:
+            simple_table(["Suggestion", "Confidence", "Lift", "Baskets with both", "Learned from"],
+                         [[list_name(r.product_name, r.aisle) if not isinstance(r.hidden, str) or int(r.product_id) in st.session_state.get("revealed", set()) else f"Hidden piece ({r.hidden.lower()})", pct(100 * r.confidence, 0), f"{r.lift:,.0f}×", n(r.cooccurrence_count),
+                           "similar shoppers" if r.source == "taste segment" else "everyone"] for r in rec.itertuples()])
+
+
+@st.cache_resource(show_spinner="Opening the training baskets")
 def load_counts():
     """Load the training-basket lists once (shared by all visitors)."""
     return CoOccurrence.load(resolve_path(f"{_results_root()}/explorer"))
 
 
-@st.cache_resource(show_spinner="Loading the trained rules ...")
-def load_rules():
-    """Load the trained rules once, ranked like in the experiment."""
-    rep = metric("rule_evaluation_report.json")
-    chosen = rep.get("chosen_settings", {})
-    g = table("global_association_rules")
-    prior = dict(zip(g["rule_key"], g["confidence"])) if g is not None else {}
-    return {
-        "global": prepare_rules(g),
-        "taste": prepare_rules(table("taste_association_rules"), prior,
-                               float(chosen.get("taste", {}).get("shrinkage_m", 0) or 0)),
-    }
-
-
-# Load the data; stop with a message if it is missing
-co = load_counts()
-taste_rep = metric("taste_segmentation_report.json")
-if co is None or not taste_rep:
-    callout("This page needs the training-basket lists that the Kaggle run writes to <code>03_Results/explorer</code>. "
-            "Run <code>02_Notebooks/1_HM_Full_Pipeline_Kaggle.ipynb</code> and unzip <code>hm_results.zip</code> into "
-            "<code>03_Results</code>.", "warn")
-    st.stop()
-
-# Lookup tables: taste segment names, article names and photos
-rules = load_rules()
-products = co.products
-SEG_NAMES = {int(p["segment_id"]): str(p["segment_name"]).split(": ", 1)[-1] for p in taste_rep["cluster_profiles"]}
-# Only the 15,000 most-bought articles are offered in the lists (covers every article that has a rule)
-choices = products.head(15000).copy()
-# The same name can exist twice (same product and colour, other article): add the id to keep every label unique
-dup = choices["product_name"].duplicated(keep=False)
-choices["label"] = choices["product_name"].where(~dup, choices["product_name"] + " #" + choices["product_id"].astype(str))
-label_of = dict(zip(products["product_id"].astype("int64"), products["product_name"].astype(str)))
-label_of.update(dict(zip(choices["product_id"].astype("int64"), choices["label"])))
-code_of = dict(zip(products["product_id"].astype("int64"), products["article_code"]))
-# article label -> article id
-name_to_id = dict(zip(choices["label"], choices["product_id"].astype("int64")))
-names = choices["label"].tolist()
-
-
-def pick(label: str, key: str, default: str = "", multi: bool = False, defaults=()):
-    """Article chooser (one article, or several with multi=True), most-bought articles first."""
-    if multi:
-        return st.multiselect(label, names, default=[d for d in defaults if d in names], key=key,
-                              placeholder="Type to search an article ...")
-    return st.selectbox(label, names, index=names.index(default) if default in names else 0, key=key)
-
-
-def photos(ids, captions=None) -> None:
-    """Photos of the given articles (when the Kaggle run saved them)."""
-    ids = [int(i) for i in ids]
-    photo_strip([(code_of.get(i), (captions or {}).get(i, label_of.get(i, str(i)))) for i in ids])
-
-
-# Starting choices taken from the data: the "if" part of the strongest rule, and the best seller
-# Starting examples use outer clothes only (no underwear or swimwear)
-outer_ids = {int(r.product_id) for r in products.itertuples(index=False)
-             if is_outerwear(r.product_group, r.aisle, r.department)}
-choice_ids = set(name_to_id.values())                       # articles offered in the lists
-start_cart = []
-for r in rules["global"].itertuples(index=False):
-    items = [int(x) for x in r.ant_set] + [int(r.cons_item)]
-    if all(i in outer_ids and i in choice_ids for i in items):
-        start_cart = [label_of.get(i) for i in sorted(int(x) for x in r.ant_set)]
-        break
-outer_names = [nm for nm in names if name_to_id[nm] in outer_ids]
-top_name = outer_names[0] if outer_names else (names[0] if names else "")
-# Format a fraction as a percentage
-pct = lambda x: f"{100 * x:.1f}%"
-
-# =====================================================================================================================
-section(1, "Your basket → what the model suggests next",
-        "Choose a few articles. The basket is placed in a taste segment from what is in it (like a new customer), "
-        "then the rules learned on the training baskets suggest the next article.")
-# Left: the basket; right: which rules to use
-c1, c2 = st.columns([2, 1], gap="large")
-with c1:
-    cart_names = pick("Articles in the basket", "cart", multi=True, defaults=start_cart)
-with c2:
-    method = st.radio("Rules to use", ["Hybrid (taste segment + all customers)", "Taste segment only",
-                                       "All customers (global)"], index=0,
-                      help="The four methods are compared on the test baskets in the Main Experiment page.")
-
-# Turn the chosen names into article ids
-cart_ids = [name_to_id[nm] for nm in cart_names]
-if not cart_ids:
-    note("Add at least one article to the basket.")
-else:
-    photos(cart_ids)
-    # Find the taste segment of the basket, like for a new customer
-    seg = cart_taste_segment(cart_ids, products, taste_rep["centroids"], taste_rep["groups"])
-    cart = [str(i) for i in cart_ids]
-    # Get up to 5 suggestions from the chosen rules
-    if method.startswith("Hybrid"):
-        rec = hybrid(cart, rules["taste"], rules["global"], seg)
-    elif method.startswith("Taste"):
-        rec = suggest(cart, rules["taste"], segment_id=seg).assign(source="taste segment")
+with tab_two:
+    heading("Do these two go together?", "Counted in every training basket, for all shoppers.")
+    co = load_counts()
+    if co is None:
+        notice("This tool needs the 245 MB basket index (03_Results/explorer), which is only in the full copy of the project. "
+               "“Get suggestions” works without it.")
     else:
-        rec = suggest(cart, rules["global"]).assign(source="all customers")
-    # Show the segment and how many suggestions were found
-    kpis([("Taste segment of this basket", SEG_NAMES.get(seg, "–"), "from the sections of the articles in the basket",
-           METHOD_COLORS["taste"]),
-          ("Suggestions found", f"{len(rec)} of 5", "rules whose 'if' part is all in the basket")])
-    if rec.empty:
-        callout("No learned rule fits this basket. Rules need an article (or pair) bought together in at least "
-                f"{co.info.get('min_orders_together', 150)} training baskets; try more common articles.", "info")
-    else:
-        st.markdown("**Suggested next**")
-        photos([int(x) for x in rec["cons_item"]])
-        # One table row per suggestion, with the rule behind it
-        rows = []
-        for i, r in enumerate(rec.itertuples(index=False), 1):
-            because = " + ".join(label_of.get(int(x), x) for x in sorted(r.ant_set))
-            rows.append({"#": i, "Suggested article": label_of.get(int(r.cons_item), r.cons_item),
-                         "Chance": r.confidence, "Because the basket has": because,
-                         "Times more likely than usual": r.lift, "Baskets seen together": r.cooccurrence_count,
-                         "Rule from": r.source})
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True, column_config={
-            "Chance": st.column_config.ProgressColumn("Chance", format="percent", min_value=0, max_value=1,
-                                                      help="Of the training baskets that had the 'because' articles, "
-                                                           "this share also had the suggested article (confidence)."),
-            "Times more likely than usual": st.column_config.NumberColumn(format="×%.1f",
-                                                                          help="Lift: chance with the basket ÷ chance in any basket."),
-            "Baskets seen together": st.column_config.NumberColumn(format="%d"),
-        })
-        # Explain the first suggestion in plain words
-        top = rec.iloc[0]
-        callout(f"<b>Reading the first line:</b> in the training baskets that had "
-                f"{' + '.join(label_of.get(int(x), x) for x in sorted(top.ant_set))}, "
-                f"<b>{100 * top.confidence:.0f} out of 100</b> also had "
-                f"{label_of.get(int(top.cons_item), top.cons_item)}, which is <b>{top.lift:.1f} times</b> more often "
-                "than in an average basket.", "info")
-    note(f"These are the same rules the experiment used on Kaggle ({n(len(rules['taste']))} taste-segment rules and "
-         f"{n(len(rules['global']))} rules for all customers). Suggestions never repeat an article that is already in "
-         "the basket.")
+        p = everyday.drop_duplicates("product_id")
+        label = {int(r.product_id): list_name(r.product_name, r.aisle) for r in p.itertuples()}
+        info = p.set_index("product_id")
+        options = sorted(label, key=lambda i: label[i].lower())        # all shirts together, all trousers together, ...
+        a0 = chosen if chosen in label else options[0]
+        b0 = next((i for i in outfit["product_id"].tolist() + (rec["product_id"].tolist() if len(rec) else []) if i in label and i != a0),
+                  next(i for i in options if i != a0))
+        c1, c2 = st.columns(2, gap="medium")
+        picked = []
+        for column, key, name, start in ((c1, "pair_first", "First piece", a0), (c2, "pair_second", "Second piece", b0)):
+            with column.container(key=key):                            # a frame with the menu and, under it, the photo
+                i = st.selectbox(name, options, index=options.index(start), format_func=label.get)
+                tiles([(info.at[i, "article_code"], info.at[i, "product_name"], "", info.at[i, "aisle"])])
+                picked.append(i)
+        pa, pb = picked
+        if pa == pb:
+            text("Choose two different pieces.")
+        else:
+            d = co.pair(pa, pb)
+            word = ("Yes, much more often than by chance" if d["lift"] > 2 else "A little more often than by chance" if d["lift"] > 1.05
+                    else "No, less often than by chance" if d["lift"] < 0.95 else "About as often as by chance")
+            answer([f"<b>{word}.</b> Of 100 baskets with the first piece, {100 * d['p_b_given_a']:.1f} also have the second. "
+                    f"In an average basket it is {100 * d['p_b']:.2f}. {n(d['n_ab'])} baskets had both."])
+            seg = [[group_name(int(k)), co.pair(pa, pb, int(k))] for k in co.info["segment_orders"]]
+            with fold("The same pair in each customer group"):
+                simple_table(["Group", "Of 100 baskets with the first", "Of 100 average baskets", "Lift", "Baskets with both"],
+                             [[who, f"{100 * x['p_b_given_a']:.1f}", f"{100 * x['p_b']:.2f}", f"{x['lift']:.1f}×", n(x["n_ab"])] for who, x in seg])
+                caption("Groups with only a few baskets give less reliable percentages.")
 
-# =====================================================================================================================
-section(2, "What is bought with …?",
-        "Pick one article: the articles most often bought on the same day, counted on every training basket.")
-# Choose an article, a customer group and the sort order
-c1, c2, c3 = st.columns([2, 1.2, 1], gap="medium")
-with c1:
-    a_name = pick("Article", "comp_a", default=top_name)
-with c2:
-    seg_opt = st.selectbox("Customers", ["All customers"] + [f"Taste {k}: {v}" for k, v in SEG_NAMES.items()],
-                           key="comp_seg")
-with c3:
-    sort_opt = st.radio("Order by", ["Chance", "Times more likely"], key="comp_sort")
-# None = all customers, otherwise the taste segment number
-seg_sel = None if seg_opt == "All customers" else int(seg_opt.split(":")[0].split()[1])
-# Articles most often in the same basket as the chosen one
-comp = co.companions(name_to_id[a_name], seg_sel, min_together=int(co.info.get("min_orders_together", 150)),
-                     sort_by="p_b_given_a" if sort_opt == "Chance" else "lift")
-# How many training baskets have the chosen article
-n_a = len(co.orders_of(name_to_id[a_name], seg_sel))
-photos([name_to_id[a_name]])
-kpis([("Training baskets with this article", n(n_a), seg_opt),
-      ("Share of all baskets", pct(n_a / max(co.total_orders(seg_sel), 1)), "how common the article is")])
-if comp.empty:
-    note("No article appears often enough together with this one.")
-else:
-    photos(comp["product_id"].head(6))
-    # Bar chart and table of the companion articles
-    comp["label"] = comp["product_id"].astype("int64").map(label_of)
-    with st.container(border=True):
-        value_col = "p_b_given_a" if sort_opt == "Chance" else "lift"
-        fig = ranked_bars(comp, "label", value_col,
-                          f"Baskets with {a_name}: chance that they also have …" if sort_opt == "Chance"
-                          else f"Articles bought with {a_name} far more than usual",
-                          value_format=".0%" if sort_opt == "Chance" else ".1f", keep_order=True,
-                          color=SERIES[0] if sort_opt == "Chance" else SERIES[2])
-        st.plotly_chart(fig, use_container_width=True, config=CONFIG)
-    st.dataframe(comp.rename(columns={"label": "Article", "aisle": "Product type", "p_b_given_a": "Chance with it",
-                                      "p_b": "Chance in any basket", "lift": "Times more likely",
-                                      "n_ab": "Baskets together"})
-                 [["Article", "Product type", "Chance with it", "Chance in any basket", "Times more likely",
-                   "Baskets together"]],
-                 hide_index=True, use_container_width=True, column_config={
-                     "Chance with it": st.column_config.NumberColumn(format="percent"),
-                     "Chance in any basket": st.column_config.NumberColumn(format="percent"),
-                     "Times more likely": st.column_config.NumberColumn(format="×%.1f")})
-    note(f"Only articles bought together with it in at least {co.info.get('min_orders_together', 150)} baskets "
-         "(the same noise floor as the rules).")
-
-# =====================================================================================================================
-section(3, "How likely is B when A is in the basket?",
-        "Pick any two articles. The chance is measured on every training basket, for all customers and inside each "
-        "taste segment.")
-# Starting pair: the best seller and its strongest companion
-default_b = names[1] if len(names) > 1 else top_name
-first_comp = co.companions(name_to_id[top_name], None, min_together=1, top=30) if top_name else pd.DataFrame()
-if not first_comp.empty:
-    outer_comp = first_comp[first_comp["product_id"].astype("int64").isin(outer_ids)]
-    if not outer_comp.empty:
-        default_b = label_of.get(int(outer_comp.iloc[0]["product_id"]), default_b)
-# Choose article A and article B
-c1, c2 = st.columns(2, gap="large")
-with c1:
-    pa = pick("If the basket has (A)", "pair_a", default=top_name)
-with c2:
-    pb = pick("… how likely is (B)", "pair_b", default=default_b)
-# Article ids of A and B
-ida, idb = name_to_id[pa], name_to_id[pb]
-if ida == idb:
-    note("Choose two different articles.")
-else:
-    photos([ida, idb], {ida: f"A · {pa}", idb: f"B · {pb}"})
-    # Chance of B with A, chance of B alone, and lift, for all customers
-    overall = co.pair(ida, idb)
-    kpis([("Chance of B when A is in the basket", pct(overall["p_b_given_a"]), "P(B | A), confidence", SERIES[0]),
-          ("Chance of B in any basket", pct(overall["p_b"]), "P(B), how common B is", "#9a9a93"),
-          ("Times more likely", f"×{overall['lift']:.2f}", "lift > 1: bought together more than by chance", SERIES[2]),
-          ("Baskets with both", n(overall["n_ab"]), f"of {n(overall['n_a'])} baskets with A")])
-    # Say in words if they are bought together more or less than by chance
-    verdict = ("more often than by chance" if overall["lift"] > 1.05 else
-               "less often than by chance" if overall["lift"] < 0.95 else "about as often as by chance")
-    callout(f"Of every 100 baskets with <b>{pa}</b>, about <b>{100 * overall['p_b_given_a']:.1f}</b> also have "
-            f"<b>{pb}</b>, against {100 * overall['p_b']:.2f} in an average basket: they are bought together "
-            f"<b>{verdict}</b>. The other way round, {100 * overall['p_a_given_b']:.1f} of every 100 baskets with {pb} "
-            f"have {pa}.", "info")
-    # The same numbers inside every taste segment
-    rows = [{"Customers": "All customers", **overall}]
-    for sid, nm in SEG_NAMES.items():
-        rows.append({"Customers": f"Taste {sid}: {nm}", **co.pair(ida, idb, sid)})
-    by_seg = pd.DataFrame(rows)
-    st.dataframe(by_seg.rename(columns={"p_b_given_a": "Chance of B with A", "p_b": "Chance of B in any basket",
-                                        "lift": "Times more likely", "n_ab": "Baskets with both", "n_a": "Baskets with A"})
-                 [["Customers", "Chance of B with A", "Chance of B in any basket", "Times more likely",
-                   "Baskets with both", "Baskets with A"]],
-                 hide_index=True, use_container_width=True, column_config={
-                     "Chance of B with A": st.column_config.ProgressColumn(format="percent", min_value=0,
-                                                                           max_value=float(max(by_seg["p_b_given_a"].max(), 1e-9))),
-                     "Chance of B in any basket": st.column_config.NumberColumn(format="percent"),
-                     "Times more likely": st.column_config.NumberColumn(format="×%.2f")})
-    note("The same pair can be much more (or less) likely inside one taste segment: this is why the project mines "
-         "rules per segment. Segments with few baskets with A give less reliable percentages.")
-
-# Help box
-how_to_read(
-    "- **Basket** = everything one customer bought on one day. **Article** = one product in one colour.\n"
-    "- **Chance (confidence)**: of the training baskets that contain A, the share that also contain B.\n"
-    "- **Chance in any basket (support of B)**: how common B is in general.\n"
-    "- **Times more likely (lift)**: chance with A ÷ chance in any basket. Above 1 = bought together more than by chance.\n"
-    "- **Taste segment of a basket**: the K-Means segment whose centre (share of items per section) is closest to the "
-    "basket. This is how new customers are served in the experiment.\n"
-    "- Counts use the training baskets only (each customer's earlier baskets), never the test baskets."
-)
+terms("""
+- **Basket**: everything one customer bought on one day.
+- **Confidence**: of the baskets with the first piece, the share that also have the second. “24 of 100 shoppers” is a confidence of 24%. The trained rules count only baskets with two or more pieces. “Similar shoppers” counts only the same taste group.
+- **Lift**: that share compared with an average basket. Above 1 means they go together more often than by chance.
+- **Photo hidden**: innerwear, swimwear, nightgowns, tights, bodysuits and strap tops are covered at first. Press View to see one. The model uses them like any other piece.
+- All counts come from the training baskets only, never from the test baskets.
+""")
