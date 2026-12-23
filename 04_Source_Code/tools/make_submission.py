@@ -1,6 +1,6 @@
 """Make the two submission zips, in the Submissions folder.
 
-1. BigData_Project.zip (must stay under 20 MB, uploaded on e-learning):
+1. BigData_Project_ELearning.zip (must stay under 20 MB, uploaded on e-learning):
    the report (PDF), the presentation, a Word file with the links and how to run the project, and the references.
 2. BigData_Project_Full.zip (uploaded on Google Drive): the whole project folder, without the git
    history, the unzipped CSV files (the dataset zip is kept) and Python caches.
@@ -20,7 +20,7 @@ from docx.shared import Pt, RGBColor
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "Submissions"
 # File names of the two zips
-ELEARNING_ZIP = "BigData_Project.zip"
+ELEARNING_ZIP = "BigData_Project_ELearning.zip"
 FULL_ZIP = "BigData_Project_Full.zip"
 # Where the full project can be found
 DRIVE_LINK = "https://drive.google.com/drive/folders/1BbQLE7aBU37ScwW_1rYVyvY4iM0QUrNY?usp=sharing"
