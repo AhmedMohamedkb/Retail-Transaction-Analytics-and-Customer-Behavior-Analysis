@@ -110,7 +110,7 @@ def project_files():
                  "4_Run_Tests.bat"):
         if (ROOT / name).exists():
             yield ROOT / name
-    for folder, pattern in (("02_Notebooks", "*.ipynb"), ("04_Source_Code", "*"), ("03_Results/metrics", "*"),
+    for folder, pattern in (("01_Dataset", "*.*"), ("02_Notebooks", "*.ipynb"), ("04_Source_Code", "*"), ("03_Results/metrics", "*"),
                             ("03_Results/figures", "*"), ("03_Results/logs", "*"), ("03_Results/tables", "*.parquet")):
         for file in sorted((ROOT / folder).rglob(pattern)):
             rel = file.relative_to(ROOT)
@@ -158,7 +158,7 @@ def full_project_zip() -> Path:
             # Skip git history, caches and the unzipped CSV files
             if any(part in SKIP_DIRS for part in rel.parts) or any(rel.is_relative_to(p) for p in SKIP_PATHS):
                 continue
-            if file.is_file():
+            if file.is_file() and not file.name.startswith("~$"):   # not the lock files of Office
                 z.write(file, f"{top}/{rel.as_posix()}")
     print(f"{path.name}: {path.stat().st_size / 1e6:.0f} MB")
     return path
