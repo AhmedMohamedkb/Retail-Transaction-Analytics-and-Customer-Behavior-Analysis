@@ -252,7 +252,7 @@ S_{n} = \frac{T_{\mathrm{baseline}}}{T_{n}}
 \label{eq:3}
 \end{equation}
 \subsection{Implementation Details}
-Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit and Plotly. The code has one module per stage: \path{data_engineering} (sources, bronze, audit, silver, quality, images, gold), analytics (Spark SQL, EDA), segmentation (RFM, taste), \path{association_rules} (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, scalability) and one script that runs all steps. Spark settings: master local[*], driver memory 20g, 200 shuffle partitions, adaptive query execution on, event logging on, random seed 42. The code has 46 automated tests. Those for the pipeline use small made-up tables in the H\&M format, and none of the results in this report come from them.
+Python 3.13.18, PySpark 4.0.0, Delta Lake 4.0.0, pandas, scikit-learn, Streamlit and Plotly. The code has one module per stage: \path{data_preparation} (raw data, bronze, audit, preprocessing, quality, images, gold), eda (Spark SQL, EDA), models (RFM, taste, baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, scalability) and one script that runs all steps. Spark settings: master local[*], driver memory 20g, 200 shuffle partitions, adaptive query execution on, event logging on, random seed 42. The code has 46 automated tests. Those for the pipeline use small made-up tables in the H\&M format, and none of the results in this report come from them.
 
 {\raggedright \textbf{Repository:} \url{https://github.com/AhmedMohamedkb/Retail-Transaction-Analytics-and-Customer-Behavior-Analysis}\par}
 

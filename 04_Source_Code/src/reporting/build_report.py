@@ -492,9 +492,9 @@ def build() -> Path:
     doc.remove(eq)
     replace("[Programming language", P(
         f"Python {env['python']}, PySpark {env['spark_version']}, Delta Lake {env['delta_lake_version']}, pandas, "
-        f"scikit-learn, Streamlit and Plotly. The code has one module per stage: data_engineering (sources, bronze, "
-        "audit, silver, quality, images, gold), analytics (Spark SQL, EDA), segmentation (RFM, taste), "
-        "association_rules (baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, "
+        f"scikit-learn, Streamlit and Plotly. The code has one module per stage: data_preparation (raw data, bronze, "
+        "audit, preprocessing, quality, images, gold), eda (Spark SQL, EDA), "
+        "models (RFM, taste, baskets, FP-Growth), evaluation (split, tuning, recommender, Spark optimisation, "
         f"scalability) and one script that runs all steps. Spark settings: master {env['spark_master']}, driver memory "
         f"{env['driver_memory']}, {env['shuffle_partitions']} shuffle partitions, adaptive query execution on, event "
         f"logging on, random seed {env['random_seed']}. The code has 46 automated tests. Those for the pipeline use small made-up tables in the H&M format, and none of the results in this report come from them. "
