@@ -17,7 +17,9 @@ def generate_data_quality_report(
     """Raise ValueError if rows went missing or Silver breaks an integrity rule; otherwise save the report."""
     # Row counts from the cleaning step (Silver rows = raw rows kept, i.e. the units of the order lines)
     bronze_rows = int(transform_stats["bronze_row_count"])
+    # Rows that were kept
     silver_rows = int(transform_stats["silver_clean_row_count"])
+    # Rows that were removed
     quarantine_rows = int(transform_stats["quarantine_rejected_row_count"])
     # Reconciliation: no row may be lost; every raw row is either kept (a unit in Silver) or rejected (Quarantine)
     if bronze_rows != silver_rows + quarantine_rows:
@@ -55,6 +57,7 @@ def generate_data_quality_report(
         F.sum(F.when(F.col("aisle") == "Unknown", 1).otherwise(0)).alias("unknown_type"),
         F.sum(F.when(F.col("description") == "", 1).otherwise(0)).alias("no_description"),
     ).first().asDict()
+    # Count the customers and the missing ages
     c = silver["customers"].agg(F.count("*").alias("customers"),
                                 F.sum(F.when(F.col("age").isNull(), 1).otherwise(0)).alias("no_age")).first()
 
@@ -103,6 +106,9 @@ def generate_data_quality_report(
     }
     # Save the report and the reject summary
     if save_outputs:
+        # Save the report
         save_json_metrics(report, "data_quality_report.json")
+        # Save the reasons for removing rows
         export_gold_dataframe(reasons_df, "quarantine_rejection_summary", save_parquet_gold=False)
+    # Give back the report
     return report

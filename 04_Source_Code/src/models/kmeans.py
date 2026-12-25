@@ -27,19 +27,25 @@ def compute_dbi_and_chi_from_centroids(
 
     Computed with Spark aggregations and the K-Means centroids, so the customer rows are never collected.
     Works for any number of feature dimensions."""
+    # Number of groups
     k = len(centers)
     if k < 2 or total_n <= k:                                 # not defined for a single cluster
         return 0.0, 0.0
+    # Number of features
     dims = len(centers[0])
 
     arr_df = clustered_df.withColumn("_vec", vector_to_array(F.col(features_col)))   # vector -> array of numbers
 
     # Distance of every row to the centroid of its own cluster (built as one Spark expression)
     dist_expr = F.lit(0.0)
+    # Go through the group centers
     for cid, cvec in enumerate(centers):
+        # Start the sum at zero
         sq_sum = F.lit(0.0)
+        # Add the squared difference of every feature
         for d in range(dims):
             sq_sum = sq_sum + (F.col("_vec").getItem(d) - F.lit(float(cvec[d]))) ** 2
+        # The square root gives the distance to the center
         dist_expr = F.when(F.col(prediction_col) == cid, F.sqrt(sq_sum)).otherwise(dist_expr)
 
     # per cluster: size and average distance to its centroid (the "spread" s_i of DBI)
@@ -53,12 +59,16 @@ def compute_dbi_and_chi_from_centroids(
         .collect()
     )
 
+    # Average distance inside each group
     s_map = {int(r[prediction_col]): float(r["s_i"] or 0.0) for r in stats_rows}
+    # Number of customers in each group
     n_map = {int(r[prediction_col]): int(r["n_k"] or 0) for r in stats_rows}
 
     # Overall mean = size-weighted mean of the centroids
     global_mean = np.zeros(dims, dtype=float)
+    # Total number of customers
     total_Count = sum(n_map.values())
+    # Average point of all customers
     if total_Count > 0:
         global_mean = sum(n_map.get(i, 0) * centers[i] for i in range(k)) / float(total_Count)
 
@@ -72,37 +82,52 @@ def compute_dbi_and_chi_from_centroids(
 
     # DBI = average over clusters of the worst (s_i + s_j) / distance(centroid_i, centroid_j)
     r_max_sum = 0.0
+    # Compare every group with the other groups
     for i in range(k):
+        # The worst (highest) ratio of this group
         max_ratio = 0.0
         for j in range(k):
+            # Do not compare a group with itself
             if i == j:
                 continue
             m_ij = float(np.linalg.norm(centers[i] - centers[j]))   # distance between the two centroids
             if m_ij > 1e-9:
+                # Spread of the two groups divided by the distance between them
                 ratio = (s_map.get(i, 0.0) + s_map.get(j, 0.0)) / m_ij
+                # Keep the highest ratio
                 if ratio > max_ratio:
                     max_ratio = ratio
+        # Add it to the total
         r_max_sum += max_ratio
+    # The score is the average over all groups
     dbi = r_max_sum / float(k)
 
+    # Give back both scores
     return round(float(dbi), 4), round(float(chi), 2)
 
 
 def assign_descriptive_cluster_labels(profiles: List[Dict[str, Any]]) -> Dict[int, str]:
     """Readable segment names computed from the segment averages (never fixed by hand)."""
+    # No groups, no names
     if not profiles:
         return {}
 
     # Names compare segments with each other (customer-weighted averages over all segments).
     total = sum(float(p["customer_count"]) for p in profiles) or 1.0
+    # Average of all customers
     mean = {k: sum(float(p[k]) * float(p["customer_count"]) for p in profiles) / total
             for k in ("avg_recency", "avg_frequency", "avg_monetary")}
+    # The group that spends the most
     top_value_id = int(max(profiles, key=lambda p: (p["avg_monetary"], p["avg_frequency"]))["segment_id"])
     most_lapsed_id = int(max(profiles, key=lambda p: p["avg_recency"])["segment_id"])   # longest since last buy
 
+    # The names will be stored here
     label_map: Dict[int, str] = {}
+    # Names that were already used
     used_names = set()
+    # Go through the groups, biggest spenders first
     for prof in sorted(profiles, key=lambda p: p["avg_monetary"], reverse=True):
+        # Number of the group
         cid = int(prof["segment_id"])
         recent = float(prof["avg_recency"]) < mean["avg_recency"]      # bought more recently than average
         frequent = float(prof["avg_frequency"]) > mean["avg_frequency"]   # more shopping days than average
@@ -110,19 +135,26 @@ def assign_descriptive_cluster_labels(profiles: List[Dict[str, Any]]) -> Dict[in
         # recency = days since the customer's last purchase, so "recent" means a customer who is still active
         if cid == top_value_id:
             base = "Loyal Big Spenders" if frequent else "Big-Basket Spenders"
+        # The group that has not bought for the longest time
         elif cid == most_lapsed_id:
             base = "Lapsed Customers"
+        # Bought recently and buys often
         elif recent and frequent:
             base = "Regular Shoppers"
+        # Bought recently, but not often
         elif recent:
             base = "New or Recent Shoppers"
         else:
+            # All other groups
             base = "Occasional Shoppers"
 
         if base in used_names:                                # two segments with the same name: add the id
             base = f"{base} {cid}"
+        # Remember that this name is used
         used_names.add(base)
+        # Save the name of the group
         label_map[cid] = f"Segment {cid}: {base}"
+    # Give back all the names
     return label_map
 
 
@@ -137,12 +169,16 @@ def run_kmeans_segmentation_experiments(
        segment sizes. The fixed baseline K (3) is marked for comparison.
     2. Select K: among K >= 3 whose smallest segment holds >= 1.5 % of customers, the highest Silhouette.
     3. Profile the segments with their real RFM averages and save each customer's segment."""
+    # Read the settings if they were not given
     if cfg is None:
         cfg = load_config()
+    # Settings of the customer groups
     seg_cfg = cfg.get("segmentation", {})
     seed = int(cfg.get("project", {}).get("random_seed", 42))   # same seed = same result on every run
     baseline_k = int(seg_cfg.get("baseline_k", 3))
+    # The numbers of groups to try
     k_candidates = [int(k) for k in seg_cfg.get("k_candidates", [2, 3, 4, 5, 6])]
+    # The highest number of rounds for K-Means
     max_iter = int(seg_cfg.get("max_iter", 50))
     init_mode = seg_cfg.get("init_mode", "k-means||")         # parallel version of k-means++ start points
 
@@ -163,10 +199,14 @@ def run_kmeans_segmentation_experiments(
         distanceMeasure="squaredEuclidean",
     )
 
+    # The scores of every K will be stored here
     k_sweep_results: List[Dict[str, Any]] = []
+    # The trained models will be stored here
     trained_models: Dict[int, Any] = {}
 
+    # Try every number of groups
     for k in k_candidates:
+        # Prepare K-Means with this number of groups
         km = KMeans(
             featuresCol="scaled_features",
             predictionCol="segment_id",
@@ -177,15 +217,22 @@ def run_kmeans_segmentation_experiments(
         )
         model = km.fit(scaled_rfm_df)                         # train K-Means with this K
         preds = model.transform(scaled_rfm_df)                # segment of every customer
+        # Silhouette score: are the groups clear and separate?
         sil = float(evaluator.evaluate(preds))
         wssse = float(model.summary.trainingCost)             # within-cluster sum of squared distances
+        # The center of each group
         centers = [np.array(c, dtype=float) for c in model.clusterCenters()]
+        # Two more scores of the groups
         dbi, chi = compute_dbi_and_chi_from_centroids(preds, centers, wssse, total_customers)
 
+        # Number of customers in each group
         cluster_sizes = [int(s) for s in model.summary.clusterSizes]
+        # Size of the smallest group
         min_cluster_size = min(cluster_sizes) if cluster_sizes else 0
+        # Size of the biggest group
         max_cluster_size = max(cluster_sizes) if cluster_sizes else 0
 
+        # Save the scores of this K
         k_sweep_results.append({
             "k": k,
             "is_baseline_k": (k == baseline_k),
@@ -199,6 +246,7 @@ def run_kmeans_segmentation_experiments(
             "max_cluster_share_pct": round(max_cluster_size * 100.0 / max(total_customers, 1), 2),
             "cluster_sizes": str(cluster_sizes),
         })
+        # Keep the trained model
         trained_models[k] = model
 
     # Select K: among K >= 3 whose smallest segment holds >= 1.5% of customers, take the highest Silhouette
@@ -209,12 +257,15 @@ def run_kmeans_segmentation_experiments(
     if not viable_candidates:                                 # fall back to all K if none qualifies
         viable_candidates = k_sweep_results
 
+    # Take the K with the best score
     best_k_entry = sorted(
         viable_candidates,
         key=lambda r: (r["silhouette_score"], -r["davies_bouldin_index"]),   # ties: lower DBI wins
         reverse=True,
     )[0]
+    # The chosen number of groups
     selected_k = int(best_k_entry["k"])
+    # The model with this number of groups
     selected_model = trained_models[selected_k]
 
     clustered_df = selected_model.transform(scaled_rfm_df)   # final segment of every customer
@@ -237,11 +288,14 @@ def run_kmeans_segmentation_experiments(
         .orderBy("segment_id")
     )
 
+    # Bring the group averages to Python
     raw_profiles = [r.asDict() for r in profile_df.collect()]
+    # Give each group a readable name
     label_map = assign_descriptive_cluster_labels(raw_profiles)
 
     # Spark expression that turns a segment id into its readable name
     label_expr = F.lit("Unassigned")
+    # Write the name next to the group number
     for cid, cname in label_map.items():
         label_expr = F.when(F.col("segment_id") == cid, F.lit(cname)).otherwise(label_expr)
 
@@ -286,8 +340,10 @@ def run_kmeans_segmentation_experiments(
 
     metrics_spark_df = spark.createDataFrame(pd.DataFrame(k_sweep_results))   # the K sweep as a table
 
+    # The scores of the fixed K, used for comparison
     baseline_entry = next((r for r in k_sweep_results if r["k"] == baseline_k), k_sweep_results[0])
 
+    # Put all the results in one report
     report = {
         "total_segmented_training_customers": total_customers,
         "baseline_k": baseline_k,
@@ -306,14 +362,17 @@ def run_kmeans_segmentation_experiments(
         ],
     }
 
+    # Save the tables and the report
     if save_outputs:
         export_gold_dataframe(customer_segments_df, "customer_segments", max_export_rows=5000)
         export_gold_dataframe(enriched_profile_df, "cluster_profiles", save_parquet_gold=True)
         export_gold_dataframe(metrics_spark_df, "clustering_metrics", save_parquet_gold=True)
         save_json_metrics(report, "segmentation_evaluation_report.json")
 
+    # Free the memory
     scaled_rfm_df.unpersist()
 
+    # Give back the results
     return {
         "customer_segments_df": customer_segments_df,
         "cluster_profiles_df": enriched_profile_df,

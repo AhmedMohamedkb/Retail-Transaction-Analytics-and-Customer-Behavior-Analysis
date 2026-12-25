@@ -43,14 +43,14 @@ Its results go to `03_Results`, and the Spark event logs of the run to `07_Expor
     run_pipeline.py      command-line entry point (main run)
     run_scalability.py   command-line entry point (scalability experiment)
     pipeline.py          runs every step in order
-    data_engineering/    sources, bronze, audit, silver, quality, images, gold, delta_reliability
-    analytics/           retail and customer behaviour tables (Spark SQL), EDA statistics and correlations
-    segmentation/        RFM segments and taste segments (K-Means)
-    association_rules/   baskets and FP-Growth (global and per segment, mined once)
-    evaluation/          train/test split, rule experiment + recommender, Spark optimization, scalability,
+    spark_session.py     starts Spark
+    data_preparation/    read_raw_data, bronze, preprocessing (cleaning, Silver), gold, audit, quality, images, delta_reliability
+    eda/                 statistics, correlations and sales tables (Spark SQL)
+    models/              kmeans, rfm, taste_groups, baskets, fpgrowth
+    evaluation/          train_test_split, recommender, compare_methods, Spark optimization, scalability,
                          index of the "Check two pieces" tool
     reporting/           the final report (course template) and the presentation, built from 03_Results
-    utils/               config, Spark session, Delta/Parquet table helpers, run environment
+    utils/               config, Delta/Parquet table helpers, run environment
   website/             Streamlit website: app.py + views/ (9 pages, incl. "Try the model") + components/
   tests/               pytest tests on small synthetic data in the H&M format
   tools/               make_kaggle_zip.py, build_python_environment.py, make_submission.py

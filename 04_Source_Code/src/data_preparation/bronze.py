@@ -10,7 +10,7 @@ from typing import Any, Dict, Optional
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.data_engineering.sources import SOURCES, read_raw_sources
+from src.data_preparation.read_raw_data import SOURCES, read_raw_sources
 from src.utils.config import load_config
 from src.utils.io_helpers import ensure_dir
 from src.utils.table_io import read_table, write_table
@@ -24,6 +24,7 @@ def ingest_raw_to_bronze(
     write_tables: bool = True,
 ) -> Dict[str, DataFrame]:
     """Return {transactions, articles, customers} Bronze DataFrames (Delta tables)."""
+    # Read the settings if they were not given
     cfg = cfg or load_config()
     raw = read_raw_sources(spark, cfg=cfg, mode_override=mode_override, sources=sources)   # raw text tables
     # add the load time to every row (when the data entered the Lakehouse)
@@ -34,8 +35,11 @@ def ingest_raw_to_bronze(
     if not write_tables:                                   # tests / experiments: keep in memory only
         return bronze
 
+    # The folder of the Bronze layer
     base = cfg.get("paths", {}).get("bronze_dir", "01_Dataset/lakehouse/bronze")
+    # The stored tables will be kept here
     out = {}
+    # Save the three tables one by one
     for k in SOURCES:
         path = ensure_dir(f"{base}/{k}")                   # one folder per table
         write_table(bronze[k], path, partition_by=["_month"] if k == "transactions" else None)

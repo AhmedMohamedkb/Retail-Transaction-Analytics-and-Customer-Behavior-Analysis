@@ -5,10 +5,10 @@ import copy
 import pandas as pd
 import pytest
 
-from src.association_rules.basket_builder import build_baskets
-from src.association_rules.fpgrowth_miner import compute_exact_association_metrics, mine_fpgrowth_rules
-from src.evaluation.rule_experiment import run_rule_experiment
-from src.evaluation.temporal_eval import split_by_customer_history
+from src.models.baskets import build_baskets
+from src.models.fpgrowth import compute_exact_association_metrics, mine_fpgrowth_rules
+from src.evaluation.compare_methods import run_rule_experiment
+from src.evaluation.train_test_split import split_by_customer_history
 from tests.conftest import SKIRT, TEE, TOP, U1, U2, U3
 
 GROUPS = ["Ladieswear", "Menswear", "Sport"]
@@ -50,7 +50,7 @@ def test_association_metric_formulas():
 
 def test_taste_segments_group_customers_by_what_they_buy(spark, silver_data):
     """Customers with similar section shares share a segment."""
-    from src.segmentation.taste import run_taste_segmentation
+    from src.models.taste_groups import run_taste_segmentation
     from src.utils.config import load_config
 
     silver, _, _ = silver_data
@@ -128,7 +128,7 @@ def test_rule_experiment_train_validate_test(spark, silver_data):
 
 def test_popularity_baseline_skips_items_in_cart():
     """The popularity baseline never suggests an item already in the basket."""
-    from src.evaluation.rule_recommender import evaluate_popularity
+    from src.evaluation.recommender import evaluate_popularity
     baskets = [{"items_set": {"a", "x"}, "hidden": "x"},      # a is visible, so the suggestions are b, c, x
                {"items_set": {"b", "y"}, "hidden": "y"}]      # y is not popular -> miss
     res = evaluate_popularity(baskets, ["a", "b", "c", "x"])
@@ -142,7 +142,7 @@ def test_popularity_baseline_skips_items_in_cart():
 
 def test_rule_recommender_shrinkage_filter_and_cold_start():
     """Shrinkage, threshold filters and placing new customers."""
-    from src.evaluation.rule_recommender import (TasteAssigner, apply_shrinkage, build_indexes, evaluate_recommendations,
+    from src.evaluation.recommender import (TasteAssigner, apply_shrinkage, build_indexes, evaluate_recommendations,
                                                  evaluate_rule_stability, filter_rules, index_rules)
 
     g = index_rules([

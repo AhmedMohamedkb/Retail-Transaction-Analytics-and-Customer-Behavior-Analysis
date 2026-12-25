@@ -70,6 +70,7 @@ def build_customer_activity(
     if save_outputs:
         # the 2,000 customers with the most pieces (a sample for the website), the tiers and the summary
         export_gold_dataframe(cust.orderBy(F.col("items").desc()), "customer_activity", max_export_rows=2000)
+        # Save the table and the summary
         export_gold_dataframe(tiers, "customer_activity_distribution", save_parquet_gold=False)
         save_json_metrics(summary, "customer_behavior_summary.json")
 

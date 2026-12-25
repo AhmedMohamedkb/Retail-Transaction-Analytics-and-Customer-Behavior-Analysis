@@ -34,21 +34,25 @@ CUSTOMER_ID = r"^[0-9a-f]{8,64}$"
 
 def _int(c: str) -> F.Column:
     """'12' or ' 12 ' -> 12; anything that is not a whole number -> NULL (so it can be caught later)."""
+    # Keep the value only if it has digits only
     return F.when(F.trim(F.col(c)).rlike(r"^\d+$"), F.trim(F.col(c)).cast("long"))
 
 
 def _num(c: str) -> F.Column:
     """'0.0508' -> 0.0508; anything that is not a decimal number -> NULL."""
+    # Keep the value only if it looks like a decimal number
     return F.when(F.trim(F.col(c)).rlike(r"^\d+(\.\d+)?([eE]-?\d+)?$"), F.trim(F.col(c)).cast("double"))
 
 
 def _txt(c: str, default: str = "Unknown") -> F.Column:
     """Trimmed text; an empty value becomes `default`."""
+    # Remove spaces, and write the default word if the value is empty
     return F.coalesce(F.nullif(F.trim(F.col(c)), F.lit("")), F.lit(default))
 
 
 def order_key(customer: F.Column, day: F.Column) -> F.Column:
     """Whole-number id of a basket (one customer, one day), the same in every run."""
+    # Mix the customer and the day into one fixed number
     return F.pmod(F.xxhash64(customer, day.cast("string")), F.lit(2 ** 62))
 
 
@@ -89,8 +93,11 @@ def clean_customers(customers: DataFrame) -> Tuple[DataFrame, int]:
         (F.trim(F.col("FN")) == "1.0").alias("gets_fashion_news"),
         (F.trim(F.col("Active")) == "1.0").alias("is_active"),
     )
+    # Keep customers with a correct ID, one row each
     valid = typed.filter(F.col("customer_id").rlike(CUSTOMER_ID)).dropDuplicates(["customer_id"])
+    # Count the customers with a wrong ID
     invalid = int(typed.filter(~F.col("customer_id").rlike(CUSTOMER_ID) | F.col("customer_id").isNull()).count())
+    # Give back the good customers and the number of wrong ones
     return valid, invalid
 
 
@@ -101,13 +108,19 @@ def transform_bronze_to_silver(
     write_tables: bool = True,
 ) -> Tuple[Dict[str, DataFrame], DataFrame, Dict[str, Any]]:
     """Return ({order_items, orders, products, customers} Silver DataFrames, quarantine DataFrame, stats)."""
+    # Read the settings if they were not given
     cfg = cfg or load_config()
+    # Clean the articles
     products = clean_products(bronze["articles"])
+    # Clean the customers
     customers, invalid_customers = clean_customers(bronze["customers"])
 
+    # The raw purchases
     tx = bronze["transactions"]
     bronze_count = int(tx.count())                            # rows before cleaning (for the reconciliation)
+    # Remove the spaces around the date
     day_text = F.trim(F.col("t_dat"))
+    # Give every column its correct type (a wrong value becomes NULL)
     typed = (
         tx
         .withColumn("_day", F.when(day_text.rlike(r"^\d{4}-\d{2}-\d{2}$"), F.to_date(day_text, "yyyy-MM-dd")))
@@ -197,23 +210,34 @@ def transform_bronze_to_silver(
 
     if write_tables:                                          # store the Silver and Quarantine tables
         paths = cfg.get("paths", {})
+        # The folder of the Silver layer
         base = paths.get("silver_dir", "01_Dataset/lakehouse/silver")
+        # One folder for each table
         it_path, ord_path, prod_path, cust_path = (ensure_dir(f"{base}/{n}")
                                                    for n in ("order_items", "orders", "products", "customers"))
+        # A separate folder for the wrong rows
         q_path = ensure_dir(paths.get("quarantine_dir", "01_Dataset/lakehouse/quarantine/transactions_rejected"))
+        # Save the clean articles
         write_table(products, prod_path)
+        # Save the clean customers
         write_table(customers, cust_path)
+        # Save the baskets
         write_table(orders, ord_path)
         # one folder per day of the week: a query about some days reads only those folders (partition pruning)
         write_table(silver_items, it_path, partition_by=["order_dow"])
+        # Save the wrong rows with their reason
         write_table(quarantine, q_path)
         # read the stored tables back, so later steps start from the saved data
         products, customers = read_table(spark, prod_path), read_table(spark, cust_path)
         orders, silver_items, quarantine = read_table(spark, ord_path), read_table(spark, it_path), read_table(spark, q_path)
 
+    # Count the lines and the pieces
     s = silver_items.agg(F.count("*").alias("lines"), F.sum("quantity").alias("units")).first()
+    # Turn the counts into whole numbers
     silver_lines, silver_units = int(s["lines"] or 0), int(s["units"] or 0)
+    # Count the wrong rows
     quarantine_count = int(quarantine.count())
+    # Numbers before and after cleaning
     stats = {
         "bronze_row_count": bronze_count,
         # every raw row kept is one unit of some order line
@@ -230,5 +254,6 @@ def transform_bronze_to_silver(
         # every Bronze row must end up either in Silver (as a unit) or in Quarantine
         "reconciled": bronze_count == silver_units + quarantine_count,
     }
+    # Give back the clean tables, the wrong rows and the numbers
     return ({"order_items": silver_items, "orders": orders, "products": products, "customers": customers},
             quarantine, stats)

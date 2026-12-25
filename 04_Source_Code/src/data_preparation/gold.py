@@ -4,9 +4,9 @@ from typing import Any, Dict
 
 from pyspark.sql import DataFrame, SparkSession
 
-from src.analytics.customer_behavior import build_customer_activity
-from src.analytics.eda import run_eda
-from src.analytics.retail_analytics import run_retail_analytics
+from src.eda.customer_behavior import build_customer_activity
+from src.eda.eda import run_eda
+from src.eda.retail_analytics import run_retail_analytics
 
 
 def build_core_gold_tables(

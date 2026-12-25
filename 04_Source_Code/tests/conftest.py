@@ -11,7 +11,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.utils.spark_session import get_spark_session
+from src.spark_session import get_spark_session
 
 # Customer ids (hexadecimal, like H&M's) and article ids used in the test data
 U1, U2, U3 = "aaaaaaa1", "bbbbbbb2", "ccccccc3"
@@ -62,7 +62,7 @@ def synthetic_sources(spark):
         ("2019-01-06", U1, "999", "0.02", "1"),            # unknown_article
         ("2019-01-06", "ddddddd4", TOP, "0.02", "1"),      # unknown_customer
     ]
-    from src.data_engineering.sources import COLUMNS
+    from src.data_preparation.read_raw_data import COLUMNS
     blank = [""] * 25
 
     def article(aid, name, ptype, group, colour, index, garment):
@@ -98,8 +98,8 @@ def synthetic_sources(spark):
 @pytest.fixture
 def silver_data(spark, synthetic_sources):
     """(silver dict, quarantine, stats) for the synthetic data, without writing any table."""
-    from src.data_engineering.bronze import ingest_raw_to_bronze
-    from src.data_engineering.silver import transform_bronze_to_silver
+    from src.data_preparation.bronze import ingest_raw_to_bronze
+    from src.data_preparation.preprocessing import transform_bronze_to_silver
 
     # Run Bronze and Silver in memory
     bronze = ingest_raw_to_bronze(spark, sources=synthetic_sources, write_tables=False)

@@ -13,12 +13,14 @@ def describe_environment(spark, cfg: Dict[str, Any]) -> Dict[str, Any]:
     # Total memory of the machine (psutil may be missing)
     try:
         import psutil
+        # Memory of the machine in GB
         ram_gb = round(psutil.virtual_memory().total / 1e9, 1)
     except ImportError:
         ram_gb = None
     # Installed Delta Lake version
     try:
         from importlib.metadata import version
+        # Version of Delta Lake
         delta_version = version("delta-spark")
     except Exception:
         delta_version = None

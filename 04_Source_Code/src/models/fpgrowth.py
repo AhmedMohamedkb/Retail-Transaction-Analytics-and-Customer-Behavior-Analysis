@@ -48,22 +48,29 @@ RULES_SCHEMA = StructType([
     StructField("leverage", DoubleType(), True),
     StructField("rule_score", DoubleType(), True),            # one number that balances confidence, lift, support
 ])
+# The names of the columns
 RULE_COLUMNS = [f.name for f in RULES_SCHEMA.fields]
 
 
 def empty_rules(spark: SparkSession) -> DataFrame:
     """An empty rules table built inside Spark (no Python data, so no Python worker is ever needed to read it)."""
+    # Make a table with the right columns and no rows
     return spark.range(0).select(*[F.lit(None).cast(f.dataType).alias(f.name) for f in RULES_SCHEMA.fields])
 
 
 def compute_exact_association_metrics(support_ab: float, support_a: float, support_b: float) -> Dict[str, float]:
     """Support(A U B), Confidence = Support(A U B) / Support(A), Lift = Confidence / Support(B),
     Leverage = Support(A U B) - Support(A) * Support(B)."""
+    # Avoid dividing by zero
     if support_a <= 0 or support_b <= 0:
         return {"support": 0.0, "confidence": 0.0, "lift": 0.0, "leverage": 0.0}
+    # Confidence: of the baskets with A, how many also have B
     conf = support_ab / support_a
+    # Lift: confidence compared with how common B is
     lift = conf / support_b
+    # Leverage: how far the pair is above chance
     leverage = support_ab - (support_a * support_b)
+    # Give back the four numbers
     return {
         "support": round(float(support_ab), 6),
         "confidence": round(float(conf), 6),
@@ -74,7 +81,9 @@ def compute_exact_association_metrics(support_ab: float, support_a: float, suppo
 
 def filter_rules_df(rules_df: DataFrame, min_support: float, min_confidence: float) -> DataFrame:
     """Keep the rules a higher threshold would have produced: count(A and B) >= ceil(min_support * baskets)."""
+    # The lowest number of baskets that is allowed
     min_count = F.ceil(F.lit(float(min_support)) * F.col("basket_population") - F.lit(1e-9))
+    # Keep only the rules above both limits
     return rules_df.filter((F.col("cooccurrence_count") >= min_count) & (F.col("confidence") >= float(min_confidence)))
 
 
@@ -94,7 +103,9 @@ def mine_fpgrowth_rules(
     """
     items_df = baskets_df.select("items").persist()           # FP-Growth reads the baskets several times
     total_baskets = int(items_df.count())
+    # An empty table, used when there are no rules
     empty = empty_rules(spark)
+    # The facts about this run
     base_summary = {
         "segment_id": -1 if segment_id is None else int(segment_id),
         "segment_name": segment_name,
@@ -114,13 +125,16 @@ def mine_fpgrowth_rules(
     model = FPGrowth(itemsCol="items", minSupport=effective_min_support, minConfidence=float(min_confidence)).fit(items_df)
     freq = model.freqItemsets.persist()                       # itemsets are reused for the rules below
     n_itemsets = int(freq.count())
+    # Free the memory
     items_df.unpersist()
 
+    # Number of baskets as a decimal number
     n = float(total_baskets)
     # support of every single item (needed for the support of the "then" side of each rule)
     cons_support = freq.filter(F.size("items") == 1).select(
         F.col("items").getItem(0).alias("_cons_item"), (F.col("freq") / F.lit(n)).alias("consequent_support"))
 
+    # Make the final table of rules
     rules = (
         model.associationRules  # columns: antecedent, consequent, confidence, lift, support (exact, not rounded)
         .withColumn("_cons_item", F.col("consequent").getItem(0))
@@ -147,7 +161,9 @@ def mine_fpgrowth_rules(
         .select(*RULE_COLUMNS)
         .persist()                                            # rules are counted and collected later
     )
+    # Count the rules
     rules_count = int(rules.count())
+    # The itemsets are kept only if someone needs them
     itemsets = None
     if keep_itemsets:                                         # the caller wants the itemsets too (for export)
         itemsets = (freq.withColumn("itemset_size", F.size("items"))
@@ -155,10 +171,13 @@ def mine_fpgrowth_rules(
                     .withColumn("itemset_str", F.concat_ws(", ", F.sort_array("items")))
                     .persist())
         itemsets.count()
+    # Free the memory
     freq.unpersist()
 
+    # Add the counts to the summary
     summary = {**base_summary, "effective_min_support": round(effective_min_support, 8),
                "frequent_itemsets_count": n_itemsets, "rules_count": rules_count}
+    # Give back the itemsets, the rules and the summary
     return itemsets, rules, summary
 
 
@@ -173,12 +192,16 @@ def mine_segment_rules(
 ) -> Tuple[DataFrame, List[Dict[str, Any]]]:
     """FP-Growth separately inside every segment. segment_lookup_df: customer_id, segment_id, segment_name.
     Support is relative to the segment's own baskets. Returns (all segment rules, one summary per segment)."""
+    # The group of every customer, one row each
     lookup = segment_lookup_df.select("customer_id", "segment_id", "segment_name").dropDuplicates(["customer_id"])
     # every basket gets the segment of its customer
     seg_baskets = baskets_df.join(lookup, on="customer_id", how="inner").select("segment_id", "segment_name", "items").persist()
+    # Count the baskets of each group
     counts = seg_baskets.groupBy("segment_id", "segment_name").count().orderBy("segment_id").collect()
 
+    # The rules of each group will be stored here
     parts: List[DataFrame] = []
+    # The summary of each group will be stored here
     summaries: List[Dict[str, Any]] = []
     for row in counts:                                        # one FP-Growth run per segment
         sid, sname, bcount = int(row["segment_id"]), str(row["segment_name"]), int(row["count"])
@@ -186,14 +209,19 @@ def mine_segment_rules(
             summaries.append({"segment_id": sid, "segment_name": sname, "total_baskets": bcount, "rules_count": 0,
                               "status": f"skipped ({bcount} < {min_segment_baskets} baskets)"})
             continue
+        # Run FP-Growth on the baskets of this group only
         _, rules, summ = mine_fpgrowth_rules(
             spark, seg_baskets.filter(F.col("segment_id") == sid), min_support=min_support,
             min_confidence=min_confidence, min_cooccurrence_count=min_cooccurrence_count,
             segment_id=sid, segment_name=sname)
+        # Mark this group as done
         summ["status"] = "mined"
+        # Save its summary
         summaries.append(summ)
+        # Keep its rules if there are any
         if summ["rules_count"] > 0:
             parts.append(rules)
+    # Free the memory
     seg_baskets.unpersist()
 
     if not parts:                                             # no segment produced rules
@@ -201,4 +229,5 @@ def mine_segment_rules(
     combined = parts[0]                                       # stack the rules of all segments in one table
     for p in parts[1:]:
         combined = combined.unionByName(p)
+    # Give back the rules of all groups
     return combined, summaries

@@ -9,17 +9,19 @@ from typing import Any, Dict, List, Optional
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.data_engineering.silver import CUSTOMER_ID
-from src.data_engineering.sources import COLUMNS, discover_dataset_files
+from src.data_preparation.preprocessing import CUSTOMER_ID
+from src.data_preparation.read_raw_data import COLUMNS, discover_dataset_files
 from src.utils.config import get_active_mode_config, load_config
 from src.utils.io_helpers import export_gold_dataframe, save_json_metrics
 
 
 def _missing(df: DataFrame, cols: List[str]) -> Dict[str, int]:
     """Number of empty values (NULL or blank text) in each column, counted in one pass over the data."""
+    # Count the empty values of every column in one pass
     row = df.agg(*[
         F.sum(F.when(F.col(c).isNull() | (F.trim(F.col(c)) == ""), 1).otherwise(0)).alias(c) for c in cols
     ]).first().asDict()
+    # Give back the counts as whole numbers
     return {c: int(row[c] or 0) for c in cols}
 
 
@@ -31,12 +33,16 @@ def run_dataset_audit(
     save_outputs: bool = True,
 ) -> Dict[str, Any]:
     """Measure size, missing values, invalid values, repeated rows and basket sizes of the raw data."""
+    # Read the settings if they were not given
     cfg = cfg or load_config()
+    # Settings of the chosen mode
     mode_cfg = get_active_mode_config(cfg, mode_override)
+    # The three raw tables
     tx, articles, customers = bronze["transactions"], bronze["articles"], bronze["customers"]
 
     # The purchase rows are used by several checks below, so keep the needed columns in memory once
     day = F.trim(F.col("t_dat"))
+    # Give the purchase columns their types
     t = tx.select(day.alias("t_dat"), F.lower(F.trim("customer_id")).alias("customer_id"),
                   F.trim("article_id").alias("article_id"), F.trim("price").alias("price"),
                   F.trim("sales_channel_id").alias("channel")).cache()
@@ -60,6 +66,7 @@ def run_dataset_audit(
                   .otherwise(0)).alias("invalid_channels"),
             F.sum(F.when(F.col("channel") == "2", 1).otherwise(0)).alias("online_rows"),
         ).first().asDict()
+        # Number of purchase rows
         n_rows = int(it["rows"] or 0)
 
         # repeated rows: the same customer, day and article more than once (= more than one piece bought)
@@ -69,8 +76,11 @@ def run_dataset_audit(
 
         # purchase rows whose article / customer is not in the other files (left_anti = rows with no match)
         known_articles = articles.select(F.trim("article_id").alias("article_id")).distinct()
+        # Purchases of articles that are not in the catalog
         unknown_articles = t.join(known_articles, "article_id", "left_anti").count()
+        # All customer IDs, once each
         known_customers = customers.select(F.lower(F.trim("customer_id")).alias("customer_id")).distinct()
+        # Purchases of customers that are not in the file
         unknown_customers = t.join(known_customers, "customer_id", "left_anti").count()
 
         # rows per month (shows the time span and the seasons)
@@ -88,9 +98,11 @@ def run_dataset_audit(
             F.expr("percentile_approx(size, 0.5)").alias("median_size"),
             F.max("size").alias("max_size"),
         ).first().asDict()
+        # Number of baskets (at least 1, so we never divide by zero)
         n_baskets = max(int(b["baskets"] or 0), 1)
         # customers who come back on another day (needed to learn from the past and test on the next basket)
         per_cust = sizes.groupBy("customer_id").count()
+        # Customers who bought on two days or more
         repeat_customers = per_cust.filter(F.col("count") >= 2).count()
         # distribution of basket sizes (sizes above 30 are grouped as 30 for the chart)
         size_dist = (sizes.withColumn("basket_size", F.least(F.col("size"), F.lit(30)))
@@ -102,17 +114,23 @@ def run_dataset_audit(
             "articles": _missing(articles, COLUMNS["articles"]),
             "customers": _missing(customers, COLUMNS["customers"]),
         }
+        # Count the articles and the customers
         n_articles, n_customers = int(articles.count()), int(customers.count())
+        # Articles that appear twice
         dup_articles = n_articles - int(known_articles.count())
+        # Turn the ages into numbers
         ages = customers.select(F.trim("age").cast("double").alias("age"))
+        # Count the ages that make no sense
         bad_age = ages.filter(F.col("age").isNotNull() & ~F.col("age").between(16, 99)).count()
 
         files = discover_dataset_files(cfg, measure_images=True) if save_outputs else {}   # names and sizes on disk
         csv_mb = sum(files[k]["size_mb"] for k in COLUMNS) if files else None
+        # Size of the photos in MB
         img_mb = files.get("images", {}).get("size_mb") if files else None
 
         # --- everything in one report (saved as JSON for the website and the report)
         n_total = {"transactions": max(n_rows, 1), "articles": max(n_articles, 1), "customers": max(n_customers, 1)}
+        # Put all the numbers in one report
         report = {
             "execution_mode": mode_cfg.get("mode_name"),
             "customer_sample_pct": mode_cfg.get("customer_sample_pct"),
@@ -155,10 +173,12 @@ def run_dataset_audit(
                 "customers_with_2_plus_baskets": int(repeat_customers),
             },
         }
+        # Save the report and the two tables
         if save_outputs:
             save_json_metrics(report, "dataset_audit_report.json")
             export_gold_dataframe(months, "audit_rows_per_month", save_parquet_gold=False)
             export_gold_dataframe(size_dist, "audit_basket_sizes", save_parquet_gold=False)
+        # Give back the report
         return report
     finally:
         t.unpersist()                                      # free the memory even if a check fails

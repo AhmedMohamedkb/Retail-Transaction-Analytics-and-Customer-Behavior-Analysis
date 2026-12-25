@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 import pandas as pd
 
-from src.evaluation.rule_recommender import _as_list
+from src.evaluation.recommender import _as_list
 
 
 # ---------------------------------------------------------------------------------------------------------------------

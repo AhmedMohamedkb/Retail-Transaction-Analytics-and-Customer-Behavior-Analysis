@@ -4,7 +4,7 @@ A basket = one customer's purchases on one day. Items are the distinct values of
 product_id (article level) or aisle (product-type level). FP-Growth needs unique items, so collect_set is used.
 Each basket also keeps the item with the highest position: the test hides it and asks the rules to guess it from
 the rest of the basket. H&M does not record the order of pieces in a day, so the position is a fixed hash (see
-silver.py) and the hidden item is in effect chosen at random, the same in every run.
+preprocessing.py) and the hidden item is in effect chosen at random, the same in every run.
 """
 
 from typing import Any, Dict, Tuple
@@ -51,8 +51,10 @@ def build_baskets(
         F.round(F.avg(F.when(F.col("basket_size") >= int(min_basket_size), F.col("basket_size"))), 4).alias("avg_size_eligible"),
         F.max("basket_size").alias("max_size"),
     ).first().asDict()
+    # Total number of baskets (at least 1, so we never divide by zero)
     total = max(int(s["baskets"] or 0), 1)
 
+    # Put the numbers in one report
     report = {
         "item_level": item_col,
         "basket_definition": "one customer's purchases on one day",
@@ -75,4 +77,5 @@ def build_baskets(
             f"purchase_baskets{table_suffix}", max_export_rows=2000, save_parquet_gold=False,
         )
         save_json_metrics(report, f"basket_construction_report{table_suffix}.json")
+    # Give back all baskets, the useful baskets and the report
     return all_baskets, eligible, report

@@ -2,11 +2,11 @@
 
 import pytest
 
-from src.analytics.customer_behavior import build_customer_activity
-from src.analytics.retail_analytics import run_retail_analytics
-from src.evaluation.temporal_eval import split_by_customer_history
-from src.segmentation.kmeans_clustering import assign_descriptive_cluster_labels
-from src.segmentation.rfm import compute_customer_rfm, fit_rfm_scaling_pipeline
+from src.eda.customer_behavior import build_customer_activity
+from src.eda.retail_analytics import run_retail_analytics
+from src.evaluation.train_test_split import split_by_customer_history
+from src.models.kmeans import assign_descriptive_cluster_labels
+from src.models.rfm import compute_customer_rfm, fit_rfm_scaling_pipeline
 from tests.conftest import U1, U2, U3
 
 
@@ -36,7 +36,7 @@ def test_gold_retail_totals(spark, silver_data):
 
 def test_eda_statistics_and_correlations(spark, silver_data):
     """EDA gives statistics for every feature and valid correlations."""
-    from src.analytics.eda import CUSTOMER_FEATURES, ORDER_FEATURES, run_eda
+    from src.eda.eda import CUSTOMER_FEATURES, ORDER_FEATURES, run_eda
     silver, _, _ = silver_data
     # EDA on the test data
     cust = build_customer_activity(spark, silver, save_outputs=False)["customer_activity_df"]

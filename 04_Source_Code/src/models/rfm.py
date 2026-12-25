@@ -56,21 +56,26 @@ def compute_customer_rfm(train_items: DataFrame, save_outputs: bool = True) -> T
         F.round(F.skewness("frequency_log1p"), 3).alias("frequency_log1p_skewness"),
         F.round(F.skewness("monetary_log1p"), 3).alias("monetary_log1p_skewness"),
     ).first().asDict()
+    # Save the last training day
     stats_row["reference_day"] = str(ref_day)
+    # Explain what each number means
     stats_row["definitions"] = {
         "recency_days": f"days from the customer's last training basket to {ref_day} (last training day)",
         "frequency_sessions": "number of training baskets (shopping days)",
         "monetary_value": "money spent in the training baskets (H&M's scaled prices)",
     }
 
+    # Save the table and the statistics
     if save_outputs:
         export_gold_dataframe(rfm_df.orderBy(F.col("monetary_value").desc()), "customer_rfm", max_export_rows=3000)
         save_json_metrics(stats_row, "rfm_feature_distributions.json")
+    # Give back the table and the statistics
     return rfm_df, stats_row
 
 
 def fit_rfm_scaling_pipeline(train_rfm_df: DataFrame, use_log1p: bool = True) -> Tuple[DataFrame, PipelineModel]:
     """VectorAssembler + StandardScaler fitted on the training customers only; output column 'scaled_features'."""
+    # Use the log values (or the raw ones if log is turned off)
     input_cols = (["recency_log1p", "frequency_log1p", "monetary_log1p"] if use_log1p
                   else ["recency_days", "frequency_sessions", "monetary_value"])
     pipeline = Pipeline(stages=[

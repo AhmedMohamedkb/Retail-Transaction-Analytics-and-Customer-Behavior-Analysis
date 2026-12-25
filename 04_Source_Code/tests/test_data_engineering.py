@@ -2,9 +2,9 @@
 
 from pyspark.sql import functions as F
 
-from src.data_engineering.audit import run_dataset_audit
-from src.data_engineering.bronze import ingest_raw_to_bronze
-from src.data_engineering.quality import generate_data_quality_report
+from src.data_preparation.audit import run_dataset_audit
+from src.data_preparation.bronze import ingest_raw_to_bronze
+from src.data_preparation.quality import generate_data_quality_report
 from tests.conftest import SKIRT, TEE, TOP, U1, U2, U3
 
 

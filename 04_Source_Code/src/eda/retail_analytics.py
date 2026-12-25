@@ -22,7 +22,9 @@ def run_retail_analytics(
     """Build the retail Gold tables and the headline numbers (KPIs) with Spark SQL."""
     # make the Silver tables available to SQL queries
     silver["order_items"].createOrReplaceTempView(VIEW)
+    # Give the baskets a name, so SQL can use them
     silver["orders"].createOrReplaceTempView("silver_orders")
+    # A short name for the SQL command
     sql = spark.sql
 
     # When do people buy? baskets, pieces, revenue and online share per month (seasons and sales periods)
@@ -75,6 +77,7 @@ def run_retail_analytics(
                SUM(spend) AS spend, AVG(reordered) AS reorder_share, MAX(sales_channel_id) AS channel
         FROM {VIEW} GROUP BY order_id
     """)
+    # Give this table a name, so SQL can use it
     baskets.createOrReplaceTempView("silver_baskets")
     # how many baskets have 1, 2, 3, ... articles (30+ grouped together)
     basket_sizes = sql("""
@@ -123,6 +126,7 @@ def run_retail_analytics(
                MIN(order_date) AS first_day, MAX(order_date) AS last_day
         FROM {VIEW}
     """).first().asDict()
+    # Main numbers of the baskets
     kb = sql("""
         SELECT ROUND(AVG(basket_size), 3) AS avg_basket, PERCENTILE_APPROX(basket_size, 0.5) AS median_basket,
                ROUND(AVG(CASE WHEN basket_size >= 2 THEN 1.0 ELSE 0.0 END) * 100, 2) AS multi_item_order_pct,
@@ -130,6 +134,7 @@ def run_retail_analytics(
                ROUND(AVG(CASE WHEN channel = 2 THEN 1.0 ELSE 0.0 END) * 100, 2) AS online_basket_pct
         FROM silver_baskets
     """).first().asDict()
+    # Main numbers of the customers
     ko = sql("""
         SELECT ROUND(AVG(days_since_prior_order), 2) AS avg_days, COUNT(*) AS orders_total,
                COUNT(DISTINCT customer_id) AS customers_total,
@@ -139,6 +144,7 @@ def run_retail_analytics(
     top_product = products.first()                            # best-selling article (tables are sorted)
     top_dept = departments.first()                            # biggest section
 
+    # Put the main numbers together
     kpi = {
         "total_items": int(k["units"] or 0),
         "total_order_lines": int(k["lines"] or 0),
@@ -167,6 +173,7 @@ def run_retail_analytics(
 
     if save_outputs:                                          # small result tables for the website and report
         export_gold_dataframe(by_month, "sales_by_month")
+        # Save all the tables for the website
         export_gold_dataframe(dow_month, "orders_by_dow_month")
         export_gold_dataframe(departments, "department_performance")
         export_gold_dataframe(aisles, "aisle_performance", max_export_rows=300)
@@ -176,6 +183,8 @@ def run_retail_analytics(
         export_gold_dataframe(days_between, "days_between_orders")
         export_gold_dataframe(ages, "age_group_performance")
         export_gold_dataframe(age_sections, "age_group_sections")
+        # Save the main numbers
         save_json_metrics(kpi, "retail_kpi_summary.json")
 
+    # Give back the results
     return {"kpi_summary": kpi, "department_performance": departments, "product_performance": products}

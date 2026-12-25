@@ -325,7 +325,7 @@ def plot_tuning(grid: pd.DataFrame, chosen: Dict[str, float], level_label: Optio
 
 def share_col(group: str) -> str:
     """Column name of a section share, e.g. 'Baby Sizes 50-98' -> 'share_baby_sizes_50_98'."""
-    return "share_" + re.sub(r"[^a-z0-9]+", "_", group.lower()).strip("_")   # same as src/segmentation/taste.py
+    return "share_" + re.sub(r"[^a-z0-9]+", "_", group.lower()).strip("_")   # same as src/models/taste_groups.py
 
 
 def plot_taste_mix(profiles: pd.DataFrame, groups: Sequence[str], top: int = 6) -> go.Figure:

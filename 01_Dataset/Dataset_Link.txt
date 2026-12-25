@@ -1,0 +1,12 @@
+Dataset: H&M Personalized Fashion Recommendations
+Link:    https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations/data
+
+The raw data is 34.56 GB, so it stays on Kaggle. The notebooks read it there.
+
+Files:
+  transactions_train.csv   31,788,324 rows   one row per item bought (date, customer, article, price, store or online)
+  articles.csv             105,542 rows      name, type, colour and section of every article
+  customers.csv            1,371,980 rows    age and club settings of every customer
+  images/                  105,100 photos    one photo for almost every article
+
+To run the project on your own computer, put the files in 01_Dataset/raw.
